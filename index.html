@@ -236,7 +236,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 
 <style>
 .rk2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
-.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#fff;font-weight:700}.tabs button.on{background:var(--wood);color:#f6ead6;border-color:var(--wood)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.livedot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2e8b57;margin-right:7px;box-shadow:0 0 0 3px rgba(46,139,87,.2);vertical-align:1px}.tabs button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:#fff;font-weight:700}.tabs button.on{background:var(--wood);color:#f6ead6;border-color:var(--wood)}
 .rt{width:100%;border-collapse:collapse}
 .rt th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);padding:6px;border-bottom:2px solid var(--line)}
 .rt td{padding:10px 6px;border-bottom:1px dashed var(--line);vertical-align:middle}
@@ -252,21 +252,22 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 @media(max-width:520px){.rt .hide{display:none}}
 </style>
 <section class="view" id="v-rangliste"><div class="wrap">
-  <div class="ptitle"><h2>Eure Rangliste</h2><p>Nur eure Gruppe – per Code</p></div>
+  <div class="ptitle"><h2>Eure Rangliste</h2><p>Alle, die auf eurer Seite spielen – live</p></div>
   <div class="rk2">
     <div class="panel">
+      <p class="k" id="liveStat" style="margin:0 0 10px"></p>
       <div class="tabs" role="tablist"><button class="on" data-tab="a" role="tab">Adventskalender</button><button data-tab="c" role="tab">Challenge</button></div>
       <table class="rt"><thead><tr><th>Platz</th><th>Name</th><th class="hide">Verlauf</th><th style="text-align:right">Sterne</th><th style="text-align:right">Punkte</th></tr></thead><tbody id="rtb"></tbody></table>
       <div class="row" style="margin-top:16px"><button class="btn pri" id="bWa">Stand für WhatsApp kopieren</button></div>
       <div class="msg mut" id="mWa"></div>
     </div>
     <div>
-      <div class="panel" style="margin-bottom:16px"><h3 style="font-size:22px">1. Dein Code</h3>
-        <p class="mut" style="margin-top:0">Schick ihn nach dem Spielen in eure Gruppe. Er enthält Name, Adventskalender und Challenge.</p>
+      <div class="panel" style="margin-bottom:16px"><h3 style="font-size:22px">Notlösung: Dein Code</h3>
+        <p class="mut" style="margin-top:0">Normalerweise läuft alles automatisch über die Live-Rangliste. Nur falls die mal nicht erreichbar ist: Code in die Gruppe schicken.</p>
         <div class="code" id="myCode"></div>
         <div class="row" style="margin-top:10px"><button class="btn pri" id="bCopy">Meinen Stand teilen</button><button class="btn" id="bAll">Gruppen-Code kopieren</button></div>
         <div class="msg mut" id="mCopy"></div></div>
-      <div class="panel"><h3 style="font-size:22px">2. Code eines Freundes</h3>
+      <div class="panel"><h3 style="font-size:22px">Code eines Freundes</h3>
         <p class="mut" style="margin-top:0">Einzeln oder als Gruppen-Code mit allen. Ein neuerer Code ersetzt den alten.</p>
         <input id="inCode" placeholder="SK2.…" autocomplete="off">
         <div class="row" style="margin-top:10px"><button class="btn pri" id="bAdd">Hinzufügen</button></div>
@@ -666,7 +667,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let prog=LS.get('sk-prog',{}),chp=LS.get('sk-ch',{}),friends=LS.get('sk-friends',{}),myName=LS.get('sk-name','');
-let G=null,timer=null,rankTab='a',HL=LS.get('sk-hl',false);
+let rankPoll=null,G=null,timer=null,rankTab='a',HL=LS.get('sk-hl',false);
 $('defs').insertAdjacentHTML('beforeend',figDefs());
 
 function cardHTML(c,cls,tag){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${anyCard(c)}</${tag}>`;}
@@ -679,7 +680,7 @@ function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   const nv=v==='spiel'?(G.mode==='training'?'training':G.kind):v;
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));
-  if(v==='start')renderStart();if(v==='advent')renderCal();if(v==='challenge')renderCh();if(v==='rangliste')renderRank();if(v==='spiel')render();window.scrollTo(0,0);}
+  if(v==='start')renderStart();if(v==='advent')renderCal();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();window.scrollTo(0,0);}
 addEventListener('hashchange',route);
 
 /* ---------- Start ---------- */
@@ -689,7 +690,7 @@ $('gal').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)re
 $('zoom').addEventListener('click',()=>$('zoom').classList.remove('on'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.remove('on');});
 $('hlOpt').checked=HL;$('hlOpt').addEventListener('change',e=>{HL=e.target.checked;LS.set('sk-hl',HL);});
-$('nm').value=myName;$('nm').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,24);LS.set('sk-name',myName);});
+$('nm').value=myName;$('nm').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,24);LS.set('sk-name',myName);if(typeof livePush==='function')livePush();});
 $('tSau').innerHTML=[3,11,19,27,4,12,20,28,16,17,18,21,22,23].map(c=>cardHTML(c,'','div')).join('');
 $('tWenz').innerHTML=[4,12,20,28].map(c=>cardHTML(c,'','div')).join('');
 $('tGeier').innerHTML=[3,11,19,27].map(c=>cardHTML(c,'','div')).join('');
@@ -794,7 +795,7 @@ function challengeScore(){const b=baseStats(),pct=b.tot?b.ok/b.tot:1;
   const st=(b.win||b.frei)?(pct>=0.999?3:pct>=0.7?2:1):0;return{pts:parts.reduce((a,p)=>a+p[2],0),stars:st,parts,...b};}
 function finish(){G.ended=true;G.busy=false;
   if(G.mode==='fixed'){G.score=G.kind==='advent'?adventScore():challengeScore();
-    if(G.scored){const S=storeOf(G.kind);S[G.key]={done:true,pts:G.score.pts,stars:G.score.stars,ok:G.score.ok,tot:G.score.tot,ts:Date.now()};saveStore(G.kind);}}
+    if(G.scored){const S=storeOf(G.kind);S[G.key]={done:true,pts:G.score.pts,stars:G.score.stars,ok:G.score.ok,tot:G.score.tot,ts:Date.now()};saveStore(G.kind);if(typeof livePush==='function')livePush();}}
   render();}
 
 /* ---------- Tisch-Darstellung (allein und online) ---------- */
@@ -855,9 +856,12 @@ function makeCode(list){return 'SK2.'+b64e(JSON.stringify({p:list.map(e=>[e.n,e.
 function cleanRes(r,max){const o={};for(const k in r||{}){const d=+k;if(d>=1&&d<=max&&Array.isArray(r[k]))o[d]=[Math.max(0,Math.min(400,+r[k][0]||0)),Math.max(0,Math.min(3,+r[k][1]||0))];}return o;}
 function parseCode(s){const m=(s||'').trim().match(/SK[12]\.[A-Za-z0-9_-]+/);if(!m)throw 0;const o=JSON.parse(b64d(m[0].slice(4)));
   return o.p.map(([n,r,t,c])=>({n:String(n).slice(0,24),r:cleanRes(r,24),c:cleanRes(c,50),t:+t||0}));}
-function allEntries(){const me=myEntry(),key=me.n.toLowerCase(),list=[{...me,mine:true}];for(const k in friends)if(k!==key)list.push({...friends[k],c:friends[k].c||{}});return list;}
+function allEntries(){const me=myEntry(),key=me.n.toLowerCase(),list=[{...me,mine:true}],seen=new Set([key]);
+  const live=(typeof LIVE!=='undefined'&&LIVE.rows)?LIVE.rows.filter(x=>x.uid!==LIVE.uid).sort((a,b)=>b.t-a.t):[];
+  for(const x of live){const k=x.n.toLowerCase();if(seen.has(k))continue;seen.add(k);list.push({...x,live:true});}
+  for(const k in friends)if(!seen.has(k)){seen.add(k);list.push({...friends[k],c:friends[k].c||{}});}return list;}
 function rows(){const f=rankTab==='a'?'r':'c';return allEntries().map(e=>({...e,res:e[f],...totals(e[f])})).sort((a,b)=>b.p-a.p||b.s-a.s);}
-function renderRank(){
+function renderRank(){if(typeof liveStatusHTML==='function')$('liveStat').innerHTML=liveStatusHTML();
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===rankTab));
   const n=rankTab==='a'?24:50,unit=rankTab==='a'?'Türchen':'Level';
   $('rtb').innerHTML=rows().map((e,i)=>`<tr class="${e.mine?'mine':''}"><td class="pl">${i+1}.</td><td><b>${esc(e.n)}</b>${e.mine?' <span class="mut">(du)</span>':''}<div class="mut" style="font-size:13px">${e.d} ${unit}</div></td><td class="hide"><div class="strip" style="--n:${n}">${Array.from({length:n},(_,k)=>{const v=e.res[k+1];return `<i class="${v?['a','a','b','c'][v[1]]:''}"></i>`;}).join('')}</div></td><td class="n">${e.s} ★</td><td class="n"><b>${e.p}</b></td></tr>`).join('');
@@ -917,6 +921,32 @@ function showSpruch(s,who){const el=$('spruch');
   clearTimeout(spruchTimer);spruchTimer=setTimeout(()=>el.classList.remove('on'),4200);}
 $('spruch').addEventListener('click',()=>$('spruch').classList.remove('on'));
 function lastWinCard(st){const t=st.tricks[st.tricks.length-1];return t.cards.find(x=>x.s===t.winner).c;}
+
+/* ---------- Live-Rangliste (Firebase Realtime Database, anonyme Anmeldung) ---------- */
+const FB={key:'AIzaSyD9eQ0sXLdTuVtW-dqfFNfk8dcDPiU8pt8',db:'https://schafkopf-rangliste-default-rtdb.europe-west1.firebasedatabase.app'};
+const LIVE={uid:null,tok:null,rows:null,status:'',at:0,poll:null};
+async function fbAuth(){let a=LS.get('sk-fb',null);
+  if(a&&a.tok&&a.exp>Date.now()+60000){LIVE.uid=a.uid;LIVE.tok=a.tok;return true;}
+  try{
+    if(a&&a.ref){const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.ref)});
+      if(r.ok){const j=await r.json();a={uid:j.user_id,tok:j.id_token,ref:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};LS.set('sk-fb',a);LIVE.uid=a.uid;LIVE.tok=a.tok;return true;}}
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
+    if(!r.ok)return false;const j=await r.json();a={uid:j.localId,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};LS.set('sk-fb',a);LIVE.uid=a.uid;LIVE.tok=a.tok;return true;
+  }catch(e){return false;}}
+let livePushT=null;
+function livePush(){if(!myName)return;clearTimeout(livePushT);livePushT=setTimeout(async()=>{
+  if(!await fbAuth()){LIVE.status='err';return;}const e=myEntry();
+  try{const r=await fetch(`${FB.db}/scores/${LIVE.uid}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify({n:e.n,r:e.r,c:e.c,t:Date.now()})});
+    if(r.ok)liveFetch();}catch(x){}},900);}
+async function liveFetch(){
+  try{const r=await fetch(`${FB.db}/scores.json`);if(!r.ok)throw 0;const j=(await r.json())||{};
+    LIVE.rows=Object.entries(j).map(([uid,v])=>({uid,n:String((v&&v.n)||'?').slice(0,24),r:cleanRes(v&&v.r,24),c:cleanRes(v&&v.c,50),t:+(v&&v.t)||0}));LIVE.status='ok';LIVE.at=Date.now();}
+  catch(e){LIVE.status='err';}
+  if($('v-rangliste').classList.contains('on'))renderRank();}
+function liveStatusHTML(){if(LIVE.status==='ok'){const d=new Date(LIVE.at);return `<span class="livedot"></span>Live – alle Ergebnisse werden automatisch geteilt · Stand ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} Uhr`;}
+  if(LIVE.status==='err')return 'Live-Rangliste gerade nicht erreichbar (in der Claude-Vorschau ist sie gesperrt). Die Codes unten funktionieren immer.';
+  return 'Live-Rangliste wird geladen …';}
+if(myName)livePush();else liveFetch();
 
 /* ---------- Online-Tisch ---------- */
 const PREFIX='schafkopf-jason-tisch-';
