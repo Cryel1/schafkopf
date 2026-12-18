@@ -280,3 +280,8 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .lpsign .bd{background:linear-gradient(#8a5f3a,#6b4a2e);border:3px solid #4d3624;border-radius:12px;padding:10px 14px;color:#f6ead6;box-shadow:0 6px 14px rgba(0,0,0,.4);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 3px,transparent 3px 9px),linear-gradient(#8a5f3a,#6b4a2e)}
 .lpsign .k{color:#ffe08a;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
 .lpsign h3{margin:0;font-size:22px;color:#fff6dd}.lpsign p{margin:2px 0 0;font-size:14px;color:#f0dcc0}
+@media(max-width:560px){.lpban{flex-direction:column;align-items:flex-start}.lpban .lpico{margin-top:6px}}
+/* Handy: Menü in einer wischbaren Zeile, Musik-Knopf neben dem Logo */
+@media(max-width:700px){.topin{display:grid;grid-template-columns:1fr auto;row-gap:4px}.topin .mbtn{grid-row:1;grid-column:2}
+.nav{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-1*max(3vw,12px));padding:0 max(3vw,12px) 2px}.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap;flex:none;min-height:40px;display:flex;align-items:center}}

@@ -23,6 +23,7 @@ function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   const nv=v==='spiel'?(G.mode==='training'?'training':G.kind):v;
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));
+  {const nav=document.querySelector('.nav'),a=nav&&nav.querySelector('a.on');if(a&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2;}
   if(v==='start')renderStart();if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();window.scrollTo(0,0);}
 addEventListener('hashchange',route);
 
@@ -105,9 +106,10 @@ function lpNext(){let n=1;while(n<=LP.length&&LERN[n]&&LERN[n].done)n++;return n
 function knowOptsHTML(){return Object.keys(KNOW_TOPICS).map(t=>`<label class="kopt"><input type="checkbox" data-know="${t}" ${KNOWP[t]?'checked':''}> ${KNOW_TOPICS[t]}</label>`).join('');}
 $('lpKnow').addEventListener('change',e=>{const t=e.target.dataset.know;if(!t)return;KNOWP[t]=e.target.checked;LS.set('sk-know',KNOWP);$('knowOpts').innerHTML=knowOptsHTML();if(LQ)renderQuiz();});
 // Snack: erst passend zum Kapitel, dann irgendein noch nicht gesehener. Nichts doppelt.
-function lpSnack(ch){if(!(KNOWP.g||KNOWP.s||KNOWP.m))return null;const ok=k=>KNOWP[k.t]&&!knowSeen.has(k.id)&&k.id!=='m6';
+const lpSeen=new Set(LS.get('sk-know-seen-lp',[]));// eigener Speicher: Training „verbraucht“ keine Lernpfad-Snacks
+function lpSnack(ch){if(!(KNOWP.g||KNOWP.s||KNOWP.m))return null;const ok=k=>KNOWP[k.t]&&!lpSeen.has(k.id)&&k.id!=='m6';
   const pref=KNOW.filter(k=>LP_CH[ch].snack.includes(k.id)&&ok(k)),pool=pref.length?pref:KNOW.filter(ok);if(!pool.length)return null;
-  const k=pool[0];knowSeen.add(k.id);LS.set('sk-know-seen',[...knowSeen]);return{id:k.id,t:k.t,h:k.h,x:k.x,q:k.q};}
+  const k=pool[0];lpSeen.add(k.id);LS.set('sk-know-seen-lp',[...lpSeen]);return{id:k.id,t:k.t,h:k.h,x:k.x,q:k.q};}
 function lpMapHTML(){const next=lpNext();let h='';const STEP=150,FOOT=200,HEAD=60;
   // Von unten nach oben: Station 1 ganz unten, das Festzelt oben. Der Weg läuft unten in der Mitte rein und oben in der Mitte raus.
   for(let ci=LP_CH.length-1;ci>=0;ci--){const c=LP_CH[ci],ns=LP.map((L,i)=>i+1).filter(n=>LP[n-1].c===ci),reached=lpOpen(ns[0]),H=HEAD+FOOT+ns.length*STEP,D=LP_DECO[c.sc];
