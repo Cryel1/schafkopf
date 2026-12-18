@@ -34,7 +34,7 @@
   </div>
   <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut" style="font-size:14px">Wird nur in deinem Browser gespeichert.</span><label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-left:auto;min-height:44px"><input type="checkbox" id="hlOpt" style="width:22px;height:22px;min-height:0"> Erlaubte Karten hervorheben</label><label style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px"><input type="checkbox" id="voiceOpt" style="width:22px;height:22px;min-height:0"> Sprüche vorlesen</label></div>
   <div class="panel" style="margin-top:18px"><h2 style="margin-top:0">Auf anderem Gerät weiterspielen</h2><div id="syncBox"></div></div>
-  <div class="panel gal" style="margin-top:18px"><h2>Kartenblatt</h2><div class="row" role="group" aria-label="Kartenblatt wählen" id="deckSel" style="margin:6px 0 10px"></div><p class="mut" style="margin:0" id="deckInfo"></p><div class="galg" id="gal"></div></div>
+  <div class="panel gal" style="margin-top:18px"><h2>Kartenblatt</h2><div class="row" role="group" aria-label="Kartenblatt wählen" id="deckSel" style="margin:6px 0 10px"></div><p class="mut" style="margin:0" id="deckInfo"></p><div class="galg" id="gal"></div><div id="deckEdit" hidden></div><input type="file" id="cuFile" accept="image/*" hidden><input type="file" id="cuMulti" accept="image/*" multiple hidden><input type="file" id="cuLoad" accept=".json,application/json" hidden></div>
 </div></section>
 <div class="zoom" id="zoom"></div>
 <div id="spruch" aria-live="polite"></div>
@@ -120,6 +120,7 @@
 <script src="js/engine.js"></script>
 <script src="js/cards-comic.js"></script>
 <script src="js/cards-classic.js"></script>
+<script src="js/deck-custom.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

@@ -169,3 +169,5 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 /* Handkarten: Seitenverhältnis halten (nicht in die Höhe ziehen), am Handy so breit wie möglich */
 .hand{align-items:flex-start}
 @media(max-width:620px){.hand .card{width:calc((100vw - 34px)/6.3);margin-left:calc((100vw - 34px)/-25.2)}.hand .card:first-child{margin-left:0}}
+.cugrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.cugrid .card{width:100%;cursor:pointer}.cugrid .card.cuempty{opacity:.45;filter:grayscale(.6)}
+@media(max-width:620px){.cugrid{grid-template-columns:repeat(4,1fr)}}

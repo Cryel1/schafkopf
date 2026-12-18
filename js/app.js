@@ -8,10 +8,11 @@ let rankPoll=null,G=null,timer=null,rankTab='a',HL=LS.get('sk-hl',false);
 $('defs').insertAdjacentHTML('beforeend',figDefs());
 
 /* ---------- Kartenblätter (klassisch = Standard, Comic, später eigene) ---------- */
-const DECKS={classic:{name:'Klassisch',info:'Das bayerische Blatt, wie es im Wirtshaus auf dem Tisch liegt. Ober und Unter erkennst du am Farbzeichen: beim Ober oben, beim Unter unten.',card:classicCard},
-  comic:{name:'Comic',info:'Eichel, Gras, Herz und Schellen – jede Farbe hat ihr eigenes Gesicht.',card:anyCard}};
-let DECK=LS.get('sk-deck','classic');if(!DECKS[DECK])DECK='classic';
-function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.classic).card(c);}
+// Das klassische Blatt kommt dazu, sobald die Vorlage feststeht (siehe PLAN.md, Schritt 3).
+const DECKS={comic:{name:'Comic',info:'Eichel, Gras, Herz und Schellen – jede Farbe hat ihr eigenes Gesicht.',card:anyCard},
+  custom:{name:'Eigenes',info:'Dein eigenes Blatt: Tipp unten auf eine Karte und wähl ein Bild dafür. Karten ohne Bild zeigen die Comic-Karten.',card:c=>customCard(c)}};
+let DECK=LS.get('sk-deck','comic');if(!DECKS[DECK])DECK='comic';
+function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.comic).card(c);}
 function cardHTML(c,cls,tag,deck){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${deckCard(c,deck)}</${tag}>`;}
 
 /* ---------- Routing ---------- */
@@ -27,7 +28,7 @@ addEventListener('hashchange',route);
 
 /* ---------- Start ---------- */
 function renderDeckViews(){
-$('deckSel').innerHTML=Object.keys(DECKS).map(k=>`<button class="btn ${k===DECK?'pri':''}" data-deck="${k}" aria-pressed="${k===DECK}">${esc(DECKS[k].name)}</button>`).join('');$('deckInfo').textContent=DECKS[DECK].info+' Tippen zum Vergrößern.';
+$('deckSel').innerHTML=Object.keys(DECKS).map(k=>`<button class="btn ${k===DECK?'pri':''}" data-deck="${k}" aria-pressed="${k===DECK}">${esc(DECKS[k].name)}</button>`).join('');$('deckInfo').textContent=DECKS[DECK].info+(DECK==='custom'?'':' Tippen zum Vergrößern.');$('gal').hidden=DECK==='custom';renderCustomEdit();
 $('fan').innerHTML=[18,10,3,28,20].map((c,i)=>cardHTML(c,'','div').replace('class="card','style="transform:translateX(-50%) rotate('+((i-2)*14)+'deg)" class="card')).join('');
 $('gal').innerHTML=[3,4,2,0].flatMap(r=>[0,1,2,3].map(s=>cardHTML(s*8+r))).join('');
 $('gal').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;$('zoom').innerHTML=cardHTML(+b.dataset.c);$('zoom').classList.add('on');});
@@ -38,6 +39,31 @@ $('nm').value=myName;$('nm').addEventListener('input',e=>{myName=e.target.value.
 $('tSau').innerHTML=[3,11,19,27,4,12,20,28,16,17,18,21,22,23].map(c=>cardHTML(c,'','div')).join('');
 $('tWenz').innerHTML=[4,12,20,28].map(c=>cardHTML(c,'','div')).join('');
 $('tGeier').innerHTML=[3,11,19,27].map(c=>cardHTML(c,'','div')).join('');}
+/* ----- Eigenes Blatt bearbeiten ----- */
+const CU={pick:-1,clr:false,msg:''};
+function renderCustomEdit(){const el=$('deckEdit');el.hidden=DECK!=='custom';if(el.hidden)return;
+  const n=customCount();
+  el.innerHTML=`<label class="cf" style="max-width:360px"><span>Name des Blatts</span><input id="cuName" maxlength="40" value="${esc(CUSTOM.name)}"></label>
+   <p class="k" style="margin:8px 0">${n} von 32 Karten haben ein eigenes Bild. Tipp auf eine Karte, um ihr Bild zu wählen oder zu tauschen.</p>
+   <div class="cugrid">${[0,1,2,3].map(s=>[3,4,2,0,1,5,6,7].map(r=>cardHTML(s*8+r,CUSTOM.imgs[s*8+r]?'':'cuempty','button','custom')).join('')).join('')}</div>
+   <div class="row" style="margin-top:10px"><button class="btn" id="cuMultiB">Mehrere Bilder auf einmal</button><button class="btn" id="cuSave" ${n?'':'disabled'}>Als Datei speichern</button><button class="btn" id="cuLoadB">Blatt-Datei laden</button><button class="btn" id="cuClear" ${n?'':'disabled'}>${CU.clr?'Wirklich alle löschen?':'Alle Bilder löschen'}</button></div>
+   <p class="k" style="margin:8px 0 0">„Mehrere Bilder“ füllt die leeren Karten in der Reihenfolge oben: je Farbe Ober, Unter, König, Sau, Zehner, Neuner, Achter, Siebener. Mit „Als Datei speichern“ kannst du das Blatt an andere weitergeben.</p>
+   <div class="msg mut" id="cuMsg" role="status">${esc(CU.msg)}</div>`;}
+async function customAdd(files,slots){let done=0,fail=0;for(let i=0;i<files.length&&i<slots.length;i++){try{CUSTOM.imgs[slots[i]]=await customResize(files[i]);done++;}catch(e){fail++;}}
+CU.msg=customSave()?`${done} Bild${done===1?'':'er'} übernommen.${fail?` ${fail} Datei(en) waren keine Bilder.`:''}`:'Der Speicher im Browser ist voll – nimm kleinere Bilder oder lösch ein paar.';
+  renderDeckViews();if(G)render();}
+$('deckEdit').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c!==undefined){CU.pick=+b.dataset.c;$('cuFile').click();return;}
+  if(b.id==='cuMultiB')$('cuMulti').click();if(b.id==='cuLoadB')$('cuLoad').click();
+  if(b.id==='cuSave'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([customExport()],{type:'application/json'}));a.download=(CUSTOM.name||'Blatt').replace(/[^\wäöüÄÖÜß -]/g,'')+'.schafkopf.json';document.body.appendChild(a);a.click();a.remove();CU.msg='Datei gespeichert.';renderCustomEdit();}
+  if(b.id==='cuClear'){if(!CU.clr){CU.clr=true;renderCustomEdit();return;}CU.clr=false;CUSTOM.imgs={};customSave();CU.msg='Alle Bilder gelöscht.';renderDeckViews();}});
+$('deckEdit').addEventListener('input',e=>{if(e.target.id==='cuName'){CUSTOM.name=e.target.value.slice(0,40);customSave();}});
+$('cuFile').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';if(f.length&&CU.pick>=0)customAdd(f,[CU.pick]);});
+$('cuMulti').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';const order=[0,1,2,3].flatMap(s=>[3,4,2,0,1,5,6,7].map(r=>s*8+r)).filter(c=>!CUSTOM.imgs[c]);
+  if(!order.length){CU.msg='Alle Karten haben schon ein Bild. Tipp auf eine Karte, um ein Bild zu tauschen.';renderCustomEdit();return;}customAdd(f,order);});
+$('cuLoad').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=customImport(await f.text());CUSTOM=d;CU.msg=customSave()?`Blatt „${d.name}“ geladen (${customCount()} Bilder).`:'Der Speicher im Browser ist voll.';}catch(x){CU.msg='Das ist keine Blatt-Datei vom Schafkopf-Trainer.';}
+  renderDeckViews();if(G)render();});
 renderDeckViews();
 $('deckSel').addEventListener('click',e=>{const b=e.target.closest('[data-deck]');if(!b)return;DECK=b.dataset.deck;LS.set('sk-deck',DECK);renderDeckViews();if(G)render();if(ON.v)renderOnline();});
 function renderStart(){const c=totals(resOf(chp));$('chTileInfo').textContent=c.d?`${c.d} von 50 Level · ${c.s} ★`:'Noch nicht begonnen';

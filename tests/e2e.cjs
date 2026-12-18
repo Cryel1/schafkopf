@@ -73,6 +73,26 @@ async function syncTest(browser){
   ok('sync: Gerät A bekommt Challenge-Stand von B',as[0][1]&&as[0][1].pts===90,JSON.stringify(as[0]));
   ok('sync: laufendes Spiel auf A bleibt erhalten',as[1][2]&&as[1][2].cur,JSON.stringify(as[1]).slice(0,100));
   await A.ctx.close();await B.ctx.close();}
+
+async function customDeckTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' eigenes Blatt';
+  const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
+  await page.goto(BASE+'#start');await sleep(200);
+  ok(`${tag}: Standard-Blatt gesetzt`,await page.evaluate(()=>document.querySelector('#deckSel .pri')?.dataset.deck)==='comic');
+  await page.click('#deckSel [data-deck="custom"]');
+  const png=await page.screenshot({clip:{x:0,y:0,width:200,height:300}});
+  await page.setInputFiles('#cuMulti',[1,2,3].map(i=>({name:`bild${i}.png`,mimeType:'image/png',buffer:png})));
+  await page.waitForFunction(()=>/3 Bilder übernommen/.test(document.getElementById('cuMsg')?.textContent||''),null,{timeout:8000});
+  ok(`${tag}: 3 Bilder im Blatt`,await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('sk-deck-custom')).imgs).join(','))==='2,3,4');
+  await noOverflow(page,tag,'Editor');
+  await page.screenshot({path:`/tmp/shot-custom-${mobile?'mobil':'desktop'}.png`,fullPage:true});
+  const [dl]=await Promise.all([page.waitForEvent('download'),page.click('#cuSave')]);const f=await dl.path();
+  await page.click('#cuClear');await page.click('#cuClear');
+  ok(`${tag}: löschen`,await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('sk-deck-custom')).imgs).length)===0);
+  await page.setInputFiles('#cuLoad',f);await page.waitForFunction(()=>/geladen/.test(document.getElementById('cuMsg')?.textContent||''),null,{timeout:5000});
+  ok(`${tag}: Datei wieder geladen`,await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('sk-deck-custom')).imgs).length)===3);
+  await page.goto(BASE+'#training');await sleep(300);
+  ok(`${tag}: Karten im Spiel zeigen das Blatt`,await page.evaluate(()=>document.querySelectorAll('#g-hand .card').length===8));
+  await ctx.close();}
 let BASE;
 (async()=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));BASE=`http://127.0.0.1:${server.address().port}/`;
@@ -109,6 +129,7 @@ let BASE;
     await ctx.close();
   }
   await syncTest(browser);
+  await customDeckTest(browser,false);await customDeckTest(browser,true);
   // Online-Tisch im Testmodus: Gastgeber + Gast (gleicher Browser, BroadcastChannel)
   {
     const ctx=await browser.newContext({viewport:{width:1280,height:850}});await ctx.addInitScript(FAST);
