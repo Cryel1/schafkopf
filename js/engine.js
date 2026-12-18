@@ -1,0 +1,220 @@
+// ===== Schafkopf-Engine =====
+const SUITS=['E','G','H','S'], SN=['Eichel','Gras','Herz','Schellen'];
+const RANKS=['A','10','K','O','U','9','8','7'];
+const RN=['Sau','Zehner','König','Ober','Unter','Neuner','Achter','Siebener'];
+const PTS=[11,10,4,3,2,0,0,0];
+const pts=c=>PTS[c&7];
+const cardName=c=>SN[c>>3]+'-'+RN[c&7];
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0;}
+function shuffle(a,rng){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function deal(rng,short){const d=shuffle([...Array(32).keys()].filter(c=>!short||(c&7)<6),rng),n=d.length/4;return[0,1,2,3].map(i=>d.slice(i*n,i*n+n));}
+
+function isTrump(c,g){const r=c&7;if(g.type==='wenz')return r===4;if(g.type==='geier')return r===3;if(r===3||r===4)return true;return(c>>3)===g.trump;}
+function tRank(c,g){const r=c&7,s=c>>3;if(r===3&&g.type!=='wenz')return 100+(3-s);if(g.type==='geier')return 80+(8-r);if(r===4)return 90+(3-s);return 80+(8-r);}
+function cat(c,g){return isTrump(c,g)?4:(c>>3);}
+function strength(c,g){return isTrump(c,g)?tRank(c,g):(8-(c&7));}
+function beats(a,b,g){const ta=isTrump(a,g),tb=isTrump(b,g);if(ta!==tb)return ta;if(ta)return tRank(a,g)>tRank(b,g);if((a>>3)!==(b>>3))return false;return(a&7)<(b&7);}
+function trickWinner(tr,g){let w=tr[0];for(let i=1;i<tr.length;i++)if(beats(tr[i].c,w.c,g))w=tr[i];return w.s;}
+function sortHand(h,g){return h.slice().sort((a,b)=>{const ca=cat(a,g),cb=cat(b,g);if(ca!==cb)return(ca===4?-1:cb===4?1:ca-cb);return strength(b,g)-strength(a,g);});}
+function gameName(g){if(g.type==='wenz')return'Wenz';if(g.type==='geier')return'Geier';if(g.type==='ramsch')return'Ramsch';if(g.type==='solo')return SN[g.trump]+'-Solo';return'Sauspiel auf die '+SN[g.called]+'-Sau';}
+
+function newState(hands,game,leader){
+  return{nt:hands[0].length,hands:hands.map(h=>h.slice()),game,leader,turn:leader,trick:[],tricks:[],pts:[0,0,0,0],voids:[[],[],[],[]],played:[],
+    revealed:game.type!=='sau',ranAway:false,holder:game.type==='sau'?hands.findIndex(h=>h.includes(game.called*8)):-1};
+}
+function clone(st){return{nt:st.nt,hands:st.hands.map(h=>h.slice()),game:st.game,leader:st.leader,turn:st.turn,trick:st.trick.slice(),tricks:st.tricks.slice(),pts:st.pts.slice(),voids:st.voids.map(v=>v.slice()),played:st.played.slice(),revealed:st.revealed,ranAway:st.ranAway,holder:st.holder};}
+
+function legal(st,s){
+  const g=st.game,h=st.hands[s];
+  if(h.length<=1)return h.slice();
+  const ace=g.type==='sau'?g.called*8:-1, hasAce=ace>=0&&h.includes(ace)&&!st.ranAway;
+  if(!st.trick.length){
+    if(hasAce){const n=h.filter(c=>!isTrump(c,g)&&(c>>3)===g.called).length;
+      if(n<(st.nt<8?3:4))return h.filter(c=>isTrump(c,g)||(c>>3)!==g.called||c===ace);}
+    return h.slice();
+  }
+  const lc=cat(st.trick[0].c,g), f=h.filter(c=>cat(c,g)===lc);
+  if(f.length){if(hasAce&&lc===g.called)return[ace];return f;}
+  if(hasAce){const r=h.filter(c=>c!==ace);return r.length?r:h.slice();}
+  return h.slice();
+}
+function play(st,c){
+  const s=st.turn,g=st.game;
+  if(st.trick.length){const lc=cat(st.trick[0].c,g);if(cat(c,g)!==lc&&!st.voids[s].includes(lc))st.voids[s].push(lc);}
+  else if(g.type==='sau'&&s===st.holder&&!isTrump(c,g)&&(c>>3)===g.called&&c!==g.called*8)st.ranAway=true;
+  st.hands[s].splice(st.hands[s].indexOf(c),1);
+  st.trick.push({s,c});st.played.push(c);
+  if(g.type==='sau'&&c===g.called*8)st.revealed=true;
+  if(st.trick.length===4){const w=trickWinner(st.trick,g),p=st.trick.reduce((a,x)=>a+pts(x.c),0);
+    st.pts[w]+=p;st.tricks.push({cards:st.trick,winner:w,p});st.trick=[];st.turn=w;}
+  else st.turn=(s+1)%4;
+}
+function onPT(st,s){const g=st.game;return s===g.player||(g.type==='sau'&&s===st.holder);}
+function teamPts(st,s){if(st.game.type==='ramsch')return st.pts[s];const me=onPT(st,s);let t=0;for(let i=0;i<4;i++)if(onPT(st,i)===me)t+=st.pts[i];return t;}
+function teamTricks(st,s){if(st.game.type==='ramsch')return st.tricks.filter(t=>t.winner===s).length;const me=onPT(st,s);return st.tricks.filter(t=>onPT(st,t.winner)===me).length;}
+function friend(st,s,o){
+  if(o===s)return true;const g=st.game;if(g.type==='ramsch')return false;
+  if(g.type!=='sau'||st.revealed)return onPT(st,s)===onPT(st,o);
+  if(s===g.player)return null;
+  if(s===st.holder)return o===g.player;
+  if(o===g.player)return false;
+  return null;
+}
+function ramschResult(st){const tr=[0,1,2,3].map(s=>st.tricks.filter(t=>t.winner===s).length);
+  const durch=tr.indexOf(st.nt);let loser=0;for(let s=1;s<4;s++){if(st.pts[s]>st.pts[loser]||(st.pts[s]===st.pts[loser]&&tr[s]>tr[loser]))loser=s;}
+  return{ramsch:true,pts:st.pts.slice(),tricks:tr,durch,loser:durch>=0?-1:loser};}
+function isWin(st,s){if(st.game.type==='ramsch'){const r=ramschResult(st);return r.durch===s||(r.durch<0&&r.loser!==s);}const tp=teamPts(st,s);return onPT(st,s)?tp>=61:tp>=60;}
+function result(st){if(st.game.type==='ramsch')return ramschResult(st);
+  const p=st.game.player,pp=teamPts(st,p),op=120-pp;
+  const pt=teamTricks(st,p);
+  return{pp,op,win:pp>=61,schneider:pp>=61?op<=30:pp<=30,schwarz:pp>=61?pt===st.nt:pt===0};
+}
+function utility(st,s){if(st.game.type==='ramsch'){const r=ramschResult(st);return -st.pts[s]-(r.loser===s?40:0)+(r.durch===s?160:0)-(r.durch>=0&&r.durch!==s?40:0);}const tp=teamPts(st,s),me=onPT(st,s);const win=me?tp>=61:tp>=60;return tp+(win?40:0)+(tp>=91?10:0)-(tp<=30?10:0);}
+
+// ===== Bots =====
+function isTop(st,s,c){const g=st.game,k=cat(c,g),sc=strength(c,g);
+  for(let x=0;x<32;x++){if(x===c||st.played.includes(x)||st.hands[s].includes(x))continue;if(cat(x,g)===k&&strength(x,g)>sc)return false;}return true;}
+function outTrumps(st,s){const g=st.game;let n=0;for(let c=0;c<32;c++)if(isTrump(c,g)&&!st.played.includes(c)&&!st.hands[s].includes(c))n++;return n;}
+function botPlay(st){return botChoice(st).c;}
+function botChoice(st){
+  if(st.game.type==='ramsch')return ramschChoice(st);
+  const s=st.turn,g=st.game,h=st.hands[s],L=legal(st,s);
+  const T=c=>isTrump(c,g);
+  if(L.length===1)return{c:L[0],why:'Hier gibt es nur eine erlaubte Karte.'};
+  const mine=onPT(st,s);
+  const lowCost=c=>pts(c)*2+(T(c)?12+(tRank(c,g)-80)*1.2:0);
+  const low=a=>a.slice().sort((x,y)=>lowCost(x)-lowCost(y)||strength(x,g)-strength(y,g))[0];
+  if(!st.trick.length){
+    const myT=h.filter(T),ot=outTrumps(st,s);
+    if(mine&&myT.length&&ot){
+      const isP=s===g.player;
+      if((isP&&myT.length>=3)||(!isP&&myT.length>=2)){
+        const tops=L.filter(c=>T(c)&&isTop(st,s,c));
+        if(tops.length)return{c:tops.sort((a,b)=>strength(b,g)-strength(a,g))[0],why:'Als Spieler Trumpf ziehen: Mit dem höchsten Trumpf holst du den Gegnern die Trümpfe raus.'};
+        if(myT.length>=4)return{c:low(L.filter(T)),why:'Viele Trümpfe auf der Hand – Trumpf spielen, damit die Gegner ihre Trümpfe abgeben müssen.'};
+      }
+    }
+    const led=new Set(st.tricks.map(t=>cat(t.cards[0].c,g)));
+    const aces=L.filter(c=>!T(c)&&isTop(st,s,c)&&pts(c)>=10&&!led.has(cat(c,g)));
+    if(aces.length)return{c:aces.sort((a,b)=>pts(b)-pts(a))[0],why:'Eine Sau (oder blanker Zehner) in einer noch nicht gespielten Farbe läuft meistens durch – sichere Punkte.'};
+    if(!mine&&g.type==='sau'&&!st.revealed){const rs=L.filter(c=>!T(c)&&(c>>3)===g.called);if(rs.length)return{c:low(rs),why:'Als Gegner die Ruffarbe anspielen: So muss die gerufene Sau raus und ihr wisst, wer zusammenspielt.'};}
+    const nonT=L.filter(c=>!T(c));
+    if(nonT.length)return{c:low(nonT),why:'Lieber eine kleine Farbkarte ausspielen als Trümpfe oder Punkte herzuschenken.'};
+    return{c:low(L),why:'Nur noch Trümpfe – den schwächsten zuerst.'};
+  }
+  const lc=cat(st.trick[0].c,g);let w=st.trick[0];for(const x of st.trick.slice(1))if(beats(x.c,w.c,g))w=x;
+  const last=st.trick.length===3,fw=friend(st,s,w.s),tp=st.trick.reduce((a,x)=>a+pts(x.c),0);
+  const win=L.filter(c=>beats(c,w.c,g));
+  if(fw===true){
+    let safe=last||isTop(st,s,w.c);
+    if(!safe&&!T(w.c)&&lc!==4&&!st.tricks.some(t=>cat(t.cards[0].c,g)===lc)&&(w.c&7)===0)safe=true;
+    if(!safe){let all=true;for(let k=st.trick.length+1;k<4;k++){if(friend(st,s,(st.trick[0].s+k)%4)!==true)all=false;}if(all)safe=true;}
+    if(safe){const key=c=>pts(c)*3-(T(c)?((c&7)===3||(c&7)===4||g.type==='wenz'||g.type==='geier'?30:8):0);
+      return{c:L.slice().sort((a,b)=>key(b)-key(a))[0],why:'Dein Partner hat den Stich sicher – schmieren! Gib ihm möglichst viele Punkte mit.'};}
+    return{c:low(L),why:'Dein Partner liegt vorne, aber der Stich ist noch nicht sicher – nichts Wertvolles reinwerfen.'};
+  }
+  if(win.length){
+    const nt=win.filter(c=>!T(c)),tw=win.filter(T).sort((a,b)=>tRank(a,g)-tRank(b,g));
+    if(last){if(nt.length)return{c:nt.sort((a,b)=>pts(b)-pts(a))[0],why:'Du bist als Letzter dran und kannst den Stich mitnehmen – gleich mit der punktreichsten Karte.'};
+      return{c:tw[0],why:'Als Letzter reicht der kleinste Trumpf, der den Stich gewinnt.'};}
+    if(nt.length){const top=nt.filter(c=>isTop(st,s,c));if(top.length)return{c:top.sort((a,b)=>pts(b)-pts(a))[0],why:'Deine Karte ist die höchste noch offene dieser Farbe – Stich holen.'};}
+    if(tw.length&&(tp>=4||mine)){const topT=tw.filter(c=>isTop(st,s,c));
+      if(topT.length&&tp>=10)return{c:topT[0],why:'Im Stich liegen viele Punkte – mit einem sicheren hohen Trumpf holen.'};
+      return{c:tw[0],why:'Mit dem kleinsten Trumpf stechen, der reicht.'};}
+  }
+  return{c:low(L),why:'Den Stich kannst du nicht sinnvoll holen – also die billigste Karte abgeben.'};
+}
+
+function ramschChoice(st){
+  const s=st.turn,g=st.game,L=legal(st,s);if(L.length===1)return{c:L[0],why:'Hier gibt es nur eine erlaubte Karte.'};
+  if(!st.trick.length){const key=c=>(isTrump(c,g)?20+(tRank(c,g)-80):0)+strength(c,g)+pts(c)*.6;
+    return{c:L.slice().sort((a,b)=>key(a)-key(b))[0],why:'Beim Ramsch klein ausspielen – eine niedrige Karte holt den Stich fast nie.'};}
+  let w=st.trick[0];for(const x of st.trick.slice(1))if(beats(x.c,w.c,g))w=x;
+  const lose=L.filter(c=>!beats(c,w.c,g));
+  if(lose.length){const key=c=>pts(c)*3+(isTrump(c,g)?tRank(c,g)-70:strength(c,g));
+    return{c:lose.sort((a,b)=>key(b)-key(a))[0],why:'Du kannst drunter bleiben – also die gefährlichste Karte loswerden, die den Stich nicht gewinnt.'};}
+  if(st.trick.length===3)return{c:L.slice().sort((a,b)=>pts(a)-pts(b)||strength(b,g)-strength(a,g))[0],why:'Den Stich musst du nehmen – als Letzter dann mit möglichst wenig Augen.'};
+  return{c:L.slice().sort((a,b)=>strength(b,g)-strength(a,g))[0],why:'Du musst stechen – dann gleich mit der höchsten Karte, die wirst du so los.'};}
+
+// ===== Monte-Carlo-Bewertung =====
+function sampleWorld(st,s,rng){
+  const g=st.game,unk=[];for(let o=0;o<4;o++)if(o!==s)unk.push(...st.hands[o]);
+  const need=[0,1,2,3].map(o=>o===s?0:st.hands[o].length);
+  const can=(o,c)=>!st.voids[o].includes(cat(c,g))&&!(g.type==='sau'&&!st.revealed&&c===g.called*8&&o===g.player);
+  const cnt=c=>[0,1,2,3].filter(o=>o!==s&&can(o,c)).length;
+  for(let t=0;t<60;t++){
+    const cards=shuffle(unk.slice(),rng);cards.sort((a,b)=>cnt(a)-cnt(b));
+    const left=need.slice(),hs=[[],[],[],[]];let ok=true;
+    for(const c of cards){const op=[0,1,2,3].filter(o=>o!==s&&left[o]>0&&can(o,c));if(!op.length){ok=false;break;}
+      let r=rng()*op.reduce((a,o)=>a+left[o],0),pick=op[0];for(const o of op){r-=left[o];if(r<0){pick=o;break;}}hs[pick].push(c);left[pick]--;}
+    if(ok){hs[s]=st.hands[s].slice();const w=clone(st);w.hands=hs;if(g.type==='sau'&&!st.revealed)w.holder=hs.findIndex(x=>x.includes(g.called*8));return w;}
+  }
+  return clone(st);
+}
+function evaluate(st,n,seed){
+  const s=st.turn,L=legal(st,s),rng=mulberry32(seed),v=L.map(()=>0),wn=L.map(()=>0),pp=L.map(()=>0);
+  if(L.length<2&&n<0)return[];
+  for(let i=0;i<n;i++){const w=sampleWorld(st,s,rng);
+    for(let j=0;j<L.length;j++){const x=clone(w);play(x,L[j]);while(x.tricks.length<x.nt)play(x,botPlay(x));v[j]+=utility(x,s);wn[j]+=isWin(x,s)?1:0;pp[j]+=teamPts(x,s);}}
+  return L.map((c,j)=>({c,v:v[j]/n,win:wn[j]/n,pts:pp[j]/n})).sort((a,b)=>b.v-a.v);
+}
+function rate(ev,c){ // -> null (trivial) | 'ok' | 'near' | 'bad'
+  if(ev.length<2)return null;const best=ev[0].v,worst=ev[ev.length-1].v;if(best-worst<2)return null;
+  const me=ev.find(e=>e.c===c),d=best-me.v;return d<=2?'ok':d<=6?'near':'bad';
+}
+
+// ===== Reizen / Handbewertung =====
+function soloScore(h,suit){const g={type:'solo',trump:suit};let sc=0,tr=0;
+  for(const c of h){const r=c&7,s=c>>3;if(isTrump(c,g)){tr++;sc+=r===3?[3.5,3.2,2.8,2.5][s]:r===4?[2.2,2,1.8,1.6][s]:r===0?1.4:r===1?1.2:0.9;}
+    else if(r===0)sc+=1;else if(r===1&&h.includes(s*8))sc+=0.5;}return{sc,tr};}
+function wenzScore(h){let sc=0,u=0;for(const c of h){const r=c&7,s=c>>3;if(r===4){u++;sc+=3+(3-s)*0.3;}
+  else if(r===0)sc+=2;else if(r===1&&h.includes(s*8))sc+=1.2;else if(r===2&&h.includes(s*8)&&h.includes(s*8+1))sc+=0.8;}return{sc,u};}
+function geierScore(h){let sc=0,u=0;for(const c of h){const r=c&7,s=c>>3;if(r===3){u++;sc+=3+(3-s)*0.3;}
+  else if(r===0)sc+=2;else if(r===1&&h.includes(s*8))sc+=1.2;else if(r===2&&h.includes(s*8)&&h.includes(s*8+1))sc+=0.8;}return{sc,u};}
+function callable(h){const g={type:'sau',trump:2};return[0,1,3].filter(s=>!h.includes(s*8)&&h.some(c=>!isTrump(c,g)&&(c>>3)===s))
+  .sort((a,b)=>h.filter(c=>!isTrump(c,g)&&(c>>3)===a).length-h.filter(c=>!isTrump(c,g)&&(c>>3)===b).length);}
+let SOLO6=12.5,SOLO5=14;
+function botBid(h){
+  const f=h.length/8,fs=h.length<8?.92:1;let best=null;
+  for(let s=0;s<4;s++){const{sc,tr}=soloScore(h,s);if((tr>=Math.round(6*f)&&sc>=SOLO6*fs)||(tr>=Math.round(5*f)&&sc>=SOLO5*fs)){if(!best||sc>best.sc)best={type:'solo',trump:s,sc,rank:2};}}
+  const w=wenzScore(h);if((w.u>=2&&w.sc>=14*fs)||(w.u>=3&&w.sc>=12.5*fs)){if(!best||w.sc>best.sc)best={type:'wenz',trump:-1,sc:w.sc,rank:2};}
+  const gg=geierScore(h);if((gg.u>=2&&gg.sc>=14*fs)||(gg.u>=3&&gg.sc>=12.5*fs)){if(!best||gg.sc>best.sc)best={type:'geier',trump:-1,sc:gg.sc,rank:2};}
+  if(best)return best;
+  const s=soloScore(h,2),cl=callable(h);if(s.tr>=Math.round(4*f)&&s.sc>=7*fs&&cl.length)return{type:'sau',trump:2,called:cl[0],sc:s.sc,rank:1};
+  return null;
+}
+if(typeof module!=='undefined')module.exports={isWin,ramschResult,SN,RN,PTS,pts,cardName,mulberry32,hashStr,shuffle,deal,isTrump,cat,strength,beats,sortHand,gameName,newState,clone,legal,play,onPT,teamPts,teamTricks,result,utility,botPlay,botChoice,evaluate,rate,soloScore,wenzScore,callable,botBid};
+
+// ===== Feste Spiele: Adventskalender & Challenge =====
+const ADVENT_PLAN=['sau','wenz','solo','def-solo','wenz','geier','sau','def-wenz','solo','wenz','def-solo','solo','geier','sau','def-wenz','solo','wenz','def-geier','solo','wenz','def-wenz','solo','geier','solo'];
+// kind, Untergrenze, Obergrenze Handstärke (je kleiner, desto schwerer)
+const CHALLENGE_PLAN=(()=>{const L=[];const add=(n,k,lo,hi)=>{for(let i=0;i<n;i++)L.push([k,lo,hi]);};
+  add(4,'sau',10,13);add(4,'sau',8,10);add(4,'sau-partner',0,99);add(4,'sau-def',0,99);
+  add(4,'wenz',14,18);add(2,'wenz',12,14);add(3,'geier',13,18);add(1,'geier',12,13);
+  add(4,'solo',14,17);add(4,'solo',12,14);add(4,'def-wenz',0,99);add(2,'def-geier',0,99);add(4,'def-solo',0,99);
+  add(2,'wenz',12,13);add(2,'solo',12,13);add(1,'geier',12,13);add(1,'solo',11.5,12.5);return L;})();
+const CH_TITLES={'sau':'Sauspiel als Spieler','sau-partner':'Sauspiel als Mitspieler','sau-def':'Sauspiel als Gegenspieler','wenz':'Wenz als Spieler','geier':'Geier als Spieler','solo':'Solo als Spieler','def-wenz':'Gegen einen Wenz','def-geier':'Gegen einen Geier','def-solo':'Gegen ein Solo'};
+function findGame(salt,key,kind,lo,hi,leader){
+  for(let k=0;k<8000;k++){
+    const rng=mulberry32(hashStr(salt+':'+key+':'+k)),h=deal(rng);let g=null;
+    if(kind==='sau'){const s=soloScore(h[0],2),cl=callable(h[0]);if(s.tr>=4&&s.sc>=lo&&s.sc<=hi&&cl.length)g={type:'sau',trump:2,called:cl[0],player:0};}
+    else if(kind==='solo'){let b=-1,bs=0;for(let s=0;s<4;s++){const r=soloScore(h[0],s);if(r.tr>=5&&r.sc>bs){bs=r.sc;b=s;}}if(b>=0&&bs>=lo&&bs<=hi)g={type:'solo',trump:b,player:0};}
+    else if(kind==='wenz'){const w=wenzScore(h[0]);if(w.u>=2&&w.sc>=lo&&w.sc<=hi)g={type:'wenz',trump:-1,player:0};}
+    else if(kind==='geier'){const w=geierScore(h[0]);if(w.u>=2&&w.sc>=lo&&w.sc<=hi)g={type:'geier',trump:-1,player:0};}
+    else{const p=1+(hashStr(key)%3),b=botBid(h[p]);
+      if(kind==='sau-partner'||kind==='sau-def'){if(b&&b.type==='sau'){const hasAce=h[0].includes(b.called*8);if((kind==='sau-partner')===hasAce)g={type:'sau',trump:2,called:b.called,player:p};}}
+      else{const want=kind.slice(4);if(b&&b.type===want&&b.sc<=17)g={type:want,trump:b.trump,player:p};}}
+    if(g)return{kind,hands:h,game:g,leader};
+  }
+  throw new Error('no deal '+key);
+}
+function adventGame(day,salt){const kind=ADVENT_PLAN[day-1];
+  const lim={sau:[8,11],solo:[12,15.5],wenz:[12.5,17],geier:[12.5,17]}[kind]||[0,99];
+  const r=findGame(salt,String(day),kind,lim[0],lim[1],day%4);
+  // Kompatibilität: bisheriges Seed-Schema für die Tage 1-4
+  return Object.assign(r,{day});}
+function challengeGame(n,salt){const[k,lo,hi]=CHALLENGE_PLAN[n-1];return Object.assign(findGame(salt+'-ch',String(n),k,lo,hi,n%4),{level:n,title:CH_TITLES[k]});}
+if(typeof module!=='undefined'){Object.assign(module.exports,{adventGame,challengeGame,ADVENT_PLAN,CHALLENGE_PLAN,geierScore});}
+

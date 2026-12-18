@@ -1,0 +1,115 @@
+// End-to-End-Test für den Schafkopf-Trainer.
+// Aufruf: node tests/e2e.cjs <ordner-mit-index.html> [ausgabe.json]
+// Startet einen kleinen Webserver, spielt Training, Adventskalender, Challenge
+// und einen Online-Tisch (Testmodus ?nettest) in Desktop- und Handy-Größe durch.
+const http=require('http'),fs=require('fs'),path=require('path');
+const {chromium,devices}=require('playwright');
+const ROOT=path.resolve(process.argv[2]||'.'),OUT=process.argv[3];
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
+const server=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';
+  const f=path.join(ROOT,p);if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.writeHead(404);r.end();return;}
+  r.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);});
+const FAST=`(()=>{const st=window.setTimeout.bind(window);window.setTimeout=(f,d,...a)=>st(f,Math.min(d||0,2000)/8,...a);})();`;
+const res={errors:[],checks:[],games:{}};
+const ok=(name,cond,info)=>{res.checks.push({name,ok:!!cond,info});if(!cond)console.log('FEHLER:',name,info||'');};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function newPage(browser,mobile,store){
+  const ctx=await browser.newContext(mobile?{...devices['iPhone 12']}:{viewport:{width:1280,height:850}});
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
+  await ctx.addInitScript(FAST);
+  await ctx.addInitScript(s=>{if(!sessionStorage.getItem('init')){sessionStorage.setItem('init','1');for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]));}},store||{});
+  const page=await ctx.newPage();const tag=mobile?'mobil':'desktop';
+  page.on('pageerror',e=>{res.errors.push(tag+': '+e.message);console.log('JS-FEHLER',tag,e.message);});
+  page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|ERR_FAILED|net::/.test(m.text())){res.errors.push(tag+': '+m.text());console.log('KONSOLE',tag,m.text());}});
+  return {ctx,page,tag};}
+async function noOverflow(page,tag,where){const o=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);ok(`${tag}: kein seitliches Verrutschen (${where})`,o<=1,o);}
+// Spielt ein Spiel im Ansicht #spiel bis zum Ende. bidPolicy(buttons)->value
+async function playGame(page,bidPolicy,maxSteps=600){
+  for(let i=0;i<maxSteps;i++){
+    const s=await page.evaluate(()=>{const side=document.getElementById('g-side');
+      const bids=[...side.querySelectorAll('[data-bid]')].map(b=>b.dataset.bid);
+      const ann=[...side.querySelectorAll('[data-ann]')].map(b=>b.dataset.ann);
+      const ok=[...document.querySelectorAll('#g-hand .card.ok')].map(b=>b.dataset.c);
+      const ended=/Auswertung: \d+ von \d+/.test(side.innerText);
+      return {bids,ann,ok,ended,side:side.innerText};});
+    if(s.ended)return s.side;
+    const clk=sel=>page.evaluate(sel=>{const e=document.querySelector(sel);if(e)e.click();},sel);
+    if(s.ann.length){await clk(`#g-side [data-ann="${bidPolicy(s.ann,'ann')}"]`);await sleep(30);continue;}
+    if(s.bids.length){await clk(`#g-side [data-bid="${bidPolicy(s.bids,'bid')}"]`);await sleep(30);continue;}
+    if(s.ok.length){await clk(`#g-hand .card[data-c="${s.ok[0]}"]`);await sleep(20);continue;}
+    await sleep(40);}
+  throw new Error('Spiel endet nicht');}
+async function views(page,tag){
+  for(const v of ['start','training','challenge','advent','online','rangliste','regeln']){
+    await page.goto(`${BASE}#${v}`);await sleep(150);
+    ok(`${tag}: Ansicht ${v} sichtbar`,await page.evaluate(v=>document.getElementById('v-'+(v==='training'?'spiel':v))?.classList.contains('on')||document.getElementById('v-'+v)?.classList.contains('on'),v));
+    await noOverflow(page,tag,v);}}
+let BASE;
+(async()=>{
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));BASE=`http://127.0.0.1:${server.address().port}/`;
+  const browser=await chromium.launch();
+  for(const mobile of [false,true]){
+    const {ctx,page,tag}=await newPage(browser,mobile,{'sk-name':'Tester','sk-hl':true});
+    await page.goto(BASE);await sleep(300);
+    await views(page,tag);
+    // Adventskalender 1-3 und Challenge 1-3: feste Blätter, feste Strategie -> vergleichbares Ergebnis
+    for(const [kind,list] of [['advent',[1,2,3]],['challenge',[1]]]){
+      for(const n of list){
+        await page.goto(`${BASE}#${kind}`);await sleep(120);
+        await page.evaluate(()=>{document.getElementById('g-side').innerHTML='';});
+        await page.click(kind==='advent'?`.door[data-d="${n}"]`:`.lvl[data-n="${n}"]`);
+        const end=await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);
+        res.games[`${tag}-${kind}-${n}`]=end.replace(/\s+/g,' ').trim();
+        await noOverflow(page,tag,`${kind} ${n} Ende`);}
+    }
+    const prog=await page.evaluate(()=>[JSON.parse(localStorage.getItem('sk-prog')||'{}'),JSON.parse(localStorage.getItem('sk-ch')||'{}')]);
+    ok(`${tag}: Advent-Fortschritt gespeichert`,prog[0][1]&&prog[0][1].done&&prog[0][3].done,JSON.stringify(prog[0]).slice(0,200));
+    ok(`${tag}: Challenge-Fortschritt gespeichert`,prog[1][1]&&prog[1][1].done,JSON.stringify(prog[1]).slice(0,200));
+    // Training: verschiedene Ansagen
+    const pol=['pass','sau','wenz','solo','pass','geier'];
+    for(let i=0;i<pol.length;i++){
+      await page.goto(`${BASE}#training`);await sleep(150);
+      if(!(await page.$('#g-side [data-bid]'))){await page.evaluate(()=>{const b=document.getElementById('bNew');if(b)b.click();});await sleep(100);}
+      await page.waitForSelector('#g-side [data-bid]',{timeout:5000});
+      const end=await playGame(page,(b,k)=>{if(k==='ann')return b.includes(pol[i]==='pass'?'pass':'play')?(pol[i]==='pass'?'pass':'play'):b[0];const m=b.find(x=>x.startsWith(pol[i]));return m||'pass';});
+      ok(`${tag}: Training ${pol[i]} durchgespielt`,end.length>0);
+      await noOverflow(page,tag,'Training Ende');
+      if(i===0)await page.screenshot({path:`/tmp/shot-${tag}-training.png`,fullPage:true});
+    }
+    await page.goto(`${BASE}#start`);await sleep(200);await page.screenshot({path:`/tmp/shot-${tag}-start.png`,fullPage:true});
+    await ctx.close();
+  }
+  // Online-Tisch im Testmodus: Gastgeber + Gast (gleicher Browser, BroadcastChannel)
+  {
+    const ctx=await browser.newContext({viewport:{width:1280,height:850}});await ctx.addInitScript(FAST);
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/,r=>r.abort());
+    await ctx.addInitScript(()=>{localStorage.setItem('sk-name',JSON.stringify(sessionStorage.getItem('nm')||'Gastgeber'));localStorage.setItem('sk-hl','true');});
+    const h=await ctx.newPage(),g=await ctx.newPage();
+    for(const p of [h,g])p.on('pageerror',e=>{res.errors.push('online: '+e.message);console.log('JS-FEHLER online',e.message);});
+    await h.goto(BASE+'?nettest#online');await g.goto(BASE+'?nettest#online');
+    await h.click('#oHost');await h.waitForSelector('#oStart',{timeout:8000});
+    const code=await h.evaluate(()=>document.getElementById('o-room').innerText.match(/[A-Z]+-\d{4}/)[0]);
+    await g.fill('#oCode',code);await g.click('#oJoin');await sleep(600);
+    ok('online: Gast sitzt am Tisch',await g.evaluate(()=>!document.getElementById('o-room').hidden&&document.getElementById('o-room').innerText.length>20));
+    await h.click('#oStart');
+    let done=false;
+    for(let i=0;i<900&&!done;i++){
+      for(const p of [h,g]){
+        const s=await p.evaluate(()=>{const r=document.getElementById('o-room');return{bids:[...r.querySelectorAll('[data-bid]')].map(b=>b.dataset.bid),ann:[...r.querySelectorAll('[data-ann]')].map(b=>b.dataset.ann),ok:[...r.querySelectorAll('#o-hand .card.ok')].map(b=>b.dataset.c),end:!!r.querySelector('#oStart')&&/Gewonnen|Verloren|weiter|Ramsch/i.test(r.innerText)&&!r.querySelectorAll('#o-hand .card').length,txt:r.innerText};});
+        if(s.end){done=true;res.games.online=s.txt.replace(/\s+/g,' ').slice(0,300);break;}
+        if(s.ann.length){await p.click(`#o-room [data-ann="${s.ann.includes('play')&&p===h?'play':'pass'}"]`);continue;}
+        if(s.bids.length){await p.click(`#o-room [data-bid="${p===h?(s.bids.find(b=>b.startsWith('sau'))||'pass'):'pass'}"]`);continue;}
+        if(s.ok.length)await p.click(`#o-hand .card[data-c="${s.ok[0]}"]`);
+      }
+      await sleep(30);}
+    ok('online: Runde zu Ende gespielt',done);
+    await h.screenshot({path:'/tmp/shot-online.png'});
+    await ctx.close();
+  }
+  await browser.close();server.close();
+  ok('keine JS-Fehler',!res.errors.length,res.errors.slice(0,5).join(' | '));
+  const bad=res.checks.filter(c=>!c.ok);
+  console.log(`${res.checks.length-bad.length}/${res.checks.length} Prüfungen ok`);
+  if(OUT)fs.writeFileSync(OUT,JSON.stringify(res,null,1));
+  process.exit(bad.length?1:0);
+})().catch(e=>{console.error(e);process.exit(2);});
