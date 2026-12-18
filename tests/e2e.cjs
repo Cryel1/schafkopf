@@ -74,6 +74,22 @@ async function syncTest(browser){
   ok('sync: laufendes Spiel auf A bleibt erhalten',as[1][2]&&as[1][2].cur,JSON.stringify(as[1]).slice(0,100));
   await A.ctx.close();await B.ctx.close();}
 
+async function pwaTest(browser){const tag='App';
+  const {ctx,page}=await newPage(browser,true,{'sk-name':'Tester'});
+  await page.goto(BASE);
+  const m=await page.evaluate(async()=>{const r=await fetch(document.querySelector('link[rel=manifest]').href);const j=await r.json();
+    const ic=await Promise.all(j.icons.map(i=>fetch(i.src).then(x=>x.ok)));return{name:j.name,disp:j.display,ic:ic.every(Boolean),n:j.icons.length};});
+  ok(`${tag}: Manifest mit Icons`,m.name&&m.disp==='standalone'&&m.ic&&m.n>=2,JSON.stringify(m));
+  ok(`${tag}: Service Worker aktiv`,await page.evaluate(async()=>{const r=await Promise.race([navigator.serviceWorker.ready,new Promise(x=>setTimeout(()=>x(null),8000))]);return!!(r&&r.active);}));
+  await page.reload();await sleep(300);
+  await ctx.setOffline(true);
+  await page.reload();await sleep(400);
+  ok(`${tag}: läuft offline (Start)`,await page.evaluate(()=>document.getElementById('v-start').classList.contains('on')&&document.querySelectorAll('#gal .card').length===16));
+  await page.goto(BASE+'#lernen');await sleep(300);
+  ok(`${tag}: läuft offline (Lernpfad)`,await page.evaluate(()=>document.querySelectorAll('[data-lp]').length===30));
+  await page.evaluate(()=>document.querySelector('[data-lp="1"]').click());await sleep(200);
+  ok(`${tag}: Quiz offline`,await page.evaluate(()=>!!document.querySelector('#lpQuiz [data-a]')));
+  await ctx.setOffline(false);await ctx.close();}
 async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Lernpfad';
   const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
   await page.goto(BASE+'?lptest#lernen');await sleep(250);
@@ -196,6 +212,7 @@ let BASE;
     await ctx.close();
   }
   await syncTest(browser);
+  await pwaTest(browser);
   await lernTest(browser,false);await lernTest(browser,true);
   await knowTest(browser,false);await knowTest(browser,true);
   await customDeckTest(browser,false);await customDeckTest(browser,true);

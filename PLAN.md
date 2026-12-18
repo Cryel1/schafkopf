@@ -25,7 +25,7 @@ Adventskalender, Challenge und gespeicherte Spielstände unverändert funktionie
       als Datei speichern/laden (`js/deck-custom.js`). Handkarten am Handy nicht mehr verzerrt.
 - [x] **6. Wissens-Schalter** Geschichte / Sprache / Mathe, standardmäßig AUS.
 - [x] **7. Anfänger-Lernpfad** als Level-Karte, von null bis „spielfähig“.
-- [ ] **8. Installierbare App (PWA):** Manifest, Service Worker, offline spielbar.
+- [x] **8. Installierbare App (PWA):** Manifest, Service Worker, offline spielbar.
 
 ## Testen
 
@@ -41,3 +41,8 @@ Handy-Größe und prüft auf JS-Fehler und seitliches Verrutschen.
 
 Vor jedem Push auf `main` die Versionsnummer `?v=…` an CSS/JS in `index.html` hochzählen,
 sonst mischt der Browser-Cache alte und neue Dateien.
+
+## App (Schritt 8)
+- manifest.webmanifest + icons/ (192, 512, Apple 180) + sw.js.
+- sw.js: eigene Dateien „erst Netz, sonst Speicher“ → Updates kommen sofort an, offline läuft der Stand vom letzten Besuch. Firebase wird nicht angefasst.
+- Für den Play Store später: PWA per „Trusted Web Activity“ (z. B. Bubblewrap/PWABuilder) verpacken.
