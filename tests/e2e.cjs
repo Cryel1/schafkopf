@@ -66,12 +66,12 @@ let BASE;
     ok(`${tag}: Advent-Fortschritt gespeichert`,prog[0][1]&&prog[0][1].done&&prog[0][3].done,JSON.stringify(prog[0]).slice(0,200));
     ok(`${tag}: Challenge-Fortschritt gespeichert`,prog[1][1]&&prog[1][1].done,JSON.stringify(prog[1]).slice(0,200));
     // Training: verschiedene Ansagen
-    const pol=['pass','sau','wenz','solo','pass','geier'];
+    const pol=['pass','sau','wenz','solo','pass','geier','solo','wenz'];
     for(let i=0;i<pol.length;i++){
       await page.goto(`${BASE}#training`);await sleep(150);
-      if(!(await page.$('#g-side [data-bid]'))){await page.evaluate(()=>{const b=document.getElementById('bNew');if(b)b.click();});await sleep(100);}
-      await page.waitForSelector('#g-side [data-bid]',{timeout:5000});
-      const end=await playGame(page,(b,k)=>{if(k==='ann')return b.includes(pol[i]==='pass'?'pass':'play')?(pol[i]==='pass'?'pass':'play'):b[0];const m=b.find(x=>x.startsWith(pol[i]));return m||'pass';});
+      {await page.evaluate(()=>{const b=document.getElementById('bNew');if(b)b.click();});await sleep(100);}
+      await page.waitForSelector('#g-side [data-bid],#g-side [data-ann]',{timeout:8000});
+      const end=await playGame(page,(b,k)=>{if(k==='ann')return b.includes(pol[i]==='pass'?'pass':'play')?(pol[i]==='pass'?'pass':'play'):b[0];const m=b.find(x=>x.startsWith(pol[i]));return m||(b.includes('pass')?'pass':b[0]);});
       ok(`${tag}: Training ${pol[i]} durchgespielt`,end.length>0);
       await noOverflow(page,tag,'Training Ende');
       if(i===0)await page.screenshot({path:`/tmp/shot-${tag}-training.png`,fullPage:true});
@@ -98,7 +98,7 @@ let BASE;
         const s=await p.evaluate(()=>{const r=document.getElementById('o-room');return{bids:[...r.querySelectorAll('[data-bid]')].map(b=>b.dataset.bid),ann:[...r.querySelectorAll('[data-ann]')].map(b=>b.dataset.ann),ok:[...r.querySelectorAll('#o-hand .card.ok')].map(b=>b.dataset.c),end:!!r.querySelector('#oStart')&&/Gewonnen|Verloren|weiter|Ramsch/i.test(r.innerText)&&!r.querySelectorAll('#o-hand .card').length,txt:r.innerText};});
         if(s.end){done=true;res.games.online=s.txt.replace(/\s+/g,' ').slice(0,300);break;}
         if(s.ann.length){await p.click(`#o-room [data-ann="${s.ann.includes('play')&&p===h?'play':'pass'}"]`);continue;}
-        if(s.bids.length){await p.click(`#o-room [data-bid="${p===h?(s.bids.find(b=>b.startsWith('sau'))||'pass'):'pass'}"]`);continue;}
+        if(s.bids.length){await p.click(`#o-room [data-bid="${p===h?(s.bids.find(b=>b.startsWith('sau'))||(s.bids.includes('pass')?'pass':s.bids[0])):(s.bids.includes('pass')?'pass':s.bids[0])}"]`);continue;}
         if(s.ok.length)await p.click(`#o-hand .card[data-c="${s.ok[0]}"]`);
       }
       await sleep(30);}

@@ -9,9 +9,11 @@ Adventskalender, Challenge und gespeicherte Spielstände unverändert funktionie
       Bewertung, feste Blätter), `js/cards-comic.js` (Comic-Karten), `js/app.js`
       (Oberfläche, Rangliste, Online-Tisch). Verhalten unverändert (gleiche Ergebnisse,
       pixelgleiche Ansichten).
-- [ ] **2. Verdeckte Ansage:** Jeder sagt nur „I dad spuin“ / „Weiter“. Erst wenn alle
-      gesagt haben, wird aufgelöst, wer was spielt (Training, Online-Tisch; bei
-      Adventskalender und Challenge wird die feste Ansage genauso nachgespielt).
+- [x] **2. Verdeckte Ansage:** Jeder sagt nur „I dad spuin“ / „Weiter“. Erst wenn alle
+      dran waren, nennen die Spieler ihr Spiel (später Sitzende brauchen ein höheres Spiel,
+      Vordere dürfen gleichwertig nachziehen). Training und Online-Tisch; Logik in
+      `js/engine.js` (`auNew` …). Adventskalender und Challenge haben feste Spiele und
+      bleiben unverändert.
 - [ ] **3. Klassisches bayerisches Blatt** (selbst gezeichnet) als Standard,
       Comic-Karten als wählbares Deck.
 - [ ] **4. Spielercode:** Fortschritt geräteübergreifend über Firebase, ohne persönliche Daten.

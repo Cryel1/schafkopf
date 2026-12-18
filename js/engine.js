@@ -218,3 +218,31 @@ function adventGame(day,salt){const kind=ADVENT_PLAN[day-1];
 function challengeGame(n,salt){const[k,lo,hi]=CHALLENGE_PLAN[n-1];return Object.assign(findGame(salt+'-ch',String(n),k,lo,hi,n%4),{level:n,title:CH_TITLES[k]});}
 if(typeof module!=='undefined'){Object.assign(module.exports,{adventGame,challengeGame,ADVENT_PLAN,CHALLENGE_PLAN,geierScore});}
 
+// ===== Verdeckte Ansage =====
+// Runde 1 ('ann'): jeder sagt der Reihe nach nur „I dad spuin“ oder „weiter“.
+// Runde 2 ('decl'): wer spielen will, nennt in Sitzreihenfolge sein Spiel; ein späterer
+// Spieler kommt nur mit einem höheren Spiel drüber (Sauspiel < Wenz/Geier/Solo).
+// Runde 3 ('nz', nur Menschen): wer weiter vorne sitzt und überboten wurde, darf mit einem
+// gleichwertigen Spiel nachziehen – bei Gleichstand hat der Vordere Vorrang.
+function auNew(leader,humans){return{leader,ph:'ann',turn:leader,anns:[],decls:[],best:null,q:[],asked:[],humans:humans||[]};}
+function auPrio(A,s){return (s-A.leader+4)%4;}
+function auOpts(A){const m=A.best?A.best.b.rank:0;return A.ph==='nz'?{min:m,eq:true,must:false}:{min:m,eq:false,must:A.ph==='decl'&&!A.best};}
+function auAllowed(A,b){const o=auOpts(A);if(!b)return!o.must;return o.eq?b.rank>=o.min:b.rank>o.min;}
+function auAnn(A,s,play){if(A.ph!=='ann'||A.turn!==s)return false;A.anns.push({s,play:!!play});A.turn=(s+1)%4;
+  if(A.anns.length===4){A.q=A.anns.filter(x=>x.play).map(x=>x.s);A.ph='decl';auNext(A);}return true;}
+function auDecl(A,s,b){if((A.ph!=='decl'&&A.ph!=='nz')||A.turn!==s||!auAllowed(A,b))return false;
+  A.decls.push({s,b:b||null,nz:A.ph==='nz'});if(b)A.best={s,b};auNext(A);return true;}
+function auNext(A){const done=s=>A.decls.some(d=>d.s===s&&!d.nz);
+  if(A.ph==='decl'){for(const s of A.q){if(done(s))continue;
+      if(A.best&&A.best.b.rank>=2){A.decls.push({s,b:null,auto:true});continue;}
+      A.turn=s;return;}
+    A.ph='nz';}
+  if(A.ph==='nz'&&A.best){const bp=auPrio(A,A.best.s);
+    for(const d of A.decls){if(d.nz||!d.b||A.asked.includes(d.s)||!A.humans.includes(d.s))continue;
+      if(auPrio(A,d.s)<bp&&d.b.rank<A.best.b.rank){A.asked.push(d.s);A.turn=d.s;return;}}}
+  A.ph='done';A.turn=-1;}
+function auText(A,s,names){const a=A.anns.find(x=>x.s===s);if(!a)return'';
+  const ds=A.decls.filter(d=>d.s===s);if(!ds.length)return a.play?'I dad spuin':'weiter';
+  const d=ds[ds.length-1];return d.b?(d.nz?'zieht nach: ':'')+gameName(d.b):d.nz?'lässt’s':'dann ned';}
+// Spielauswahl eines Bots in Runde 2 (null = „dann ned“)
+function auBot(A,s,hand){const b=botBid(hand);return b&&auAllowed(A,b)?b:null;}
