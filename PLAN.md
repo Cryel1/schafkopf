@@ -24,7 +24,7 @@ Adventskalender, Challenge und gespeicherte Spielstände unverändert funktionie
 - [x] **5. Eigenes Blatt:** Bilder pro Karte oder mehrere auf einmal, lokal gespeichert,
       als Datei speichern/laden (`js/deck-custom.js`). Handkarten am Handy nicht mehr verzerrt.
 - [x] **6. Wissens-Schalter** Geschichte / Sprache / Mathe, standardmäßig AUS.
-- [x] **7. Anfänger-Lernpfad** als Level-Karte, von null bis „spielfähig“.
+- [x] **7. Anfänger-Lernpfad** als Level-Karte, von null bis „spielfähig“. Umbau 18.12. nach Jasons Feedback: 24 Level, 6 Stationen (Stube→Festzelt), Erklärfolien, Stich per Karte, erst ausgegraut spielen, dann ohne.
 - [x] **8. Installierbare App (PWA):** Manifest, Service Worker, offline spielbar.
 
 ## Testen

@@ -86,26 +86,28 @@ async function pwaTest(browser){const tag='App';
   await page.reload();await sleep(400);
   ok(`${tag}: läuft offline (Start)`,await page.evaluate(()=>document.getElementById('v-start').classList.contains('on')&&document.querySelectorAll('#gal .card').length===16));
   await page.goto(BASE+'#lernen');await sleep(300);
-  ok(`${tag}: läuft offline (Lernpfad)`,await page.evaluate(()=>document.querySelectorAll('[data-lp]').length===30));
+  ok(`${tag}: läuft offline (Lernpfad)`,await page.evaluate(()=>document.querySelectorAll('[data-lp]').length===24));
   await page.evaluate(()=>document.querySelector('[data-lp="1"]').click());await sleep(200);
-  ok(`${tag}: Quiz offline`,await page.evaluate(()=>!!document.querySelector('#lpQuiz [data-a]')));
+  ok(`${tag}: Quiz offline`,await page.evaluate(()=>!!document.querySelector('#lpQuiz #lpLes')));
   await ctx.setOffline(false);await ctx.close();}
 async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Lernpfad';
   const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
   await page.goto(BASE+'?lptest#lernen');await sleep(250);
-  ok(`${tag}: 30 Level, nur Level 1 offen`,await page.evaluate(()=>{const b=[...document.querySelectorAll('[data-lp]')];return b.length===30&&!b[0].disabled&&b.slice(1).every(x=>x.disabled);}));
+  ok(`${tag}: Level-Karte, nur Level 1 offen`,await page.evaluate(()=>{const b=[...document.querySelectorAll('[data-lp]')];const one=b.find(x=>x.dataset.lp==='1');return b.length===24&&!one.disabled&&b.filter(x=>!x.disabled).length===1&&one.classList.contains('next');}));
   await noOverflow(page,tag,'Karte');
   await page.evaluate(()=>document.querySelectorAll('#lpKnow [data-know]').forEach(x=>x.click()));
-  const upto=mobile?3:30,snacks=[];let lost=0;
+  const upto=mobile?3:24,snacks=[];let lost=0;
   for(let n=1;n<=upto;n++){
     await page.evaluate(n=>{location.hash='#lernen';},n);await sleep(120);
     await page.evaluate(n=>document.querySelector(`[data-lp="${n}"]`).click(),n);await sleep(150);
-    const isQuiz=await page.evaluate(()=>!!window.__LQ());
+    for(let k=0;k<6;k++){const more=await page.evaluate(()=>{const b=document.getElementById('lpLes');if(b){b.click();return true;}return false;});if(!more)break;await sleep(60);
+      if(n===3&&k===0){await noOverflow(page,tag,'Erklärung');await page.screenshot({path:`/tmp/shot-${mobile?'m':'d'}-lesson.png`,fullPage:true});}}
+    const isQuiz=await page.evaluate(()=>!!window.__LQ()&&!!window.__LQ().qs);
     if(isQuiz){
       for(let i=0;i<60;i++){const done=await page.evaluate(()=>{const Q=window.__LQ();if(Q.end)return true;
           if(Q.ans===null){const w=Q.qs[Q.i].ok[0];document.querySelector(`#lpQuiz [data-a="${w}"]`).click();}else document.getElementById('lpGo').click();return false;});
         if(done)break;await sleep(20);
-        if(n===1&&i===0){await noOverflow(page,tag,'Quiz');await page.screenshot({path:`/tmp/shot-${mobile?'m':'d'}-quiz.png`,fullPage:true});}}
+        if(n===9&&i===0){await noOverflow(page,tag,'Quiz');await page.screenshot({path:`/tmp/shot-${mobile?'m':'d'}-quiz.png`,fullPage:true});}}
       const r=await page.evaluate(()=>({t:(document.querySelector('#lpQuiz .lpres h3')||{textContent:'kein Ende: '+document.getElementById('lpQuiz').innerText.slice(0,200)}).textContent,s:(document.querySelector('#lpQuiz .know b')||{}).textContent||''}));
       ok(`${tag}: Level ${n} geschafft`,r.t==='Geschafft!',r.t);if(r.s)snacks.push(r.s);
       await page.evaluate(()=>document.getElementById('lpMapB').click());
@@ -121,7 +123,7 @@ async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' L
           await sleep(40);}
         const e=await page.evaluate(()=>({t:document.getElementById('g-side').innerText,s:(document.querySelector('#g-side .know b')||{}).textContent||''}));
         won=/Level geschafft/.test(e.t);if(won&&e.s)snacks.push(e.s);if(!won)lost++;
-        if(n===23&&tries===0)await page.screenshot({path:`/tmp/shot-${mobile?'m':'d'}-lerngame.png`,fullPage:true});}
+        if(n===15&&tries===0)await page.screenshot({path:`/tmp/shot-${mobile?'m':'d'}-lerngame.png`,fullPage:true});}
       ok(`${tag}: Spiel-Level ${n} gewonnen`,won);
     }}
   ok(`${tag}: Snacks ohne Wiederholung (${snacks.length})`,snacks.length>=Math.min(upto,8)&&new Set(snacks).size===snacks.length,snacks.join(' | '));

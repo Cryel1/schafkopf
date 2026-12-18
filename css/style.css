@@ -213,3 +213,30 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .lpopts button:disabled{opacity:1;cursor:default}.lpopts .right{color:#14502f;font-weight:700;box-shadow:0 0 0 2px var(--good)}.lpopts .wrong{color:#8a2318;box-shadow:0 0 0 2px var(--bad)}
 #lpPanel.quiz .advhead,#lpPanel.quiz .lpknow{display:none}
 .lpn.boss .dot{margin:10px 0 8px}
+/* Lernpfad: Stationen */
+.lpst{border-radius:16px;padding:12px 12px 18px;margin-bottom:14px;border:1px solid var(--line);background:#fffaf0}
+.lpst.sc-stube{background:linear-gradient(#f6eee0,#fbf7ef)}.lpst.sc-garten{background:linear-gradient(#e6f1df,#fbf7ef)}
+.lpst.sc-kaerwa{background:linear-gradient(#e3edf8,#fbf7ef)}.lpst.sc-wirt{background:linear-gradient(#f4e6dc,#fbf7ef)}
+.lpst.sc-rennen{background:linear-gradient(#e0efe6,#fbf7ef)}.lpst.sc-zelt{background:linear-gradient(#dfe9f6,#fbf7ef)}
+.lphead{display:flex;align-items:center;gap:14px}.lphead svg{width:150px;height:75px;flex:none;border-radius:10px;background:#fbf3df;border:2px solid #e2cfa5}
+.lphead h3{margin:0;font-size:22px}.lphead p{margin:2px 0 0;color:var(--mut);font-size:14px}.lphead .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700}
+.lpst.locked .lphead svg{filter:grayscale(1) opacity(.55)}
+@media(max-width:560px){.lphead svg{width:110px;height:55px}.lphead h3{font-size:19px}}
+.lpath{position:relative}
+.lpn{position:relative}.lpn .here{position:absolute;top:-24px;left:50%;transform:translateX(-50%);background:var(--felt);color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap;animation:lpbob 1.4s ease-in-out infinite}
+@keyframes lpbob{50%{transform:translate(-50%,-4px)}}
+@media(prefers-reduced-motion:reduce){.lpn .here{animation:none}}
+.lpn.next{margin-top:18px}
+.lpn.game .dot{border-style:dashed}
+.lpslide{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:8px 0 12px}.lpslide h3{margin:0 0 6px;font-size:22px}.lpslide p{margin:0 0 10px;font-size:17px}
+.lpslide .lpshow .card{width:min(76px,18vw)}
+.lptr small.spn{color:var(--blue);font-style:italic}
+.lpopts.cards button small{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-top:2px}
+.lpopts.cards button{width:min(96px,22vw)}
+.lphead{flex-direction:column;align-items:stretch;gap:8px;text-align:center}
+.lphead svg{width:100%;height:auto;aspect-ratio:240/90;max-height:190px}
+.lpath::before{content:"";position:absolute;left:50%;top:20px;bottom:20px;border-left:4px dotted #cdbb98;transform:translateX(-2px);z-index:0}
+.lpn{z-index:1}.lpn .tt{background:rgba(251,247,239,.92);border-radius:8px;padding:0 6px}
+@media(max-width:560px){.lphead svg{width:100%;height:auto}}
+.lphead svg{width:min(100%,360px);aspect-ratio:2/1;max-height:none;margin:0 auto;background:#fbf3df}
+.lpst{display:flex;flex-direction:column}.lpst .lphead{order:2;margin-top:10px}
