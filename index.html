@@ -33,7 +33,7 @@
     <a class="tile" href="#online"><div class="pic on"><div class="seats"><i style="left:60px;top:-14px"></i><i style="left:-14px;top:34px"></i><i style="right:-14px;top:34px"></i><i style="left:60px;bottom:-14px;background:var(--gold)"></i></div></div><div class="txt"><h3>Online-Tisch</h3><p>Tisch eröffnen, Code in die Gruppe schicken und gemeinsam spielen. Freie Plätze übernehmen die Bots.</p><span class="go" style="color:var(--blue)">Tisch öffnen →</span></div></a>
   </div>
   <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut" style="font-size:14px">Wird nur in deinem Browser gespeichert.</span><label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-left:auto;min-height:44px"><input type="checkbox" id="hlOpt" style="width:22px;height:22px;min-height:0"> Erlaubte Karten hervorheben</label><label style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px"><input type="checkbox" id="voiceOpt" style="width:22px;height:22px;min-height:0"> Sprüche vorlesen</label></div>
-  <div class="panel gal" style="margin-top:18px"><h2>Unser Blatt</h2><p class="mut" style="margin:0">Eichel, Gras, Herz und Schellen – jede Farbe hat ihr eigenes Gesicht. Tippen zum Vergrößern.</p><div class="galg" id="gal"></div></div>
+  <div class="panel gal" style="margin-top:18px"><h2>Kartenblatt</h2><div class="row" role="group" aria-label="Kartenblatt wählen" id="deckSel" style="margin:6px 0 10px"></div><p class="mut" style="margin:0" id="deckInfo"></p><div class="galg" id="gal"></div></div>
 </div></section>
 <div class="zoom" id="zoom"></div>
 <div id="spruch" aria-live="polite"></div>
@@ -118,6 +118,7 @@
 
 <script src="js/engine.js"></script>
 <script src="js/cards-comic.js"></script>
+<script src="js/cards-classic.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

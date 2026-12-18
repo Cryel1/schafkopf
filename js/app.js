@@ -7,7 +7,12 @@ let prog=LS.get('sk-prog',{}),chp=LS.get('sk-ch',{}),friends=LS.get('sk-friends'
 let rankPoll=null,G=null,timer=null,rankTab='a',HL=LS.get('sk-hl',false);
 $('defs').insertAdjacentHTML('beforeend',figDefs());
 
-function cardHTML(c,cls,tag){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${anyCard(c)}</${tag}>`;}
+/* ---------- Kartenblätter (klassisch = Standard, Comic, später eigene) ---------- */
+const DECKS={classic:{name:'Klassisch',info:'Das bayerische Blatt, wie es im Wirtshaus auf dem Tisch liegt. Ober und Unter erkennst du am Farbzeichen: beim Ober oben, beim Unter unten.',card:classicCard},
+  comic:{name:'Comic',info:'Eichel, Gras, Herz und Schellen – jede Farbe hat ihr eigenes Gesicht.',card:anyCard}};
+let DECK=LS.get('sk-deck','classic');if(!DECKS[DECK])DECK='classic';
+function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.classic).card(c);}
+function cardHTML(c,cls,tag,deck){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${deckCard(c,deck)}</${tag}>`;}
 
 /* ---------- Routing ---------- */
 const VIEWS=['start','training','challenge','advent','online','rangliste','regeln','spiel'];
@@ -21,8 +26,10 @@ function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))
 addEventListener('hashchange',route);
 
 /* ---------- Start ---------- */
+function renderDeckViews(){
+$('deckSel').innerHTML=Object.keys(DECKS).map(k=>`<button class="btn ${k===DECK?'pri':''}" data-deck="${k}" aria-pressed="${k===DECK}">${esc(DECKS[k].name)}</button>`).join('');$('deckInfo').textContent=DECKS[DECK].info+' Tippen zum Vergrößern.';
 $('fan').innerHTML=[18,10,3,28,20].map((c,i)=>cardHTML(c,'','div').replace('class="card','style="transform:translateX(-50%) rotate('+((i-2)*14)+'deg)" class="card')).join('');
-$('gal').innerHTML=[2,3,4].flatMap(r=>[0,1,2,3].map(s=>cardHTML(s*8+r))).join('');
+$('gal').innerHTML=[3,4,2,0].flatMap(r=>[0,1,2,3].map(s=>cardHTML(s*8+r))).join('');
 $('gal').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;$('zoom').innerHTML=cardHTML(+b.dataset.c);$('zoom').classList.add('on');});
 $('zoom').addEventListener('click',()=>$('zoom').classList.remove('on'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.remove('on');});
@@ -30,7 +37,9 @@ $('hlOpt').checked=HL;$('hlOpt').addEventListener('change',e=>{HL=e.target.check
 $('nm').value=myName;$('nm').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,24);LS.set('sk-name',myName);if(typeof livePush==='function')livePush();});
 $('tSau').innerHTML=[3,11,19,27,4,12,20,28,16,17,18,21,22,23].map(c=>cardHTML(c,'','div')).join('');
 $('tWenz').innerHTML=[4,12,20,28].map(c=>cardHTML(c,'','div')).join('');
-$('tGeier').innerHTML=[3,11,19,27].map(c=>cardHTML(c,'','div')).join('');
+$('tGeier').innerHTML=[3,11,19,27].map(c=>cardHTML(c,'','div')).join('');}
+renderDeckViews();
+$('deckSel').addEventListener('click',e=>{const b=e.target.closest('[data-deck]');if(!b)return;DECK=b.dataset.deck;LS.set('sk-deck',DECK);renderDeckViews();if(G)render();if(ON.v)renderOnline();});
 function renderStart(){const c=totals(resOf(chp));$('chTileInfo').textContent=c.d?`${c.d} von 50 Level · ${c.s} ★`:'Noch nicht begonnen';
   const t=today();$('adTileInfo').textContent=t.getFullYear()===YEAR&&t.getMonth()===11&&t.getDate()<=24?`Heute: Türchen ${t.getDate()}`:'24 Türchen im Dezember';}
 
@@ -267,7 +276,7 @@ $('voiceOpt').checked=voicePref;$('voiceOpt').addEventListener('change',e=>{voic
 const SPRUECHE=['Jason! Jason!','Lini, Linus rollt dich weg!','Döp, döp, döp – Basti Nützel!','Weggeradtket!'];
 let spruchTimer=null;
 function showSpruch(s,who){const el=$('spruch');
-  el.innerHTML=`<div class="sp-in"><div class="sp-card">${cardHTML(s*8+2,'','div')}</div><div class="sp-bub" style="border-color:${SUITCOL[s]}">${who?`<small>${esc(who)}:</small>`:''}<b>${esc(SPRUECHE[s])}</b></div></div>`;
+  el.innerHTML=`<div class="sp-in"><div class="sp-card">${cardHTML(s*8+2,'','div','comic')}</div><div class="sp-bub" style="border-color:${SUITCOL[s]}">${who?`<small>${esc(who)}:</small>`:''}<b>${esc(SPRUECHE[s])}</b></div></div>`;
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');MUSIC.jingle();
   if(voicePref&&window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SPRUECHE[s].replace('–',',').replace('Weggeradtket','Weg geradtket'));u.lang='de-DE';u.rate=1.05;u.pitch=1.15;setTimeout(()=>speechSynthesis.speak(u),350);}catch(e){}}
   clearTimeout(spruchTimer);spruchTimer=setTimeout(()=>el.classList.remove('on'),4200);}
