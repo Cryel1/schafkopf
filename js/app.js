@@ -138,8 +138,12 @@ function lpStartGame(n){const a=lpGame(n,SALT),L=LP[n-1];LQ=null;
     fb:a.game.player===0?`Du spielst ${gameName(a.game)}. ${L.grey?'Ausgegraute Karten darfst du gerade nicht spielen. ':''}Der <b>Tipp</b>-Knopf hilft – nimm so viele Tipps, wie du magst.`:`${BOTN[a.game.player]} spielt ${gameName(a.game)} – und du hast die gerufene Sau! Ihr zwei spielt zusammen, aber das weiß noch keiner.${L.grey?' Ausgegraute Karten darfst du gerade nicht spielen.':''}`,fbc:'info'};
   if(location.hash==='#spiel')route();else location.hash='#spiel';step();}
 function lpCardsHTML(cs){const sp=KNOWP.s;return cs.length?`<div class="lpshow">${cs.map(c=>`<div class="lptr">${cardHTML(c,'','div')}${sp&&LP_SPN[c]?`<small class="spn">${LP_SPN[c]}</small>`:''}</div>`).join('')}</div>`:'';}
-function lpShowHTML(Q){if(Q.trick)return `<div class="lpshow">${Q.trick.map(x=>`<div class="lptr">${cardHTML(x.c,'','div')}<small>${esc(LP_NAMES[x.s])}</small></div>`).join('')}</div>`;
-  return lpCardsHTML(Q.hand||Q.cards||[]);}
+function lpShowHTML(Q){let h='';
+  if(Q.trick)h+=`<div class="lplab">Auf dem Tisch:</div><div class="lpshow lptable">${Q.trick.map((x,i)=>`<div class="lptr">${cardHTML(x.c,'','div')}<small>${esc(LP_NAMES[x.s])}${i?'':' · spielt aus'}</small></div>`).join('')}</div>`;
+  if(Q.hand)h+=`${Q.trick||Q.opts[0].c===undefined?'<div class="lplab">Deine Karten:</div>':''}${Q.trick?`<div class="lpshow lphand">${Q.hand.map(c=>cardHTML(c,'','div')).join('')}</div>`:lpCardsHTML(Q.hand)}`;
+  else if(!Q.trick)h+=lpCardsHTML(Q.cards||[]);
+  if(Q.trick&&!Q.hand&&Q.opts[0].c!==undefined)h+='<div class="lplab">Deine Karten:</div>';
+  return h;}
 function renderQuiz(){const Q=LQ,L=LP[Q.n-1];let h=`<div class="lpq"><div class="k">${esc(LP_CH[L.c].ort)} · Level ${Q.n} · ${esc(L.t)}</div>`;
   if(Q.les>=0){const S=L.les[Q.les],last=Q.les+1>=L.les.length;
     h+=`<div class="lpslide"><h3>${esc(S.h)}</h3><p>${S.x}</p>${lpCardsHTML(S.cards||[])}${S.sp&&KNOWP.s?`<div class="know k-s"><div class="kt">Sprache</div>${esc(S.sp)}</div>`:''}</div>
