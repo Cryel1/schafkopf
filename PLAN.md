@@ -36,3 +36,8 @@ node tests/e2e.cjs .            # Playwright muss installiert sein
 Der Test spielt Training (alle Spielarten), Adventskalender 1–3, Challenge 1 und eine
 Runde am Online-Tisch (Testmodus `?nettest`, ohne Internet) in Desktop- und
 Handy-Größe und prüft auf JS-Fehler und seitliches Verrutschen.
+
+## Veröffentlichen
+
+Vor jedem Push auf `main` die Versionsnummer `?v=…` an CSS/JS in `index.html` hochzählen,
+sonst mischt der Browser-Cache alte und neue Dateien.
