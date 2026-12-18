@@ -154,7 +154,7 @@ function challengeScore(){const b=baseStats(),pct=b.tot?b.ok/b.tot:1;
   const st=(b.win||b.frei)?(pct>=0.999?3:pct>=0.7?2:1):0;return{pts:parts.reduce((a,p)=>a+p[2],0),stars:st,parts,...b};}
 function finish(){G.ended=true;G.busy=false;
   if(G.mode==='fixed'){G.score=G.kind==='advent'?adventScore():challengeScore();
-    if(G.scored){const S=storeOf(G.kind);S[G.key]={done:true,pts:G.score.pts,stars:G.score.stars,ok:G.score.ok,tot:G.score.tot,ts:Date.now()};saveStore(G.kind);if(typeof livePush==='function')livePush();}}
+    if(G.scored){const S=storeOf(G.kind);S[G.key]={done:true,pts:G.score.pts,stars:G.score.stars,ok:G.score.ok,tot:G.score.tot,ts:Date.now()};saveStore(G.kind);if(typeof livePush==='function')livePush();syncPush();}}
   render();}
 
 /* ---------- Tisch-Darstellung (allein und online) ---------- */
@@ -308,6 +308,56 @@ function liveStatusHTML(){if(LIVE.status==='ok'){const d=new Date(LIVE.at);retur
   if(LIVE.status==='err')return 'Live-Rangliste gerade nicht erreichbar (in der Claude-Vorschau ist sie gesperrt). Die Codes unten funktionieren immer.';
   return 'Live-Rangliste wird geladen …';}
 if(myName)livePush();else liveFetch();
+
+/* ---------- Spielercode: Fortschritt auf mehreren Geräten (Firebase /sync/<code>) ----------
+   Gespeichert werden nur Name und Ergebnisse (Adventskalender, Challenge) – keine persönlichen Daten.
+   Wer den Code kennt, kann den Stand laden und mitschreiben; die Liste aller Codes ist nicht lesbar. */
+const SYNC={code:LS.get('sk-sync',''),status:'',busy:false};
+const SYNC_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function syncNewCode(){const a=new Uint8Array(10);crypto.getRandomValues(a);return [...a].map(x=>SYNC_ABC[x&31]).join('');}
+const syncFmt=c=>c?c.slice(0,5)+'-'+c.slice(5):'';
+const syncClean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+// Ein Ergebnis bleibt, wie es zuerst erspielt wurde (nur der erste Versuch zählt).
+function syncMergeStore(local,remote){const out=Object.assign({},local);
+  for(const k in remote||{}){const r=remote[k],l=local[k];if(!r||!r.done)continue;
+    if(!l||!l.done||(+r.ts||0)<(+l.ts||0))out[k]={done:true,pts:+r.pts||0,stars:Math.max(0,Math.min(3,+r.stars||0)),ok:+r.ok||0,tot:+r.tot||0,ts:+r.ts||0};}
+  return out;}
+function syncPayload(){const strip=S=>{const o={};for(const k in S)if(S[k]&&S[k].done){const{cur,...rest}=S[k];o[k]=rest;}return o;};
+  return{p:JSON.stringify({v:1,n:myName,a:strip(prog),c:strip(chp)}),t:Date.now()};}
+async function syncGet(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`);if(!r.ok)throw new Error('net');
+  const j=await r.json();if(!j||typeof j.p!=='string')return null;const d=JSON.parse(j.p);return d&&typeof d==='object'?d:null;}
+async function syncPut(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify(syncPayload())});if(!r.ok)throw new Error('net');}
+function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);saveStore('advent');saveStore('challenge');
+  if(!myName&&d.n){myName=String(d.n).slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;}}
+async function syncPull(){if(!SYNC.code)return;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);if(d)syncApply(d);await syncPut(SYNC.code);SYNC.status='ok';}catch(e){SYNC.status='err';}
+  renderSync();if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
+let syncT=null;function syncPush(){if(!SYNC.code)return;clearTimeout(syncT);syncT=setTimeout(syncPull,1200);}
+async function syncCreate(){if(SYNC.busy)return;SYNC.busy=true;renderSync('Code wird erstellt …');
+  try{if(!await fbAuth())throw 0;let code;for(let i=0;i<3;i++){code=syncNewCode();if(!await syncGet(code).catch(()=>null))break;}
+    await syncPut(code);SYNC.code=code;LS.set('sk-sync',code);SYNC.status='ok';renderSync();}
+  catch(e){renderSync('Gerade keine Verbindung zum Server. Versuch es gleich nochmal.');}SYNC.busy=false;}
+async function syncJoin(){const code=syncClean($('syIn').value);if(code.length!==10){renderSync('Der Code hat 10 Zeichen, z. B. ABCDE-23456.');return;}
+  if(SYNC.busy)return;SYNC.busy=true;renderSync('Stand wird geladen …');
+  try{if(!await fbAuth())throw 0;const d=await syncGet(code);
+    if(!d){renderSync('Diesen Code gibt es nicht. Stimmt er?');SYNC.busy=false;return;}
+    syncApply(d);SYNC.code=code;LS.set('sk-sync',code);await syncPut(code);SYNC.status='ok';
+    renderSync(`Geschafft! Dein Stand ist da (${Object.keys(d.a||{}).length} Türchen, ${Object.keys(d.c||{}).length} Level). Ab jetzt bleiben beide Geräte gleich.`);
+    if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
+  catch(e){renderSync('Gerade keine Verbindung zum Server. Versuch es gleich nochmal.');}SYNC.busy=false;}
+function syncLeave(){SYNC.code='';LS.set('sk-sync','');renderSync('Dieses Gerät ist abgemeldet. Dein Stand hier bleibt erhalten.');}
+function renderSync(msg){const el=$('syncBox');if(!el)return;
+  el.innerHTML=SYNC.code?`<p style="margin:0 0 6px">Dein Spielercode:</p><div class="row" style="align-items:center"><b class="bigcode" id="syCode" style="font-size:24px;padding:8px 14px">${esc(syncFmt(SYNC.code))}</b><button class="btn" id="syCopy">Kopieren</button></div>
+    <p class="mut" style="margin:8px 0 0;font-size:14px">Gib ihn auf deinem anderen Gerät hier ein, dann haben beide Geräte denselben Stand. Behalt ihn für dich – wer ihn hat, spielt mit deinem Stand.${SYNC.status==='err'?' <b>Gerade offline – wird nachgeholt.</b>':''}</p>
+    <div class="row" style="margin-top:8px"><button class="btn" id="syLeave">Code auf diesem Gerät abmelden</button></div>`
+   :`<p class="mut" style="margin:0 0 8px">Spielst du am Handy und am Computer? Mit einem Spielercode nimmst du deinen Stand aus Adventskalender und Challenge mit. Gespeichert werden nur Name und Ergebnisse.</p>
+    <div class="row"><button class="btn pri" id="syNew">Spielercode erstellen</button></div>
+    <div class="row" style="margin-top:8px"><input id="syIn" placeholder="Code vom anderen Gerät, z. B. ABCDE-23456" autocomplete="off" style="flex:1;text-transform:uppercase"><button class="btn" id="syGo">Übernehmen</button></div>`;
+  el.insertAdjacentHTML('beforeend',`<div class="msg mut" id="syMsg" role="status">${msg?esc(msg):''}</div>`);}
+$('syncBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='syNew')syncCreate();if(b.id==='syGo')syncJoin();if(b.id==='syLeave')syncLeave();
+  if(b.id==='syCopy')copy(syncFmt(SYNC.code),$('syMsg'),'Kopiert.');});
+$('syncBox').addEventListener('keydown',e=>{if(e.target.id==='syIn'&&e.key==='Enter')syncJoin();});
+renderSync();syncPull();
 
 /* ---------- Online-Tisch ---------- */
 /* ---------- Online-Tisch über die Firebase-Datenbank (statt Direktverbindung) ---------- */

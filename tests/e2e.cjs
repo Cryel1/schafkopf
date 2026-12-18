@@ -44,6 +44,35 @@ async function views(page,tag){
     await page.goto(`${BASE}#${v}`);await sleep(150);
     ok(`${tag}: Ansicht ${v} sichtbar`,await page.evaluate(v=>document.getElementById('v-'+(v==='training'?'spiel':v))?.classList.contains('on')||document.getElementById('v-'+v)?.classList.contains('on'),v));
     await noOverflow(page,tag,v);}}
+
+// Nachgebaute Firebase (Anmeldung + Realtime-Database-REST) für den Spielercode-Test
+const FBDB={};let fbUid=0;
+async function mockFirebase(ctx){
+  await ctx.route(/identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com/,r=>{fbUid++;r.fulfill({contentType:'application/json',body:JSON.stringify({localId:'u'+fbUid,user_id:'u'+fbUid,idToken:'tok'+fbUid,id_token:'tok'+fbUid,refreshToken:'r',refresh_token:'r',expiresIn:'3600',expires_in:'3600'})});});
+  await ctx.route(/firebasedatabase\.app/,r=>{const u=new URL(r.request().url()),k=u.pathname.replace(/\.json$/,''),m=r.request().method();
+    if(m==='GET')return r.fulfill({contentType:'application/json',body:JSON.stringify(k.split('/').filter(Boolean).reduce((o,x)=>o&&o[x],FBDB)??null)});
+    if(m==='PUT'){const segs=k.split('/').filter(Boolean);let o=FBDB;for(const x of segs.slice(0,-1))o=o[x]=o[x]||{};o[segs[segs.length-1]]=JSON.parse(r.request().postData());return r.fulfill({contentType:'application/json',body:r.request().postData()});}
+    r.fulfill({contentType:'application/json',body:'null'});});}
+async function syncTest(browser){
+  const mk=async(store,mobile)=>{const ctx=await browser.newContext(mobile?{...devices['iPhone 12']}:{viewport:{width:1280,height:850}});await mockFirebase(ctx);
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!.*(firebasedatabase|googleapis\.com\/v1))/,r=>r.abort());await ctx.addInitScript(FAST);
+    await ctx.addInitScript(s=>{if(!localStorage.getItem('seeded')){localStorage.setItem('seeded','1');for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]));}},store);
+    const p=await ctx.newPage();p.on('pageerror',e=>{res.errors.push('sync: '+e.message);console.log('JS-FEHLER sync',e.message);});return {ctx,p};};
+  const A=await mk({'sk-name':'Anna','sk-prog':{"1":{done:true,pts:50,stars:1,ok:2,tot:5,ts:1000},"2":{cur:{x:1}}}},false);
+  await A.p.goto(BASE+'#start');await A.p.click('#syNew');await A.p.waitForSelector('#syCode');
+  const code=await A.p.textContent('#syCode');ok('sync: Code erstellt',/^[A-Z2-9]{5}-[A-Z2-9]{5}$/.test(code),code);
+  const B=await mk({'sk-ch':{"1":{done:true,pts:90,stars:2,ok:4,tot:5,ts:500}}},true);
+  await B.p.goto(BASE+'#start');await B.p.fill('#syIn',code.toLowerCase());await B.p.click('#syGo');await B.p.waitForSelector('#syCode',{timeout:5000});
+  const bs=await B.p.evaluate(()=>[JSON.parse(localStorage.getItem('sk-prog')||'{}'),localStorage.getItem('sk-name'),document.getElementById('syMsg').textContent]);
+  ok('sync: Gerät B hat Advent-Stand von A',bs[0][1]&&bs[0][1].done&&bs[0][1].pts===50,JSON.stringify(bs));
+  ok('sync: Gerät B übernimmt Namen',bs[1]==='"Anna"',bs[1]);
+  await noOverflow(B.p,'mobil','Spielercode');
+  await B.p.screenshot({path:'/tmp/shot-sync-mobil.png',fullPage:false});
+  await A.p.reload();await A.p.waitForTimeout(800);
+  const as=await A.p.evaluate(()=>[JSON.parse(localStorage.getItem('sk-ch')||'{}'),JSON.parse(localStorage.getItem('sk-prog')||'{}')]);
+  ok('sync: Gerät A bekommt Challenge-Stand von B',as[0][1]&&as[0][1].pts===90,JSON.stringify(as[0]));
+  ok('sync: laufendes Spiel auf A bleibt erhalten',as[1][2]&&as[1][2].cur,JSON.stringify(as[1]).slice(0,100));
+  await A.ctx.close();await B.ctx.close();}
 let BASE;
 (async()=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));BASE=`http://127.0.0.1:${server.address().port}/`;
@@ -79,6 +108,7 @@ let BASE;
     await page.goto(`${BASE}#start`);await sleep(200);await page.screenshot({path:`/tmp/shot-${tag}-start.png`,fullPage:true});
     await ctx.close();
   }
+  await syncTest(browser);
   // Online-Tisch im Testmodus: Gastgeber + Gast (gleicher Browser, BroadcastChannel)
   {
     const ctx=await browser.newContext({viewport:{width:1280,height:850}});await ctx.addInitScript(FAST);
