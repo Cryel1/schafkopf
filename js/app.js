@@ -31,14 +31,41 @@ function renderDeckViews(){
 $('deckSel').innerHTML=Object.keys(DECKS).map(k=>`<button class="btn ${k===DECK?'pri':''}" data-deck="${k}" aria-pressed="${k===DECK}">${esc(DECKS[k].name)}</button>`).join('');$('deckInfo').textContent=DECKS[DECK].info+(DECK==='custom'?'':' Tippen zum Vergrößern.');$('gal').hidden=DECK==='custom';renderCustomEdit();
 $('fan').innerHTML=[18,10,3,28,20].map((c,i)=>cardHTML(c,'','div').replace('class="card','style="transform:translateX(-50%) rotate('+((i-2)*14)+'deg)" class="card')).join('');
 $('gal').innerHTML=[3,4,2,0].flatMap(r=>[0,1,2,3].map(s=>cardHTML(s*8+r))).join('');
+$('tSau').innerHTML=[3,11,19,27,4,12,20,28,16,17,18,21,22,23].map(c=>cardHTML(c,'','div')).join('');
+$('tWenz').innerHTML=[4,12,20,28].map(c=>cardHTML(c,'','div')).join('');
+$('tGeier').innerHTML=[3,11,19,27].map(c=>cardHTML(c,'','div')).join('');}
 $('gal').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;$('zoom').innerHTML=cardHTML(+b.dataset.c);$('zoom').classList.add('on');});
 $('zoom').addEventListener('click',()=>$('zoom').classList.remove('on'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.remove('on');});
 $('hlOpt').checked=HL;$('hlOpt').addEventListener('change',e=>{HL=e.target.checked;LS.set('sk-hl',HL);});
+/* ---------- Wissen nebenbei (Standard: aus) ---------- */
+let KNOWP=Object.assign({g:false,s:false,m:false},LS.get('sk-know',{}));const knowSeen=new Set(LS.get('sk-know-seen',[]));
+$('knowOpts').innerHTML=Object.keys(KNOW_TOPICS).map(t=>`<label class="kopt"><input type="checkbox" data-know="${t}" ${KNOWP[t]?'checked':''}> ${KNOW_TOPICS[t]}</label>`).join('');
+$('knowOpts').addEventListener('change',e=>{const t=e.target.dataset.know;if(!t)return;KNOWP[t]=e.target.checked;LS.set('sk-know',KNOWP);});
+const KNOW_MAX=3;
+function knowFire(trig,free){if(!G||G.mode==='online'||!(KNOWP.g||KNOWP.s||KNOWP.m))return;G.knowUsed=G.knowUsed||[];if(!free&&G.knowUsed.length>=KNOW_MAX)return;
+  const c=KNOW.filter(k=>KNOWP[k.t]&&trig.includes(k.on)&&!G.knowUsed.includes(k.id));if(!c.length)return;
+  const fresh=c.filter(k=>!knowSeen.has(k.id)),pool=fresh.length?fresh:c,k=pool[Math.floor(Math.random()*pool.length)];
+  const x=k.id==='m6'?knowTrumpText():k.x;if(!x)return;
+  G.knowUsed.push(k.id);G.know={id:k.id,t:k.t,h:k.h,x,q:k.q};knowSeen.add(k.id);LS.set('sk-know-seen',[...knowSeen]);}
+function knowInGame(st){return st.played.concat(...st.hands);}
+function knowTrumpText(){const st=G.st,g=st.game;const all=knowInGame(st),tot=all.filter(c=>isTrump(c,g)).length,
+  gone=st.played.filter(c=>isTrump(c,g)).length,mine=st.hands[0].filter(c=>isTrump(c,g)).length,out=tot-gone-mine;
+  return `In diesem Spiel gibt es ${tot} Trümpfe. ${gone} sind schon gefallen, ${mine} hast du selbst auf der Hand – also sind noch ${tot} − ${gone} − ${mine} = <b>${out}</b> bei den anderen. Wer mitzählt, weiß, wann seine Trümpfe die letzten sind.`;}
+function knowStart(){const st=G.st;knowFire(st.nt<8?['start','hand']:['start']);}
+function knowTrick(){const st=G.st,g=st.game,t=st.tricks[st.tricks.length-1],tr=[];if(!t)return;if(G.know&&G.know.id==='m6')G.know=null;
+  for(const x of t.cards){const r=x.c&7;if(r===3&&g.type!=='wenz')tr.push('ober'+(x.c>>3));if(r===0)tr.push('sau');if(r===1)tr.push('zehn');
+    if(g.type!=='ramsch'&&(g.type!=='sau'||st.revealed)&&x.s!==t.winner&&(r===0||r===1)&&!isTrump(x.c,g)&&onPT(st,x.s)===onPT(st,t.winner))tr.push('schmier');}
+  if(st.ranAway&&!G.knowDavon){G.knowDavon=true;tr.push('davon');}
+  if(st.tricks.length===2&&g.type!=='ramsch'&&!noTips())tr.push('trumpf');
+  if(st.tricks.length<st.nt)knowFire(tr);}
+function knowEnd(){const st=G.st,g=st.game,tr=['end'];if(g.type!=='ramsch'){const r=result(st);if(r.schneider)tr.push('schneider');
+  const trumps=knowInGame(st).filter(c=>isTrump(c,g)).sort((a,b)=>strength(b,g)-strength(a,g)),own=c=>onPT(st,st.tricks.find(t=>t.cards.some(x=>x.c===c)).cards.find(x=>x.c===c).s);
+  let n=0;if(trumps.length){const o=own(trumps[0]);while(n<trumps.length&&own(trumps[n])===o)n++;}if(n>=(g.type==='wenz'||g.type==='geier'?2:3))tr.push('laufende');}
+  G.know=null;knowFire(tr,true);}
+function knowHTML(){const k=G&&G.know;if(!k)return'';const q=KQ[k.q]||KQ.calc;
+  return `<div class="know k-${k.t}"><button class="kx" id="bKnowX" aria-label="Wissenskarte schließen">×</button><div class="kt">${KNOW_TOPICS[k.t]}</div><b>${esc(k.h)}</b><div>${k.x}</div><div class="kq">${q.u?`Quelle: <a href="${q.u}" target="_blank" rel="noopener">${esc(q.n)}</a>`:'Selbst nachgerechnet'}</div></div>`;}
 $('nm').value=myName;$('nm').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,24);LS.set('sk-name',myName);if(typeof livePush==='function')livePush();});
-$('tSau').innerHTML=[3,11,19,27,4,12,20,28,16,17,18,21,22,23].map(c=>cardHTML(c,'','div')).join('');
-$('tWenz').innerHTML=[4,12,20,28].map(c=>cardHTML(c,'','div')).join('');
-$('tGeier').innerHTML=[3,11,19,27].map(c=>cardHTML(c,'','div')).join('');}
 /* ----- Eigenes Blatt bearbeiten ----- */
 const CU={pick:-1,clr:false,msg:''};
 function renderCustomEdit(){const el=$('deckEdit');el.hidden=DECK!=='custom';if(el.hidden)return;
@@ -99,7 +126,7 @@ $('chg').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b&&!b.
 function startFixed(kind,key){
   clearTimeout(timer);const a=kind==='advent'?adventGame(key,SALT):challengeGame(key,SALT),S=storeOf(kind),p=S[key],scored=!(p&&p.done);
   if(scored&&p&&p.cur){G=p.cur;G.busy=false;G.show=null;}
-  else G={mode:'fixed',kind,key,title:a.title||'',scored,st:newState(a.hands,a.game,a.leader),dec:[],fb:null,ended:false};
+  else{G={mode:'fixed',kind,key,title:a.title||'',scored,st:newState(a.hands,a.game,a.leader),dec:[],fb:null,ended:false};knowStart();}
   if(scored){S[key]=S[key]||{};saveCur();}
   if(location.hash==='#spiel')route();else location.hash='#spiel';step();
 }
@@ -118,7 +145,7 @@ function userAnn(play){const A=G.au;if(!A||A.ph!=='ann'||A.turn!==0)return;auAnn
 function userDecl(b){const A=G.au;if(!A||(A.ph!=='decl'&&A.ph!=='nz')||A.turn!==0||!auAllowed(A,b))return;auDecl(A,0,b);auAfter();}
 function userBid(){const A=G.au,win=A.best;
   const g=win?{type:win.b.type,trump:win.b.trump,called:win.b.called,player:win.s}:{type:'ramsch',trump:2,player:-1};
-  G.st=newState(G.hands,g,G.leader);G.bidding=false;
+  G.st=newState(G.hands,g,G.leader);G.bidding=false;G.know=null;G.knowUsed=[];knowStart();
   G.fb=!win?'<b>Alle sagen „weiter“ – es wird geramscht!</b> Jeder spielt für sich, wer am Ende die meisten Augen hat, verliert.':win.s===0?'Du spielst – viel Erfolg!':`<b>${BOTN[win.s]}</b> spielt ${gameName(g)}.`;G.fbc='info';
   render();step();
 }
@@ -144,7 +171,7 @@ function step(){clearTimeout(timer);if(!G||!G.st||G.bidding)return;const st=G.st
   if(st.tricks.length===st.nt){finish();return;}
   if(st.turn!==0){G.busy=true;render();timer=setTimeout(()=>doPlay(botPlay(st)),560);}else{G.busy=false;render();}}
 function doPlay(c){const st=G.st,before=st.tricks.length;play(st,c);
-  if(st.tricks.length>before){G.show={cards:st.tricks[before].cards,w:st.tricks[before].winner};G.busy=true;render();timer=setTimeout(()=>{G.show=null;saveCur();step();},1150);}
+  if(st.tricks.length>before){G.show={cards:st.tricks[before].cards,w:st.tricks[before].winner};G.busy=true;knowTrick();render();timer=setTimeout(()=>{G.show=null;saveCur();step();},1150);}
   else{saveCur();step();}}
 const noTips=()=>G.mode==='fixed'&&G.scored;
 function userPlay(c){const st=G.st;if(G.busy||st.turn!==0||G.ended)return;const L=legal(st,0);
@@ -166,7 +193,7 @@ function fbText(r){const det=`<details style="margin-top:6px"><summary style="cu
   return `${r.r==='near'?'<b class="c-near">Knapp daneben.</b>':'<b class="c-bad">✗ Das kostet.</b>'} Mit ${esc(cardName(r.c))}: ${q(me)}. Besser wäre <b>${esc(cardName(r.best))}</b> gewesen: ${q(bs)}.${r.why?' '+r.why:''}${det}`;}
 function evList(ev,mine){return `<ul class="evl"><li style="font-weight:600;color:var(--mut)"><span>Karte</span><span>Gewinnchance · Ø Augen</span></li>${ev.map((e,i)=>`<li class="${i?'':'b'}" ${e.c===mine?'style="background:#fff6dd"':''}><span>${esc(cardName(e.c))}${e.c===mine?' (deine)':''}</span><span>${Math.round(e.win*100)} % · ${Math.round(e.pts)}</span></li>`).join('')}</ul>`;}
 function showTip(){const st=G.st;if(G.busy||st.turn!==0)return;const ev=evaluate(st,100,(G.seed||hashStr(G.kind+G.key))+st.played.length+7>>>0),bc=botChoice(st);
-  G.tip={best:ev[0].c,ev,why:bc.c===ev[0].c?bc.why:'Diese Karte bringt nach der Durchrechnung im Schnitt am meisten.'};render();}
+  G.tip={best:ev[0].c,ev,why:bc.c===ev[0].c?bc.why:'Diese Karte bringt nach der Durchrechnung im Schnitt am meisten.'};knowFire(['tip']);render();}
 function showLast(){const st=G.st;if(!st.tricks.length||G.busy)return;const t=st.tricks[st.tricks.length-1];G.show={cards:t.cards,w:t.winner};render();
   clearTimeout(timer);timer=setTimeout(()=>{G.show=null;render();},2200);}
 
@@ -178,7 +205,7 @@ function adventScore(){const b=baseStats();
 function challengeScore(){const b=baseStats(),pct=b.tot?b.ok/b.tot:1;
   const parts=[['Augen deiner Partei','',b.tp],['Sieg','',b.win?60:0],['Gegner Schneider','',b.oppS?20:0],['Gegner schwarz','',b.oppSchwarz?20:0],['Verloren, aber schneiderfrei','',!b.win&&b.frei?15:0],['Entscheidungen',b.ok+' von '+b.tot,Math.round(30*(b.tot?b.ok/b.tot:0))]];
   const st=(b.win||b.frei)?(pct>=0.999?3:pct>=0.7?2:1):0;return{pts:parts.reduce((a,p)=>a+p[2],0),stars:st,parts,...b};}
-function finish(){G.ended=true;G.busy=false;
+function finish(){G.ended=true;G.busy=false;knowEnd();
   if(G.mode==='fixed'){G.score=G.kind==='advent'?adventScore():challengeScore();
     if(G.scored){const S=storeOf(G.kind);S[G.key]={done:true,pts:G.score.pts,stars:G.score.stars,ok:G.score.ok,tot:G.score.tot,ts:Date.now()};saveStore(G.kind);if(typeof livePush==='function')livePush();syncPush();}}
   render();}
@@ -205,13 +232,14 @@ function sideHTML(){const st=G.st;
   if(G.mode==='training'&&G.bidding){const tip=botBid(G.hands[0]);
     const sh=LS.get('sk-short',false);
     return `<div class="k">Freies Training</div><div class="row" role="group" aria-label="Blatt"><button class="btn ${sh?'':'pri'}" data-deck="0" style="flex:1;min-height:38px">Langes Blatt</button><button class="btn ${sh?'pri':''}" data-deck="1" style="flex:1;min-height:38px">Kurzes Blatt</button></div><h3>Ansage</h3><div class="coach info">${G.fb?G.fb+'<br>':''}${G.leader===0?'Du kommst':BOTN[G.leader]+' kommt'} raus. Sagen alle „weiter“, wird geramscht.${G.au.anns.length?'<br>'+auListHTML(G.au,BOTN):''}${G.bidTip?`<br><b>Tipp:</b> ${tip?'Mit diesem Blatt würde ich '+gameName(tip)+' spielen.':'Das Blatt ist eher schwach – „weiter“ ist vernünftig.'}`:''}</div>${G.bidTip?'':'<button class="btn" id="bBidTip">Tipp zum Ansagen zeigen</button>'}${G.au.turn===0?auButtonsHTML(G.au,G.hands[0],BOTN):`<div class="k">${esc(BOTN[G.au.turn])} überlegt …</div>`}`;}
-  const head=`<div class="k">${esc(headLabel())}${G.mode==='training'&&st&&st.nt<8?' · kurzes Blatt':''}</div>`;if(G.ended)return head+endHTML();
+  const head=`<div class="k">${esc(headLabel())}${G.mode==='training'&&st&&st.nt<8?' · kurzes Blatt':''}</div>`;if(G.ended)return head+knowHTML()+endHTML();
   const g=st.game,knows=g.type!=='sau'||st.revealed||st.holder===0,myT=knows?teamPts(st,0):st.pts[0],ram=g.type==='ramsch';
   let info='';if(g.type==='sau'&&st.holder===0&&g.player!==0)info=`<div class="k">Du hast die ${SN[g.called]}-Sau – du spielst heimlich mit ${BOTN[g.player]}.</div>`;
   const coach=G.tip?`<b>Tipp:</b> ${esc(cardName(G.tip.best))}. ${G.tip.why}${evList(G.tip.ev,-1)}`:(G.fb||(st.turn===0?'Du bist dran.':'Die anderen sind dran …'));
   const can=!G.busy&&st.turn===0;
   return `${head}<h3>${esc(gameName(g))}</h3>${info}<div class="k">${ram?'Deine Augen (wenig ist gut!)':knows?'Augen deiner Partei':'Deine Augen (Partner noch unbekannt)'}: <b style="color:var(--ink)">${myT}</b></div>
   <div class="coach ${G.tip?'info':G.fbc||''}">${coach}</div>
+  ${knowHTML()}
   <div class="row">${noTips()?'':`<button class="btn" id="bTip" ${can?'':'disabled'}>Tipp</button>`}<button class="btn" id="bLast" ${st.tricks.length&&!G.busy?'':'disabled'}>Letzter Stich</button>${G.mode==='training'?'<button class="btn" id="bNew">Neu geben</button>':`<button class="btn" id="bBack">${G.kind==='advent'?'Zum Kalender':'Zur Übersicht'}</button>`}</div>`;}
 function endHTML(){const st=G.st,r=result(st);let h;
   if(r.ramsch){const win=isWin(st,0);h=`<h3>${r.durch===0?'Durchmarsch!':win?'Davongekommen!':'Verloren – du hast die meisten Augen.'}</h3><table class="brk">${[0,1,2,3].map(s=>`<tr><td>${BOTN[s]}${r.loser===s?' <b class="c-bad">verliert</b>':''}${r.durch===s?' <b class="c-ok">Durchmarsch</b>':''}</td><td>${r.pts[s]} Augen · ${r.tricks[s]} Stiche</td></tr>`).join('')}</table>`;}
@@ -228,6 +256,7 @@ function endHTML(){const st=G.st,r=result(st);let h;
 $('g-hand').addEventListener('click',e=>{const b=e.target.closest('.card');if(b&&G&&G.st)userPlay(+b.dataset.c);});
 $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ann){userAnn(b.dataset.ann==='play');return;}
+  if(b.id==='bKnowX'){G.know=null;render();return;}
   if(b.dataset.bid){userDecl(parseBid(b.dataset.bid));return;}
   if(b.dataset.deck!==undefined){LS.set('sk-short',b.dataset.deck==='1');const fb=G.fb;newTraining();G.fb=fb;render();return;}if(b.id==='bSpruch'){showSpruch(+b.dataset.s,'');return;}if(b.id==='bBidTip'){G.bidTip=true;render();}if(b.id==='bTip')showTip();if(b.id==='bLast')showLast();if(b.id==='bNew'){newTraining();render();}
   if(b.id==='bBack'){clearTimeout(timer);location.hash='#'+G.kind;}if(b.id==='bRank')location.hash='#rangliste';

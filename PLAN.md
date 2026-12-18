@@ -14,7 +14,7 @@ Adventskalender, Challenge und gespeicherte Spielstände unverändert funktionie
       Vordere dürfen gleichwertig nachziehen). Training und Online-Tisch; Logik in
       `js/engine.js` (`auNew` …). Adventskalender und Challenge haben feste Spiele und
       bleiben unverändert.
-- [ ] **3. Klassisches bayerisches Blatt** als Standard, Comic-Karten wählbar.
+- [ ] **3. Klassisches bayerisches Blatt** – PAUSIERT (Jason, 18.12.). Comic-Karten bleiben Standard; bestehende Blätter und Spielstände dürfen nicht verschwinden.
       Selbst gezeichneter Entwurf (`js/cards-classic.js`) von Jason abgelehnt. Neue Vorlage:
       gemeinfreier Scan „Bayerisches Bild“ (J. N. Valter, Regensburg, ab 1826, Wikimedia
       Commons SPKW-Q10943) mit Eck-Zeichen (7–10, U, O, K, A). Schellen-Zehner fehlt im Scan.
@@ -23,7 +23,7 @@ Adventskalender, Challenge und gespeicherte Spielstände unverändert funktionie
       und Ergebnisse). Firebase-Regel `sync` am 18.12. veröffentlicht und live geprüft.
 - [x] **5. Eigenes Blatt:** Bilder pro Karte oder mehrere auf einmal, lokal gespeichert,
       als Datei speichern/laden (`js/deck-custom.js`). Handkarten am Handy nicht mehr verzerrt.
-- [ ] **6. Wissens-Schalter** Geschichte / Sprache / Mathe, standardmäßig AUS.
+- [x] **6. Wissens-Schalter** Geschichte / Sprache / Mathe, standardmäßig AUS.
 - [ ] **7. Anfänger-Lernpfad** als Level-Karte, von null bis „spielfähig“.
 - [ ] **8. Installierbare App (PWA):** Manifest, Service Worker, offline spielbar.
 

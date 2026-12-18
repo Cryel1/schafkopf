@@ -171,3 +171,11 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 @media(max-width:620px){.hand .card{width:calc((100vw - 34px)/6.3);margin-left:calc((100vw - 34px)/-25.2)}.hand .card:first-child{margin-left:0}}
 .cugrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.cugrid .card{width:100%;cursor:pointer}.cugrid .card.cuempty{opacity:.45;filter:grayscale(.6)}
 @media(max-width:620px){.cugrid{grid-template-columns:repeat(4,1fr)}}
+
+/* Wissen nebenbei */
+.kopt{display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px;margin-right:14px}.kopt input{width:22px;height:22px;min-height:0}
+.know{position:relative;background:#fffaf0;border:1px solid #e3d6bd;border-left:5px solid var(--wood);border-radius:10px;padding:10px 40px 10px 14px;margin:10px 0;font-size:15px}
+.know.k-g{border-left-color:#8a5a2b}.know.k-s{border-left-color:var(--blue,#2f6fb0)}.know.k-m{border-left-color:#3f7d4a}
+.know .kt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut,#7a6a55);font-weight:700}
+.know .kq{font-size:13px;color:var(--mut,#7a6a55);margin-top:4px}.know .kq a{color:inherit}
+.know .kx{position:absolute;top:2px;right:2px;width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mut,#7a6a55)}

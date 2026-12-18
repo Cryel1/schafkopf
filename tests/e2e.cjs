@@ -74,6 +74,31 @@ async function syncTest(browser){
   ok('sync: laufendes Spiel auf A bleibt erhalten',as[1][2]&&as[1][2].cur,JSON.stringify(as[1]).slice(0,100));
   await A.ctx.close();await B.ctx.close();}
 
+async function knowTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Wissen';
+  const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
+  await page.goto(BASE);await sleep(200);
+  ok(`${tag}: drei Schalter, alle aus`,await page.evaluate(()=>{const b=[...document.querySelectorAll('[data-know]')];return b.length===3&&b.every(x=>!x.checked);}));
+  await page.evaluate(()=>document.querySelectorAll('[data-know]').forEach(x=>x.click()));
+  ok(`${tag}: Schalter gespeichert`,await page.evaluate(()=>{const k=JSON.parse(localStorage.getItem('sk-know'));return k.g&&k.s&&k.m;}));
+  await noOverflow(page,tag,'Start');
+  let seen=new Set(),closed=false;
+  for(let i=0;i<3;i++){
+    await page.goto(`${BASE}#training`);await sleep(150);await page.evaluate(()=>{const b=document.getElementById('bNew');if(b)b.click();});await sleep(100);
+    for(let j=0;j<600;j++){
+      const s=await page.evaluate(()=>{const side=document.getElementById('g-side'),k=side.querySelector('.know b');
+        return {k:k?k.textContent:'',ann:[...side.querySelectorAll('[data-ann]')].map(b=>b.dataset.ann),bids:[...side.querySelectorAll('[data-bid]')].map(b=>b.dataset.bid),
+          ok:[...document.querySelectorAll('#g-hand .card.ok')].map(b=>b.dataset.c),ended:/Auswertung: \d+ von \d+/.test(side.innerText)};});
+      if(s.k)seen.add(s.k);
+      if(s.k&&!closed&&j>20){await page.evaluate(()=>document.getElementById('bKnowX').click());closed=await page.evaluate(()=>!document.querySelector('.know'));}
+      if(s.ended){if(i===0)await page.screenshot({path:`/tmp/shot-${tag.replace(' ','-')}.png`,fullPage:true});break;}
+      const clk=sel=>page.evaluate(sel=>{const e=document.querySelector(sel);if(e)e.click();},sel);
+      if(s.ann.length){await clk('#g-side [data-ann="play"]');}else if(s.bids.length){await clk(`#g-side [data-bid="${s.bids.find(b=>b.startsWith('sau'))||s.bids.find(b=>b!=='pass')}"]`);}
+      else if(s.ok.length)await clk(`#g-hand .card[data-c="${s.ok[0]}"]`);
+      await sleep(25);}
+    await noOverflow(page,tag,'Spielende');}
+  ok(`${tag}: Wissenskarten erscheinen (${seen.size})`,seen.size>=3,[...seen].join(' | '));
+  ok(`${tag}: Wissenskarte lässt sich schließen`,closed);
+  await ctx.close();}
 async function customDeckTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' eigenes Blatt';
   const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
   await page.goto(BASE+'#start');await sleep(200);
@@ -122,6 +147,7 @@ let BASE;
       await page.waitForSelector('#g-side [data-bid],#g-side [data-ann]',{timeout:8000});
       const end=await playGame(page,(b,k)=>{if(k==='ann')return b.includes(pol[i]==='pass'?'pass':'play')?(pol[i]==='pass'?'pass':'play'):b[0];const m=b.find(x=>x.startsWith(pol[i]));return m||(b.includes('pass')?'pass':b[0]);});
       ok(`${tag}: Training ${pol[i]} durchgespielt`,end.length>0);
+      if(i===0)ok(`${tag}: Wissenskarten standardmäßig aus`,await page.evaluate(()=>!document.querySelector('.know')&&![...document.querySelectorAll('[data-know]')].some(x=>x.checked)));
       await noOverflow(page,tag,'Training Ende');
       if(i===0)await page.screenshot({path:`/tmp/shot-${tag}-training.png`,fullPage:true});
     }
@@ -129,6 +155,7 @@ let BASE;
     await ctx.close();
   }
   await syncTest(browser);
+  await knowTest(browser,false);await knowTest(browser,true);
   await customDeckTest(browser,false);await customDeckTest(browser,true);
   // Online-Tisch im Testmodus: Gastgeber + Gast (gleicher Browser, BroadcastChannel)
   {

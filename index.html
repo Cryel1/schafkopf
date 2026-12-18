@@ -6,7 +6,7 @@
 <title>Schafkopf-Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612181151">
+<link rel="stylesheet" href="css/style.css?v=202612181310">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -34,6 +34,7 @@
   </div>
   <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut" style="font-size:14px">Wird nur in deinem Browser gespeichert.</span><label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-left:auto;min-height:44px"><input type="checkbox" id="hlOpt" style="width:22px;height:22px;min-height:0"> Erlaubte Karten hervorheben</label><label style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px"><input type="checkbox" id="voiceOpt" style="width:22px;height:22px;min-height:0"> Sprüche vorlesen</label></div>
   <div class="panel" style="margin-top:18px"><h2 style="margin-top:0">Auf anderem Gerät weiterspielen</h2><div id="syncBox"></div></div>
+  <div class="panel" style="margin-top:18px"><h2 style="margin-top:0">Wissen nebenbei</h2><p class="mut" style="margin:0 0 6px">Wer mag, bekommt beim Spielen kleine Kärtchen: woher Schafkopf kommt, warum der Eichel-Ober „der Alte“ heißt oder wie man Trümpfe mitzählt. Alles ist aus, bis du es einschaltest.</p><div id="knowOpts" class="row"></div></div>
   <div class="panel gal" style="margin-top:18px"><h2>Kartenblatt</h2><div class="row" role="group" aria-label="Kartenblatt wählen" id="deckSel" style="margin:6px 0 10px"></div><p class="mut" style="margin:0" id="deckInfo"></p><div class="galg" id="gal"></div><div id="deckEdit" hidden></div><input type="file" id="cuFile" accept="image/*" hidden><input type="file" id="cuMulti" accept="image/*" multiple hidden><input type="file" id="cuLoad" accept=".json,application/json" hidden></div>
 </div></section>
 <div class="zoom" id="zoom"></div>
@@ -117,10 +118,11 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612181151"></script>
-<script src="js/cards-comic.js?v=202612181151"></script>
-<script src="js/cards-classic.js?v=202612181151"></script>
-<script src="js/deck-custom.js?v=202612181151"></script>
-<script src="js/app.js?v=202612181151"></script>
+<script src="js/engine.js?v=202612181310"></script>
+<script src="js/cards-comic.js?v=202612181310"></script>
+<script src="js/cards-classic.js?v=202612181310"></script>
+<script src="js/knowledge.js?v=202612181310"></script>
+<script src="js/deck-custom.js?v=202612181310"></script>
+<script src="js/app.js?v=202612181310"></script>
 </body>
 </html>
