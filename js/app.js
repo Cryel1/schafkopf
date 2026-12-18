@@ -108,14 +108,19 @@ $('lpKnow').addEventListener('change',e=>{const t=e.target.dataset.know;if(!t)re
 function lpSnack(ch){if(!(KNOWP.g||KNOWP.s||KNOWP.m))return null;const ok=k=>KNOWP[k.t]&&!knowSeen.has(k.id)&&k.id!=='m6';
   const pref=KNOW.filter(k=>LP_CH[ch].snack.includes(k.id)&&ok(k)),pool=pref.length?pref:KNOW.filter(ok);if(!pool.length)return null;
   const k=pool[0];knowSeen.add(k.id);LS.set('sk-know-seen',[...knowSeen]);return{id:k.id,t:k.t,h:k.h,x:k.x,q:k.q};}
-function lpMapHTML(){const next=lpNext();let h='';
-  // Von unten nach oben: Kapitel 1 ganz unten, das Festzelt oben.
-  for(let ci=LP_CH.length-1;ci>=0;ci--){const c=LP_CH[ci],ns=LP.map((L,i)=>i+1).filter(n=>LP[n-1].c===ci).reverse(),reached=lpOpen(ns[ns.length-1]);
-    h+=`<section class="lpst sc-${c.sc} ${reached?'':'locked'}"><div class="lphead"><svg viewBox="0 0 240 120" aria-hidden="true">${LP_SCENE[c.sc]}</svg><div><div class="k">Station ${ci+1} · ${esc(c.ort)}</div><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p></div></div><div class="lpath">`;
-    ns.forEach(n=>{const L=LP[n-1],p=LERN[n],open=lpOpen(n),boss=L.k==='boss',x=Math.round(Math.sin(n*1.1)*80)
-      h+=`<button class="lpn ${boss?'boss':''} ${L.game?'game':''} ${p&&p.done?'done':''} ${n===next?'next':''}" style="--x:${x}px" data-lp="${n}" ${open?'':'disabled'} aria-label="Level ${n}: ${esc(L.t)}${n===next?' – du bist hier':''}">${n===next?'<span class="here">Du bist hier</span>':''}<span class="dot"><span>${open?n:'🔒'}</span></span><span class="st">${p&&p.done?starsTxt(p.stars):''}</span><span class="tt">${esc(L.t)}${L.game?' · Spiel':''}</span></button>`;});
-    h+='</div></section>';}
-  return h;}
+function lpMapHTML(){const next=lpNext();let h='';const STEP=150,FOOT=200,HEAD=60;
+  // Von unten nach oben: Station 1 ganz unten, das Festzelt oben. Der Weg läuft unten in der Mitte rein und oben in der Mitte raus.
+  for(let ci=LP_CH.length-1;ci>=0;ci--){const c=LP_CH[ci],ns=LP.map((L,i)=>i+1).filter(n=>LP[n-1].c===ci),reached=lpOpen(ns[0]),H=HEAD+FOOT+ns.length*STEP,D=LP_DECO[c.sc];
+    const pts=ns.map((n,i)=>({n,x:50+Math.round(Math.sin(n*1.15)*26),y:H-FOOT-i*STEP-STEP/2}));
+    const P=[{x:50,y:H},{x:50,y:H-FOOT+40},...pts,{x:50,y:0}];let d=`M${P[0].x} ${P[0].y}`;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],m=(a.y-b.y)/2;d+=` C${a.x} ${a.y-m} ${b.x} ${b.y+m} ${b.x} ${b.y}`;}
+    h+=`<section class="lpst sc-${c.sc} ${reached?'':'locked'}" style="height:${H}px">`;
+    h+=D.girl.map(g=>`<div class="lpgw" style="top:${Math.round(g[1]*H)}px">${LP_GIRL[g[0]]}</div>`).join('');
+    h+=D.deco.map(e=>`<div class="lpdeco ${e[1]>50?'rt':''}" style="${e[1]>50?'right:'+(100-e[1]-8)+'%':'left:'+e[1]+'%'};top:${Math.round(e[2]*(H-FOOT))}px">${lpArt(e[0],e[3])}</div>`).join('');
+    h+=`<svg class="lproad" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" class="r1"/><path d="${d}" class="r2"/><path d="${d}" class="r3"/></svg>`;
+    pts.forEach(({n,x,y})=>{const L=LP[n-1],p=LERN[n],open=lpOpen(n),boss=L.k==='boss';
+      h+=`<button class="lpn ${boss?'boss':''} ${L.game?'game':''} ${p&&p.done?'done':''} ${n===next?'next':''}" style="left:${x}%;top:${y}px" data-lp="${n}" ${open?'':'disabled'} aria-label="Level ${n}: ${esc(L.t)}${n===next?' – du bist hier':''}">${n===next?'<span class="here">Du bist hier</span>':''}<span class="dot"><span>${open?(boss?'★':n):'🔒'}</span></span><span class="st">${p&&p.done?starsTxt(p.stars):''}</span><span class="tt">${boss?'':n+' · '}${esc(L.t)}${L.game?' 🂡':''}</span></button>`;});
+    h+=`<div class="lpsign"><i></i><i></i><div class="bd"><div class="k">Station ${ci+1}</div><h3>${esc(c.ort)}</h3><p>${esc(c.t)} – ${esc(c.d)}</p></div></div></section>`;}
+  return `<div class="lpgoal"><b>Ziel: Spielfähig!</b><span>Ganz oben wartet deine Urkunde.</span></div>`+h;}
 function renderLern(){const T=lpTotals();$('lpStars').textContent=T.s;$('lpLv').textContent=`${T.d}/${LP.length}`;$('lpMax').textContent=`von ${LP.length*3} Sternen`;$('lpKnow').innerHTML=knowOptsHTML();
   $('lpPanel').classList.toggle('quiz',!!LQ);$('lpMap').hidden=!!LQ;$('lpQuiz').hidden=!LQ;$('lpUrk').hidden=!!LQ;
   if(LQ){renderQuiz();return;}

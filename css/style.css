@@ -240,3 +240,43 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 @media(max-width:560px){.lphead svg{width:100%;height:auto}}
 .lphead svg{width:min(100%,360px);aspect-ratio:2/1;max-height:none;margin:0 auto;background:#fbf3df}
 .lpst{display:flex;flex-direction:column}.lpst .lphead{order:2;margin-top:10px}
+/* ===== Level-Karte v2: Landschaften ===== */
+#lpMap{border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 2px #e2cfa5}
+.lpgoal{background:linear-gradient(#1b3f6e,#2c6db5);color:#fff;text-align:center;padding:16px 10px 22px;position:relative}
+.lpgoal b{display:block;font:800 24px Vollkorn,serif;color:#ffe08a}.lpgoal span{font-size:14px;opacity:.9}
+.lpst{position:relative;display:block;padding:0;margin:0;border:0;border-radius:0;overflow:hidden}
+.lpst.locked{filter:saturate(.7) brightness(.97)}
+.lpst.sc-stube{background:linear-gradient(transparent 78%,#5a3d24 78%,#4d3624),repeating-linear-gradient(90deg,#9a6c42 0 46px,#8a5f3a 46px 48px)}
+.lpst.sc-garten{background:radial-gradient(circle at 80% 8%,#fff6c0 0 30px,transparent 32px),linear-gradient(#a9d6f2 0,#d8eefb 22%,#93c86f 22.5%,#6fae55 100%)}
+.lpst.sc-kaerwa{background:radial-gradient(circle at 18% 10%,#ffd27a 0 36px,transparent 38px),linear-gradient(#f2a65e 0,#f7cf8f 24%,#9bcf74 24.5%,#78b35a 100%)}
+.lpst.sc-wirt{background:linear-gradient(#3a2718 0 14px,#2a1a10 14px 20px,transparent 20px),linear-gradient(transparent 70%,#3a2718 70%,#2f1f13),repeating-linear-gradient(90deg,#5a3d24 0 64px,#4d3624 64px 66px)}
+.lpst.sc-rennen{background:linear-gradient(#efe4cc 0,#efe4cc 26%,transparent 26%),repeating-linear-gradient(0deg,#c99a63 0 26px,#b88850 26px 28px)}
+.lpst.sc-zelt{background:linear-gradient(transparent 30%,#e8d9b9 30%),repeating-linear-gradient(90deg,#fff 0 36px,#cfe2f5 36px 72px)}
+.lproad{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lproad path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.lproad .r1{stroke:rgba(0,0,0,.18);stroke-width:40px}.lproad .r2{stroke:#e8d4a6;stroke-width:32px}.lproad .r3{stroke:#fff8e6;stroke-width:3px;stroke-dasharray:10 12}
+.sc-stube .lproad .r2,.sc-wirt .lproad .r2,.sc-zelt .lproad .r2,.sc-rennen .lproad .r2{stroke:#a8322a}
+.sc-stube .lproad .r3,.sc-wirt .lproad .r3,.sc-zelt .lproad .r3,.sc-rennen .lproad .r3{stroke:#f5c542;stroke-dasharray:none;stroke-width:2px;opacity:.7}
+.lpdeco{position:absolute;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+.lpdeco svg{display:block;height:auto}
+@media(max-width:560px){.lpdeco{transform:scale(.68);transform-origin:top left}.lpdeco.rt{transform-origin:top right}}
+.lpgw{position:absolute;left:0;right:0;height:34px;pointer-events:none}.lpgirl{width:100%;height:34px;display:block}
+.lpst .lpn{position:absolute;transform:translate(-50%,-50%);z-index:2;margin:0}
+.lpst .lpn.next{margin:0}
+.lpn .dot{width:70px;height:70px;border-radius:50%;background:#fbf7ef;border:4px solid #fff;box-shadow:0 0 0 3px #c98a12,0 6px 10px rgba(0,0,0,.35);font:800 26px Vollkorn,serif;color:var(--wood);background-image:radial-gradient(circle,transparent 58%,rgba(201,138,18,.18) 60%,transparent 62%)}
+.lpn.done .dot{background-color:#e7f3ea;box-shadow:0 0 0 3px var(--good),0 6px 10px rgba(0,0,0,.35);color:#14502f}
+.lpn.next .dot{background:var(--felt);color:#fff;box-shadow:0 0 0 3px #ffe08a,0 0 0 10px rgba(255,224,138,.35),0 6px 12px rgba(0,0,0,.4);animation:lppulse 1.8s ease-in-out infinite}
+@keyframes lppulse{50%{box-shadow:0 0 0 3px #ffe08a,0 0 0 16px rgba(255,224,138,.12),0 6px 12px rgba(0,0,0,.4)}}
+.lpn:disabled .dot{background:#e9e2d4;color:#9d917c;box-shadow:0 0 0 3px #b9ab92,0 4px 6px rgba(0,0,0,.25);font-size:22px}
+.lpn.boss .dot{width:84px;height:84px;border-radius:50%;transform:none;background-image:none;background-color:#fff6dd;box-shadow:0 0 0 4px #2c6db5,0 0 0 8px #fff,0 0 0 11px #2c6db5,0 8px 14px rgba(0,0,0,.4);color:#2c6db5;font-size:34px}
+.lpn.boss .dot span{transform:none}
+.lpn.boss.done .dot{background-color:#e7f3ea}.lpn.boss:disabled .dot{box-shadow:0 0 0 4px #9d917c,0 0 0 8px #eee,0 0 0 11px #9d917c;color:#9d917c}
+.lpn.game .dot{border-style:solid}
+.lpn .st{font-size:15px;color:#ffd24a;text-shadow:0 1px 2px rgba(0,0,0,.6);letter-spacing:1px;min-height:16px}
+.lpn .tt{font-size:13px;font-weight:700;color:var(--ink);background:rgba(251,247,239,.95);border-radius:10px;padding:1px 8px;max-width:170px;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.lpn .here{top:-26px}
+.lpsign{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(86%,420px);z-index:3;text-align:center}
+.lpsign i{position:absolute;top:-30px;width:3px;height:32px;background:repeating-linear-gradient(#777 0 4px,#aaa 4px 8px)}.lpsign i:first-child{left:24%}.lpsign i:nth-child(2){right:24%}
+.lpsign .bd{background:linear-gradient(#8a5f3a,#6b4a2e);border:3px solid #4d3624;border-radius:12px;padding:10px 14px;color:#f6ead6;box-shadow:0 6px 14px rgba(0,0,0,.4);background-image:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 3px,transparent 3px 9px),linear-gradient(#8a5f3a,#6b4a2e)}
+.lpsign .k{color:#ffe08a;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.lpsign h3{margin:0;font-size:22px;color:#fff6dd}.lpsign p{margin:2px 0 0;font-size:14px;color:#f0dcc0}
