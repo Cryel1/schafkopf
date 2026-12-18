@@ -74,6 +74,47 @@ async function syncTest(browser){
   ok('sync: laufendes Spiel auf A bleibt erhalten',as[1][2]&&as[1][2].cur,JSON.stringify(as[1]).slice(0,100));
   await A.ctx.close();await B.ctx.close();}
 
+async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Lernpfad';
+  const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
+  await page.goto(BASE+'?lptest#lernen');await sleep(250);
+  ok(`${tag}: 30 Level, nur Level 1 offen`,await page.evaluate(()=>{const b=[...document.querySelectorAll('[data-lp]')];return b.length===30&&!b[0].disabled&&b.slice(1).every(x=>x.disabled);}));
+  await noOverflow(page,tag,'Karte');
+  await page.evaluate(()=>document.querySelectorAll('#lpKnow [data-know]').forEach(x=>x.click()));
+  const upto=mobile?3:30,snacks=[];let lost=0;
+  for(let n=1;n<=upto;n++){
+    await page.evaluate(n=>{location.hash='#lernen';},n);await sleep(120);
+    await page.evaluate(n=>document.querySelector(`[data-lp="${n}"]`).click(),n);await sleep(150);
+    const isQuiz=await page.evaluate(()=>!!window.__LQ());
+    if(isQuiz){
+      for(let i=0;i<60;i++){const done=await page.evaluate(()=>{const Q=window.__LQ();if(Q.end)return true;
+          if(Q.ans===null){const w=Q.qs[Q.i].ok[0];document.querySelector(`#lpQuiz [data-a="${w}"]`).click();}else document.getElementById('lpGo').click();return false;});
+        if(done)break;await sleep(20);
+        if(n===1&&i===0){await noOverflow(page,tag,'Quiz');await page.screenshot({path:`/tmp/shot-${mobile?'m':'d'}-quiz.png`,fullPage:true});}}
+      const r=await page.evaluate(()=>({t:(document.querySelector('#lpQuiz .lpres h3')||{textContent:'kein Ende: '+document.getElementById('lpQuiz').innerText.slice(0,200)}).textContent,s:(document.querySelector('#lpQuiz .know b')||{}).textContent||''}));
+      ok(`${tag}: Level ${n} geschafft`,r.t==='Geschafft!',r.t);if(r.s)snacks.push(r.s);
+      await page.evaluate(()=>document.getElementById('lpMapB').click());
+    }else{
+      let won=false;
+      for(let tries=0;tries<3&&!won;tries++){
+        if(tries)await page.evaluate(()=>document.getElementById('bRetry').click());
+        for(let j=0;j<400;j++){
+          const s=await page.evaluate(()=>{const side=document.getElementById('g-side');return{end:!!side.querySelector('#bRetry'),tip:!!(document.getElementById('bTip')&&!document.getElementById('bTip').disabled),hl:(document.querySelector('#g-hand .card.hl')||{dataset:{}}).dataset.c};});
+          if(s.end)break;
+          if(s.hl!==undefined){await page.evaluate(c=>document.querySelector(`#g-hand .card[data-c="${c}"]`).click(),s.hl);}
+          else if(s.tip)await page.evaluate(()=>document.getElementById('bTip').click());
+          await sleep(40);}
+        const e=await page.evaluate(()=>({t:document.getElementById('g-side').innerText,s:(document.querySelector('#g-side .know b')||{}).textContent||''}));
+        won=/Level geschafft/.test(e.t);if(won&&e.s)snacks.push(e.s);if(!won)lost++;
+        if(n===23&&tries===0)await page.screenshot({path:`/tmp/shot-${mobile?'m':'d'}-lerngame.png`,fullPage:true});}
+      ok(`${tag}: Spiel-Level ${n} gewonnen`,won);
+    }}
+  ok(`${tag}: Snacks ohne Wiederholung (${snacks.length})`,snacks.length>=Math.min(upto,8)&&new Set(snacks).size===snacks.length,snacks.join(' | '));
+  await page.evaluate(()=>{location.hash='#lernen';});await sleep(200);
+  if(!mobile){ok(`${tag}: Urkunde`,await page.evaluate(()=>/Spielfähig/.test(document.getElementById('lpUrk').innerText)));
+    await page.screenshot({path:`/tmp/shot-d-lernmap.png`,fullPage:true});}
+  else ok(`${tag}: Level 4 offen`,await page.evaluate(()=>!document.querySelector('[data-lp="4"]').disabled));
+  await noOverflow(page,tag,'Karte Ende');
+  await ctx.close();}
 async function knowTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Wissen';
   const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
   await page.goto(BASE);await sleep(200);
@@ -155,6 +196,7 @@ let BASE;
     await ctx.close();
   }
   await syncTest(browser);
+  await lernTest(browser,false);await lernTest(browser,true);
   await knowTest(browser,false);await knowTest(browser,true);
   await customDeckTest(browser,false);await customDeckTest(browser,true);
   // Online-Tisch im Testmodus: Gastgeber + Gast (gleicher Browser, BroadcastChannel)
