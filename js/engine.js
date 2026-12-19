@@ -11,18 +11,19 @@ function hashStr(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math
 function shuffle(a,rng){for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function deal(rng,short){const d=shuffle([...Array(32).keys()].filter(c=>!short||(c&7)<6),rng),n=d.length/4;return[0,1,2,3].map(i=>d.slice(i*n,i*n+n));}
 
-function isTrump(c,g){const r=c&7;if(g.type==='wenz')return r===4;if(g.type==='geier')return r===3;if(r===3||r===4)return true;return(c>>3)===g.trump;}
-function tRank(c,g){const r=c&7,s=c>>3;if(r===3&&g.type!=='wenz')return 100+(3-s);if(g.type==='geier')return 80+(8-r);if(r===4)return 90+(3-s);return 80+(8-r);}
+function isTrump(c,g){const r=c&7;if(g.type==='wenz')return r===4;if(g.type==='geier')return r===3;if(g.type==='bettel')return false;if(g.type==='fwenz')return r===4||(c>>3)===g.trump;if(g.type==='fgeier')return r===3||(c>>3)===g.trump;if(r===3||r===4)return true;return(c>>3)===g.trump;}
+function tRank(c,g){const r=c&7,s=c>>3;if(g.type==='fwenz')return r===4?90+(3-s):80+(8-r);if(g.type==='fgeier')return r===3?100+(3-s):80+(8-r);if(r===3&&g.type!=='wenz')return 100+(3-s);if(g.type==='geier')return 80+(8-r);if(r===4)return 90+(3-s);return 80+(8-r);}
 function cat(c,g){return isTrump(c,g)?4:(c>>3);}
-function strength(c,g){return isTrump(c,g)?tRank(c,g):(8-(c&7));}
-function beats(a,b,g){const ta=isTrump(a,g),tb=isTrump(b,g);if(ta!==tb)return ta;if(ta)return tRank(a,g)>tRank(b,g);if((a>>3)!==(b>>3))return false;return(a&7)<(b&7);}
+const BETTEL_POS=[0,4,1,2,3,5,6,7];// Sau, König, Ober, Unter, Zehner, 9, 8, 7
+function strength(c,g){return isTrump(c,g)?tRank(c,g):g.type==='bettel'?8-BETTEL_POS[c&7]:(8-(c&7));}
+function beats(a,b,g){const ta=isTrump(a,g),tb=isTrump(b,g);if(ta!==tb)return ta;if(ta)return tRank(a,g)>tRank(b,g);if((a>>3)!==(b>>3))return false;if(g.type==='bettel')return BETTEL_POS[a&7]<BETTEL_POS[b&7];return(a&7)<(b&7);}
 function trickWinner(tr,g){let w=tr[0];for(let i=1;i<tr.length;i++)if(beats(tr[i].c,w.c,g))w=tr[i];return w.s;}
 function sortHand(h,g){return h.slice().sort((a,b)=>{const ca=cat(a,g),cb=cat(b,g);if(ca!==cb)return(ca===4?-1:cb===4?1:ca-cb);return strength(b,g)-strength(a,g);});}
-function gameName(g){if(g.type==='wenz')return'Wenz';if(g.type==='geier')return'Geier';if(g.type==='ramsch')return'Ramsch';if(g.type==='solo')return SN[g.trump]+'-Solo';return'Sauspiel auf die '+SN[g.called]+'-Sau';}
+function gameName(g){if(g.tout)return gameName(Object.assign({},g,{tout:false}))+' Tout';if(g.type==='bettel')return'Bettel';if(g.type==='hochzeit')return'Hochzeit';if(g.type==='fwenz')return SN[g.trump]+'-Wenz';if(g.type==='fgeier')return SN[g.trump]+'-Geier';if(g.type==='wenz')return'Wenz';if(g.type==='geier')return'Geier';if(g.type==='ramsch')return'Ramsch';if(g.type==='solo')return SN[g.trump]+'-Solo';return'Sauspiel auf die '+SN[g.called]+'-Sau';}
 
 function newState(hands,game,leader){
   return{nt:hands[0].length,hands:hands.map(h=>h.slice()),game,leader,turn:leader,trick:[],tricks:[],pts:[0,0,0,0],voids:[[],[],[],[]],played:[],
-    revealed:game.type!=='sau',ranAway:false,holder:game.type==='sau'?hands.findIndex(h=>h.includes(game.called*8)):-1};
+    revealed:game.type!=='sau',ranAway:false,holder:game.type==='sau'?hands.findIndex(h=>h.includes(game.called*8)):game.type==='hochzeit'?game.partner:-1};
 }
 function clone(st){return{nt:st.nt,hands:st.hands.map(h=>h.slice()),game:st.game,leader:st.leader,turn:st.turn,trick:st.trick.slice(),tricks:st.tricks.slice(),pts:st.pts.slice(),voids:st.voids.map(v=>v.slice()),played:st.played.slice(),revealed:st.revealed,ranAway:st.ranAway,holder:st.holder};}
 
@@ -51,7 +52,7 @@ function play(st,c){
     st.pts[w]+=p;st.tricks.push({cards:st.trick,winner:w,p});st.trick=[];st.turn=w;}
   else st.turn=(s+1)%4;
 }
-function onPT(st,s){const g=st.game;return s===g.player||(g.type==='sau'&&s===st.holder);}
+function onPT(st,s){const g=st.game;return s===g.player||((g.type==='sau'||g.type==='hochzeit')&&s===st.holder);}
 function teamPts(st,s){if(st.game.type==='ramsch')return st.pts[s];const me=onPT(st,s);let t=0;for(let i=0;i<4;i++)if(onPT(st,i)===me)t+=st.pts[i];return t;}
 function teamTricks(st,s){if(st.game.type==='ramsch')return st.tricks.filter(t=>t.winner===s).length;const me=onPT(st,s);return st.tricks.filter(t=>onPT(st,t.winner)===me).length;}
 function friend(st,s,o){
@@ -65,13 +66,15 @@ function friend(st,s,o){
 function ramschResult(st){const tr=[0,1,2,3].map(s=>st.tricks.filter(t=>t.winner===s).length);
   const durch=tr.indexOf(st.nt);let loser=0;for(let s=1;s<4;s++){if(st.pts[s]>st.pts[loser]||(st.pts[s]===st.pts[loser]&&tr[s]>tr[loser]))loser=s;}
   return{ramsch:true,pts:st.pts.slice(),tricks:tr,durch,loser:durch>=0?-1:loser};}
-function isWin(st,s){if(st.game.type==='ramsch'){const r=ramschResult(st);return r.durch===s||(r.durch<0&&r.loser!==s);}const tp=teamPts(st,s);return onPT(st,s)?tp>=61:tp>=60;}
+function isWin(st,s){if(st.game.type==='bettel'||st.game.tout){const r=result(st);return onPT(st,s)?r.win:!r.win;}if(st.game.type==='ramsch'){const r=ramschResult(st);return r.durch===s||(r.durch<0&&r.loser!==s);}const tp=teamPts(st,s);return onPT(st,s)?tp>=61:tp>=60;}
 function result(st){if(st.game.type==='ramsch')return ramschResult(st);
   const p=st.game.player,pp=teamPts(st,p),op=120-pp;
   const pt=teamTricks(st,p);
+  if(st.game.type==='bettel')return{pp,op,win:pt===0,bettel:true,schneider:false,schwarz:false};
+  if(st.game.tout)return{pp,op,win:pt===st.nt,tout:true,schneider:pp>=61?op<=30:pp<=30,schwarz:pt===st.nt||pt===0};
   return{pp,op,win:pp>=61,schneider:pp>=61?op<=30:pp<=30,schwarz:pp>=61?pt===st.nt:pt===0};
 }
-function utility(st,s){if(st.game.type==='ramsch'){const r=ramschResult(st);return -st.pts[s]-(r.loser===s?40:0)+(r.durch===s?160:0)-(r.durch>=0&&r.durch!==s?40:0);}const tp=teamPts(st,s),me=onPT(st,s);const win=me?tp>=61:tp>=60;return tp+(win?40:0)+(tp>=91?10:0)-(tp<=30?10:0);}
+function utility(st,s){if(st.game.type==='bettel'||st.game.tout){const w=isWin(st,s);return(w?100:0)+(st.game.type==='bettel'?0:teamPts(st,s)/4);}if(st.game.type==='ramsch'){const r=ramschResult(st);return -st.pts[s]-(r.loser===s?40:0)+(r.durch===s?160:0)-(r.durch>=0&&r.durch!==s?40:0);}const tp=teamPts(st,s),me=onPT(st,s);const win=me?tp>=61:tp>=60;return tp+(win?40:0)+(tp>=91?10:0)-(tp<=30?10:0);}
 
 // ===== Bots =====
 function isTop(st,s,c){const g=st.game,k=cat(c,g),sc=strength(c,g);
@@ -80,6 +83,7 @@ function outTrumps(st,s){const g=st.game;let n=0;for(let c=0;c<32;c++)if(isTrump
 function botPlay(st){return botChoice(st).c;}
 function botChoice(st){
   if(st.game.type==='ramsch')return ramschChoice(st);
+  if(st.game.type==='bettel')return bettelChoice(st);
   const s=st.turn,g=st.game,h=st.hands[s],L=legal(st,s);
   const T=c=>isTrump(c,g);
   if(L.length===1)return{c:L[0],why:'Hier gibt es nur eine erlaubte Karte.'};
@@ -127,6 +131,16 @@ function botChoice(st){
   return{c:low(L),why:'Den Stich kannst du nicht sinnvoll holen – also die billigste Karte abgeben.'};
 }
 
+// Bettel: der Spieler will keinen Stich, die Gegner wollen ihm einen anhängen.
+function bettelChoice(st){const s=st.turn,g=st.game,L=legal(st,s),P=g.player;if(L.length===1)return{c:L[0],why:'Hier gibt es nur eine erlaubte Karte.'};
+  const lo=a=>a.slice().sort((x,y)=>strength(x,g)-strength(y,g))[0],hi=a=>a.slice().sort((x,y)=>strength(y,g)-strength(x,g))[0];
+  if(!st.trick.length)return s===P?{c:lo(L),why:'Beim Bettel möglichst kleine Karten ausspielen.'}:{c:lo(L),why:'Als Gegner klein anspielen – vielleicht muss der Spieler drüber.'};
+  let w=st.trick[0];for(const x of st.trick.slice(1))if(beats(x.c,w.c,g))w=x;
+  const under=L.filter(c=>!beats(c,w.c,g));
+  if(s===P){if(under.length)return{c:hi(under),why:'Drunter bleiben – und dabei die höchste Karte loswerden, die nicht sticht.'};return{c:lo(L),why:'Leider musst du drüber.'};}
+  const pDone=st.trick.some(x=>x.s===P);
+  if(pDone&&w.s===P){if(under.length)return{c:hi(under),why:'Der Spieler liegt vorne – drunter bleiben, dann hat er den Stich.'};return{c:lo(L),why:'Drunter geht nicht.'};}
+  return{c:lo(L),why:'Klein bleiben, damit der Spieler vielleicht drüber muss.'};}
 function ramschChoice(st){
   const s=st.turn,g=st.game,L=legal(st,s);if(L.length===1)return{c:L[0],why:'Hier gibt es nur eine erlaubte Karte.'};
   if(!st.trick.length){const key=c=>(isTrump(c,g)?20+(tRank(c,g)-80):0)+strength(c,g)+pts(c)*.6;
@@ -176,7 +190,8 @@ function geierScore(h){let sc=0,u=0;for(const c of h){const r=c&7,s=c>>3;if(r===
 function callable(h){const g={type:'sau',trump:2};return[0,1,3].filter(s=>!h.includes(s*8)&&h.some(c=>!isTrump(c,g)&&(c>>3)===s))
   .sort((a,b)=>h.filter(c=>!isTrump(c,g)&&(c>>3)===a).length-h.filter(c=>!isTrump(c,g)&&(c>>3)===b).length);}
 let SOLO6=12.5,SOLO5=14;
-function botBid(h){
+function botBid(h,X){
+  if(X)return botBidX(h,X);
   const f=h.length/8,fs=h.length<8?.92:1;let best=null;
   for(let s=0;s<4;s++){const{sc,tr}=soloScore(h,s);if((tr>=Math.round(6*f)&&sc>=SOLO6*fs)||(tr>=Math.round(5*f)&&sc>=SOLO5*fs)){if(!best||sc>best.sc)best={type:'solo',trump:s,sc,rank:2};}}
   const w=wenzScore(h);if((w.u>=2&&w.sc>=14*fs)||(w.u>=3&&w.sc>=12.5*fs)){if(!best||w.sc>best.sc)best={type:'wenz',trump:-1,sc:w.sc,rank:2};}
@@ -234,7 +249,7 @@ function auDecl(A,s,b){if((A.ph!=='decl'&&A.ph!=='nz')||A.turn!==s||!auAllowed(A
   A.decls.push({s,b:b||null,nz:A.ph==='nz'});if(b)A.best={s,b};auNext(A);return true;}
 function auNext(A){const done=s=>A.decls.some(d=>d.s===s&&!d.nz);
   if(A.ph==='decl'){for(const s of A.q){if(done(s))continue;
-      if(A.best&&A.best.b.rank>=2){A.decls.push({s,b:null,auto:true});continue;}
+      if(A.best&&A.best.b.rank>=(A.maxRank||2)){A.decls.push({s,b:null,auto:true});continue;}
       A.turn=s;return;}
     A.ph='nz';}
   if(A.ph==='nz'&&A.best){const bp=auPrio(A,A.best.s);
@@ -245,7 +260,7 @@ function auText(A,s,names){const a=A.anns.find(x=>x.s===s);if(!a)return'';
   const ds=A.decls.filter(d=>d.s===s);if(!ds.length)return a.play?'I dad spuin':'weiter';
   const d=ds[ds.length-1];return d.b?(d.nz?'zieht nach: ':'')+gameName(d.b):d.nz?'lässt’s':'dann ned';}
 // Spielauswahl eines Bots in Runde 2 (null = „dann ned“)
-function auBot(A,s,hand){const b=botBid(hand);return b&&auAllowed(A,b)?b:null;}
+function auBot(A,s,hand){const b=botBid(hand,A.x);return b&&auAllowed(A,b)?b:null;}
 
 // ===== Kontra / Retour =====
 // Jeder darf, solange er selbst noch keine Karte gespielt hat (Jasons Regel, 19.12.). k: 0 = nichts, 1 = Kontra (Gegner), 2 = Retour (Spieler-Partei). Jede Stufe verdoppelt.
@@ -258,3 +273,32 @@ function kontraBot(st,s,k){if(!kontraCan(st,s,k))return false;const g=st.game,h=
   return s===g.player?(alone?(tr>=6&&top>=3):(tr>=6&&top>=3&&saus>=1)):(tr>=5&&top>=2);}
 const KONTRA_TXT=['','Kontra','Retour'];
 if(typeof module!=='undefined')Object.assign(module.exports,{kontraCan,kontraBot});
+
+// ===== Zusatz-Spiele (nur wenn eingeschaltet) =====
+// X = {bettel,fwenz,fgeier,tout,hochzeit,lauf}
+const X_NAMES={bettel:'Bettel',fwenz:'Farbwenz',fgeier:'Farbgeier',tout:'Tout',hochzeit:'Hochzeit',lauf:'Laufende zählen'};
+function xOn(X){return!!X&&Object.keys(X_NAMES).some(k=>X[k]);}
+function fScore(h,s,type){const g={type,trump:s};let sc=0,tr=0,top=0;for(const c of h){const r=c&7;if(isTrump(c,g)){tr++;const big=type==='fwenz'?r===4:r===3;if(big){top++;sc+=3+(3-(c>>3))*0.3;}else sc+=r===0?1.4:r===1?1.2:0.9;}
+  else if(r===0)sc+=1.2;else if(r===1&&h.includes((c>>3)*8))sc+=0.6;}return{sc,tr,top};}
+function bettelOK(h){// keine Sau, kein König, höchstens ein Ober, je Farbe die höchste Karte unterm Unter oder blank klein
+  return h.every(c=>BETTEL_POS[c&7]>=3)||h.filter(c=>BETTEL_POS[c&7]<=2).length===0&&h.length>0;}
+function hochzeitOK(h){return h.filter(c=>isTrump(c,{type:'sau',trump:2})).length===1;}
+function botBidX(h,X){const base=botBid(h);let best=base?Object.assign({},base):null;const fs=h.length<8?.92:1;
+  for(const type of ['fwenz','fgeier'])if(X[type])for(let s=0;s<4;s++){const r=fScore(h,s,type);if(r.top>=2&&r.tr>=5&&r.sc>=13.5*fs&&(!best||best.rank<2||r.sc>best.sc))best={type,trump:s,sc:r.sc,rank:2};}
+  if(X.tout&&best&&best.rank>=2&&best.sc>=19.5*fs)best=Object.assign({},best,{tout:true,rank:2.5});
+  if(!best||best.rank<1.5){if(X.bettel&&bettelOK(h))return{type:'bettel',trump:-1,sc:0,rank:1.5};}
+  if(!best&&X.hochzeit&&hochzeitOK(h)&&h.filter(c=>(c&7)===0&&(c>>3)!==2).length>=2)return{type:'hochzeit',trump:2,sc:0,rank:1};
+  return best;}
+// Hochzeit annehmen? (Bot) – mit genug Trümpfen
+function hochzeitTake(h){const s=soloScore(h,2);return s.tr>=4&&s.sc>=7;}
+// Karte, die der Partner bei der Hochzeit zurückgibt (Bot): kleinste Farbkarte
+function hochzeitGive(h,g){const nt=h.filter(c=>!isTrump(c,g));const a=nt.length?nt:h;return a.slice().sort((x,y)=>pts(x)-pts(y)||strength(x,g)-strength(y,g))[0];}
+// Laufende: die höchsten Trümpfe ohne Lücke bei einer Partei (am Spielende aus den Stichen)
+function laufende(st){const g=st.game;if(g.type==='ramsch'||g.type==='bettel')return 0;const own={};for(const t of st.tricks)for(const x of t.cards)own[x.c]=onPT(st,x.s);
+  for(let s=0;s<4;s++)for(const c of st.hands[s])own[c]=onPT(st,s);
+  const T=[];for(let c=0;c<32;c++)if(isTrump(c,g)&&c in own)T.push(c);T.sort((a,b)=>tRank(b,g)-tRank(a,g));if(!T.length)return 0;
+  let n=0;const o=own[T[0]];while(n<T.length&&own[T[n]]===o)n++;const min=(g.type==='wenz'||g.type==='geier'||g.type==='fwenz'||g.type==='fgeier')?2:3;return n>=min?n:0;}
+// Tarif-Grundwert: Sauspiel, Hochzeit, Bettel wie Sauspiel; sonst wie Solo. Tout doppelt.
+function gameBase(g,T){return((g.type==='sau'||g.type==='hochzeit'||g.type==='bettel')?T.sau:T.solo)*(g.tout?2:1);}
+function soloType(g){return g.type!=='sau'&&g.type!=='hochzeit'&&g.type!=='ramsch';}
+if(typeof module!=='undefined')Object.assign(module.exports,{botBidX,hochzeitOK,hochzeitTake,hochzeitGive,laufende,gameBase,soloType,bettelChoice,X_NAMES,xOn,BETTEL_POS});
