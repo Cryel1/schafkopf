@@ -282,7 +282,7 @@ Object.assign(LPQ,{
     return lpStichQ(t,`${nm}: Welche Karte bekommt den Stich? Tipp drauf.`,lpStichWhy(t,g)+` Trumpf sind die ${ty==='fwenz'?'Unter':'Ober'}, dann alle ${SN[s]}.`);},
   tout(rng){return lpPick(rng,[
     {q:'Was musst du bei einem Tout schaffen?',opts:[{t:'Alle Stiche'},{t:'61 Augen'},{t:'91 Augen'}],ok:[0],why:'Tout heißt: alle Stiche.'},
-    {q:'Ein Solo kostet 50. Was kostet ein Solo-Tout?',opts:[{t:'50'},{t:'100'},{t:'150'}],ok:[1],why:'Ein Tout zählt doppelt.'},
+    {q:'Ein Solo wäre mit Schneider und Schwarz 70 wert. Wie viel zählt es als gewonnenes Tout?',opts:[{t:'70'},{t:'140'},{t:'120'}],ok:[1],why:'Ein Tout zählt doppelt: Der ganze Betrag wird verdoppelt – 70 × 2 = 140.'},
     {q:'Wenz-Tout: Die Gegner machen genau einen Stich mit 0 Augen. Wie geht das Spiel aus?',opts:[{t:'Gewonnen – es sind ja 0 Augen'},{t:'Verloren'}],ok:[1],why:'Beim Tout zählt jeder Stich – egal wie viele Augen drin sind.'},
     {q:'Welches Spiel kann man als Tout ansagen?',opts:[{t:'Solo, Wenz, Geier'},{t:'Nur das Sauspiel'},{t:'Den Ramsch'}],ok:[0],why:'Tout geht bei allen Spielen, die man allein spielt.'},
     {q:'Wann sagt man Tout an?',opts:[{t:'Gleich bei der Ansage'},{t:'Nach dem dritten Stich'},{t:'Wenn man merkt, dass es gut läuft'}],ok:[0],why:'Tout sagt man gleich mit dem Spiel an – nicht erst später.'}]);},
