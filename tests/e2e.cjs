@@ -211,6 +211,24 @@ let BASE;
       await noOverflow(page,tag,'Training Ende');
       if(i===0)await page.screenshot({path:`/tmp/shot-${tag}-training.png`,fullPage:true});
     }
+    // Spruch-Fenster am Spielende: 3 Sprüche, einer antippen -> Sprechblase; Freunde-Sprüche nur mit Schalter
+    {await page.evaluate(()=>{document.getElementById('bSpruch').click();});await sleep(80);
+     const w=await page.evaluate(()=>{const el=document.getElementById('sprWahl');return {open:!el.hidden,n:el.querySelectorAll('.sw-opt').length,txt:el.innerText};});
+     ok(`${tag}: Spruch-Fenster zeigt 3 Sprüche`,w.open&&w.n===3,JSON.stringify(w));
+     ok(`${tag}: ohne Schalter keine Freunde-Sprüche`,!/Jason|Linus|Nützel|Weggeradtket/.test(w.txt),w.txt);
+     await noOverflow(page,tag,'Spruch-Fenster');if(!mobile)await page.screenshot({path:`/tmp/shot-${tag}-spruchwahl.png`});else await page.screenshot({path:`/tmp/shot-${tag}-spruchwahl.png`});
+     await page.evaluate(()=>document.querySelector('#sprWahl .sw-opt').click());await sleep(60);
+     const b=await page.evaluate(()=>({wahl:document.getElementById('sprWahl').hidden,bub:document.querySelector('#spruch .sp-bub b')&&document.querySelector('#spruch .sp-bub b').textContent,btn:!!document.getElementById('bSpruch')}));
+     ok(`${tag}: Spruch gewählt -> Sprechblase, Knopf weg`,b.wahl&&b.bub&&!b.btn,JSON.stringify(b));
+     await page.evaluate(()=>{document.getElementById('spruch').classList.remove('on');});}
+    // Freunde-Schalter: Spiele, bis der letzte Stich dir gehört, dann muss ein Freunde-Spruch dabei sein
+    {await page.evaluate(()=>{const c=document.getElementById('friendsOpt');c.checked=true;c.dispatchEvent(new Event('change'));});
+     let seen=null;for(let i=0;i<12&&!seen;i++){await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
+       await page.waitForSelector('#g-side [data-bid],#g-side [data-ann]',{timeout:8000});await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);
+       await page.evaluate(()=>document.getElementById('bSpruch').click());await sleep(60);
+       const t=await page.evaluate(()=>document.getElementById('sprWahl').innerText);if(/Jason|Linus|Nützel|Weggeradtket/.test(t))seen=t;await page.evaluate(()=>document.querySelector('#sprWahl .sw-no').click());}
+     ok(`${tag}: mit Schalter Freunde-Spruch in der Auswahl`,seen&&/Jason|Linus|Nützel|Weggeradtket/.test(seen),seen);
+     await page.evaluate(()=>{const c=document.getElementById('friendsOpt');c.checked=false;c.dispatchEvent(new Event('change'));});}
     // Kontra: so lange neue Spiele, bis du als Gegner dran bist
     {let done=false;for(let i=0;i<14&&!done;i++){await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
       for(let j=0;j<200;j++){const s=await page.evaluate(()=>({ann:!!document.querySelector('#g-side [data-ann="play"]'),pass:!!document.querySelector('#g-side [data-bid="pass"],#g-side [data-ann="pass"]'),k:!!document.getElementById('bKontra'),hand:document.querySelectorAll('#g-hand .card.ok').length,end:/Auswertung/.test(document.getElementById('g-side').innerText)}));
@@ -251,6 +269,12 @@ let BASE;
       }
       await sleep(30);}
     ok('online: Runde zu Ende gespielt',done);
+    for(const [p,nm] of [[g,'Gast'],[h,'Host']]){await p.evaluate(()=>document.getElementById('oSpruch').click());await sleep(60);
+      const n=await p.evaluate(()=>document.querySelectorAll('#sprWahl .sw-opt').length);ok(`online: ${nm} sieht 3 Sprüche`,n===3,n);
+      await p.evaluate(()=>document.querySelector('#sprWahl .sw-opt').click());await sleep(400);}
+    const ob=await h.evaluate(()=>({bub:document.querySelector('#spruch .sp-bub')&&document.querySelector('#spruch .sp-bub').innerText,btn:!!document.getElementById('oSpruch')}));
+    ok('online: Spruch kommt beim Host an, Knopf danach weg',ob.bub&&!ob.btn,JSON.stringify(ob));
+    const og=await g.evaluate(()=>({btn:!!document.getElementById('oSpruch')}));ok('online: Gast-Knopf nach Spruch weg',!og.btn,JSON.stringify(og));
     await h.screenshot({path:'/tmp/shot-online.png'});
     await ctx.close();
   }

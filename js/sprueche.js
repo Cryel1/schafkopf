@@ -33,3 +33,5 @@ function sprPick(o,rnd,friendSuit){rnd=rnd||Math.random;const gs=sprGroups(o),ou
   if(friendSuit>=0)add(SPR_FRIENDS[friendSuit]);else add(from(o.last?['last','any']:['any']));
   while(out.length<3)add(from(gs.concat('any')));
   return out;}
+/* Fertige Audios (bairische KI-Stimme „Rudolf“, erzeugt mit ElevenLabs) unter audio/<k>.mp3. Wird beim Einbauen gefüllt. */
+const SPR_AUDIO={};
