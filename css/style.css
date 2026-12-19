@@ -294,3 +294,17 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .kbtn{background:#fff;border:2px solid var(--bad);color:var(--bad);font-weight:800;min-height:48px;width:100%;margin-top:4px}
 .xtra{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:8px 0}.xtra summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
 .xgrid{display:flex;flex-wrap:wrap;gap:0 6px}
+/* Lernpfad: Umschalter Lernweg / Zusatz-Spiele und Raster-Karte */
+.lptabs{margin:4px 0 12px}.lptabs .btn{flex:1;min-height:44px}
+.lpxhead h3{font:700 26px Vollkorn,serif;margin:0 0 4px}.lpxhead p{margin:0 0 14px;color:var(--mut)}
+.lpxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:14px;border-radius:14px;
+  background:var(--wood) repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 46px);box-shadow:inset 0 0 0 3px var(--wood2)}
+.lpxt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-height:150px;padding:14px 10px 12px;
+  background:var(--cream);border:2px solid var(--line);border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.25);position:relative}
+.lpxt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lpxt .ic{font-size:34px;line-height:1.1}.lpxt b{font:700 19px Vollkorn,serif;line-height:1.15}
+.lpxt .d{font-size:14px;color:var(--mut);line-height:1.3}.lpxt .st{margin-top:auto;color:var(--gold2);font-size:17px;min-height:22px}
+.lpxt .st i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--blue);border-radius:99px;padding:1px 8px}
+.lpxt.done{border-color:var(--gold)}
+@media (max-width:520px){.lpxgrid{grid-template-columns:1fr 1fr;gap:9px;padding:10px}.lpxt{min-height:140px;padding:12px 8px}.lpxt b{font-size:17px}}
+.lptabs[hidden]{display:none}

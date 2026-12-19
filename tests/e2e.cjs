@@ -90,6 +90,18 @@ async function pwaTest(browser){const tag='App';
   await page.evaluate(()=>document.querySelector('[data-lp="1"]').click());await sleep(200);
   ok(`${tag}: Quiz offline`,await page.evaluate(()=>!!document.querySelector('#lpQuiz #lpLes')));
   await ctx.setOffline(false);await ctx.close();}
+async function xLernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Zusatz-Spiele';
+  const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
+  await page.goto(BASE+'?lptest#lernen');await sleep(250);await page.click('[data-tab="x"]');await sleep(100);
+  const ids=await page.$$eval('[data-lpx]',a=>a.map(x=>x.dataset.lpx));ok(`${tag}: 7 Kacheln`,ids.length===7);await noOverflow(page,tag,'Raster');
+  for(const id of ids){await page.click(`[data-lpx="${id}"]`);await sleep(50);while(await page.$('#lpLes'))await page.click('#lpLes');
+    let k=0;while(await page.$('[data-a]')&&k++<20){const a=await page.evaluate(()=>{const Q=window.__LQ();return Q.qs[Q.i].ok[0];});await page.click(`[data-a="${a}"]`);await page.click('#lpGo');}
+    ok(`${tag}: ${id} geschafft`,await page.evaluate(()=>/Geschafft/.test(document.getElementById('lpQuiz').innerText)));await page.click('#lpMapB');await sleep(50);}
+  ok(`${tag}: Lernweg unberührt`,await page.evaluate(()=>document.getElementById('lpLv').textContent==='0/24'&&/7\/7/.test(document.getElementById('lpTabs').innerText)));
+  await page.click('[data-lpx="x5"]');while(await page.$('#lpLes'))await page.click('#lpLes');
+  {let k=0;while(await page.$('[data-a]')&&k++<20){const a=await page.evaluate(()=>{const Q=window.__LQ();return Q.qs[Q.i].ok[0];});await page.click(`[data-a="${a}"]`);await page.click('#lpGo');}}
+  await page.click('#lpXTry');await sleep(300);ok(`${tag}: Bettel im Training eingeschaltet`,await page.evaluate(()=>{const e=document.querySelector('[data-x="bettel"]');return location.hash==='#training'&&e&&e.checked;}));
+  await ctx.close();}
 async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Lernpfad';
   const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
   await page.goto(BASE+'?lptest#lernen');await sleep(250);
@@ -225,6 +237,7 @@ let BASE;
   await syncTest(browser);
   await pwaTest(browser);
   await lernTest(browser,false);await lernTest(browser,true);
+  await xLernTest(browser,false);await xLernTest(browser,true);
   await knowTest(browser,false);await knowTest(browser,true);
   await customDeckTest(browser,false);await customDeckTest(browser,true);
   // Online-Tisch im Testmodus: Gastgeber + Gast (gleicher Browser, BroadcastChannel)

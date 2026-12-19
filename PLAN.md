@@ -51,3 +51,4 @@ sonst mischt der Browser-Cache alte und neue Dateien.
 - Kontra/Retour (bis zur eigenen ersten Karte) und Schneider/Schwarz überall außer Advent/Challenge.
 - Zusatz-Spiele nur per Schalter (Standard aus, LS `sk-extra`, Online `cfg.x`): Bettel (keine Trümpfe, Sau-König-Ober-Unter-10-9-8-7, über Sauspiel, unter Wenz/Solo, Tarif wie Sauspiel), Farbwenz/Farbgeier (Rang Solo), Tout (doppelt), Hochzeit (genau 1 Trumpf, erster der „mog“ nimmt ihn und gibt eine Karte zurück, wie Sauspiel), Laufende (ab 3, bei Wenz/Geier ab 2, je Laufender + Schneider-Tarif).
 - Test Online-Hochzeit: /tmp/onhz.cjs-Muster (window.deal im Gastgeber-Tab überschreiben).
+- Lernpfad „Zusatz-Spiele“ (Umschalter oben: Lernweg | Zusatz-Spiele): 7 Kacheln frei wählbar (Ramsch, Laufende, Davonlaufen, Hochzeit, Bettel, Farbwenz/-geier, Tout), Daten LPX in lernpfad.js, Fortschritt LERN.x1…x7 (zählt nicht zum Lernweg 24), Knopf „Im Training ausprobieren“ schaltet den Schalter ein.
