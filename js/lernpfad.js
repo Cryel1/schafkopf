@@ -143,7 +143,7 @@ const LPQ={
       why:yes?`Du hast kein${s.lc===4?'en Trumpf':' '+what} – also bist du frei und darfst jede Karte spielen.`:`Du hast ${what} auf der Hand – also musst du ${s.lc===4?'Trumpf zugeben':'bedienen'}.`};},
   ruf(rng){for(;;){const h=sortHand(deal(rng)[0],LP_SAU),cl=callable(h);if(!cl.length&&rng()<0.7)continue;
       const opts=[0,1,3].map(s=>({t:SN[s]+'-Sau'})).concat({t:'Keine'}),ok=cl.length?cl.map(s=>[0,1,-1,2][s]):[3];
-      return{q:'Das ist deine Hand. Welche Sau darfst du rufen?',hand:h,opts,ok,
+      return{q:'Das ist deine Hand. Welche Säue darfst du rufen? Tipp alle an, die gehen – dann „Prüfen“.',hand:h,opts,ok,multi:true,
         why:cl.length?`Rufen darfst du: ${cl.map(s=>SN[s]+'-Sau').join(', ')}. Die Sau darfst du nicht selbst haben, und von ihrer Farbe brauchst du eine Karte (ohne Ober und Unter).`:'Keine Sau geht: Entweder hast du die Sau selbst, oder dir fehlt die Farbe (Ober und Unter zählen nicht).'};}},
   wenzTrumpf(rng){const c=rng()<0.5?lpPick(rng,[4,12,20,28,3,11,19,27,16,17]):Math.floor(rng()*32),g={type:'wenz',trump:-1};
     return{q:'Ist diese Karte beim Wenz Trumpf?',cards:[c],opts:[{t:'Ja, Trumpf'},{t:'Nein'}],ok:[isTrump(c,g)?0:1],why:'Beim Wenz sind nur die vier Unter Trumpf. Ober und Herz sind ganz normale Farbkarten.'};},

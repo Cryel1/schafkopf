@@ -140,7 +140,7 @@ function lpStartGame(n){const a=lpGame(n,SALT),L=LP[n-1];LQ=null;
 function lpCardsHTML(cs){const sp=KNOWP.s;return cs.length?`<div class="lpshow">${cs.map(c=>`<div class="lptr">${cardHTML(c,'','div')}${sp&&LP_SPN[c]?`<small class="spn">${LP_SPN[c]}</small>`:''}</div>`).join('')}</div>`:'';}
 function lpShowHTML(Q){let h='';
   if(Q.trick)h+=`<div class="lplab">Auf dem Tisch:</div><div class="lpshow lptable">${Q.trick.map((x,i)=>`<div class="lptr">${cardHTML(x.c,'','div')}<small>${esc(LP_NAMES[x.s])}${i?'':' · spielt aus'}</small></div>`).join('')}</div>`;
-  if(Q.hand)h+=`${Q.trick||Q.opts[0].c===undefined?'<div class="lplab">Deine Karten:</div>':''}${Q.trick?`<div class="lpshow lphand">${Q.hand.map(c=>cardHTML(c,'','div')).join('')}</div>`:lpCardsHTML(Q.hand)}`;
+  if(Q.hand)h+=`${Q.trick||Q.opts[0].c===undefined?'<div class="lplab">Deine Karten:</div>':''}<div class="lpshow lphand">${Q.hand.map(c=>cardHTML(c,'','div')).join('')}</div>`;
   else if(!Q.trick)h+=lpCardsHTML(Q.cards||[]);
   if(Q.trick&&!Q.hand&&Q.opts[0].c!==undefined)h+='<div class="lplab">Deine Karten:</div>';
   return h;}
@@ -156,9 +156,10 @@ function renderQuiz(){const Q=LQ,L=LP[Q.n-1];let h=`<div class="lpq"><div class=
     $('lpQuiz').innerHTML=h;return;}
   const q=Q.qs[Q.i],cardsOpt=q.opts[0].c!==undefined;
   h+=`<div class="lpbar" role="progressbar" aria-valuemin="0" aria-valuemax="${Q.qs.length}" aria-valuenow="${Q.i}"><i style="width:${Q.i/Q.qs.length*100}%"></i></div><div class="k">Frage ${Q.i+1} von ${Q.qs.length}</div><p class="qq">${esc(q.q)}</p>${lpShowHTML(q)}
-    <div class="lpopts ${cardsOpt?'cards':''}">${q.opts.map((o,i)=>{const cl=Q.ans===null?'':q.ok.includes(i)?'right':i===Q.ans?'wrong':'';
-      return `<button class="${cardsOpt?'':'btn'} ${cl}" data-a="${i}" ${Q.ans!==null?'disabled':''}>${cardsOpt?cardHTML(o.c,'','div')+(o.lab?`<small>${esc(o.lab)}</small>`:''):esc(o.t)}</button>`;}).join('')}</div>`;
-  if(Q.ans!==null){const r=q.ok.includes(Q.ans);h+=`<div class="coach ${r?'good':'bad'} lpwhy">${r?'<b class="c-ok">✓ Richtig!</b>':'<b class="c-bad">✗ Leider nicht.</b>'} ${esc(q.why)}</div><div class="row" style="margin-top:10px"><button class="btn pri" id="lpGo">${Q.i+1<Q.qs.length?'Weiter':'Auswertung'}</button></div>`;}
+    <div class="lpopts ${cardsOpt?'cards':''}">${q.opts.map((o,i)=>{const sel=q.multi&&Q.sel&&Q.sel.includes(i);const cl=Q.ans===null?(sel?'sel':''):q.ok.includes(i)?'right':(q.multi?sel:i===Q.ans)?'wrong':'';
+      return `<button class="${cardsOpt?'':'btn'} ${cl}" data-a="${i}" ${q.multi?`aria-pressed="${!!sel}"`:''} ${Q.ans!==null?'disabled':''}>${q.multi&&Q.ans===null?(sel?'☑ ':'☐ '):''}${cardsOpt?cardHTML(o.c,'','div')+(o.lab?`<small>${esc(o.lab)}</small>`:''):esc(o.t)}</button>`;}).join('')}</div>`;
+  if(q.multi&&Q.ans===null)h+=`<div class="row" style="margin-top:10px"><button class="btn pri" id="lpCheck" ${Q.sel&&Q.sel.length?'':'disabled'}>Prüfen</button></div>`;
+  if(Q.ans!==null){const r=q.multi?Q.ans===1:q.ok.includes(Q.ans);h+=`<div class="coach ${r?'good':'bad'} lpwhy">${r?'<b class="c-ok">✓ Richtig!</b>':'<b class="c-bad">✗ Leider nicht.</b>'} ${esc(q.why)}</div><div class="row" style="margin-top:10px"><button class="btn pri" id="lpGo">${Q.i+1<Q.qs.length?'Weiter':'Auswertung'}</button></div>`;}
   $('lpQuiz').innerHTML=h+'</div>';
   if(Q.ans!==null){const g=$('lpGo');if(g)g.focus({preventScroll:true});}}
 $('lpMap').addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(b&&!b.disabled)lpStart(+b.dataset.lp);});
@@ -166,8 +167,11 @@ $('lpUrk').addEventListener('click',e=>{if(e.target.id==='lpPrint'){document.bod
 $('lpQuiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!LQ)return;const Q=LQ,L=LP[Q.n-1];
   if(b.id==='lpLes'){if(Q.les+1<L.les.length)Q.les++;else if(L.game){lpStartGame(Q.n);return;}else Q.les=-1;renderQuiz();window.scrollTo(0,0);return;}
   if(b.id==='lpLesBack'){Q.les=Math.max(0,Q.les-1);renderQuiz();return;}
+  if(b.dataset.a!==undefined&&Q.ans===null&&Q.qs[Q.i].multi){const q=Q.qs[Q.i],a=+b.dataset.a,none=q.opts.length-1;Q.sel=Q.sel||[];
+    if(Q.sel.includes(a))Q.sel=Q.sel.filter(x=>x!==a);else Q.sel=a===none?[a]:Q.sel.filter(x=>x!==none).concat(a);renderQuiz();return;}
+  if(b.id==='lpCheck'&&Q.ans===null){const q=Q.qs[Q.i],S=(Q.sel||[]).slice().sort(),O=q.ok.slice().sort();Q.ans=S.length===O.length&&S.every((x,i)=>x===O[i])?1:0;if(!Q.ans)Q.wrong++;renderQuiz();return;}
   if(b.dataset.a!==undefined&&Q.ans===null){Q.ans=+b.dataset.a;if(!Q.qs[Q.i].ok.includes(Q.ans))Q.wrong++;renderQuiz();return;}
-  if(b.id==='lpGo'){Q.i++;Q.ans=null;if(Q.i>=Q.qs.length){Q.end=true;const st=lpStars(Q.n,Q.wrong);if(st){lpSave(Q.n,st);Q.snack=lpSnack(L.c);}}renderQuiz();window.scrollTo(0,0);return;}
+  if(b.id==='lpGo'){Q.i++;Q.ans=null;Q.sel=null;if(Q.i>=Q.qs.length){Q.end=true;const st=lpStars(Q.n,Q.wrong);if(st){lpSave(Q.n,st);Q.snack=lpSnack(L.c);}}renderQuiz();window.scrollTo(0,0);return;}
   if(b.id==='lpKnowX'){Q.snack=null;renderQuiz();return;}
   if(b.id==='lpAgain'){lpStart(Q.n);return;}
   if(b.id==='lpNext'){LQ=null;lpStart(Q.n+1);if(!LQ&&location.hash==='#lernen')renderLern();return;}

@@ -289,3 +289,4 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .lptable{background:var(--felt);border-radius:14px;padding:10px 6px 6px}.lptable .lptr small{color:#fff}
 .lpshow.lphand{gap:4px}.lpshow.lphand .card{width:min(64px,11vw)}
 .lpshow.lphand{gap:3px}.lpshow.lphand .card{width:min(60px,9.6vw)}
+.lpopts .sel{border-color:var(--blue)!important;background:#e3edf8;box-shadow:0 0 0 2px var(--blue)}

@@ -105,7 +105,7 @@ async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' L
     const isQuiz=await page.evaluate(()=>!!window.__LQ()&&!!window.__LQ().qs);
     if(isQuiz){
       for(let i=0;i<60;i++){const done=await page.evaluate(()=>{const Q=window.__LQ();if(Q.end)return true;
-          if(Q.ans===null){const w=Q.qs[Q.i].ok[0];document.querySelector(`#lpQuiz [data-a="${w}"]`).click();}else document.getElementById('lpGo').click();return false;});
+          if(Q.ans===null){const q=Q.qs[Q.i];if(q.multi){for(const w of q.ok)document.querySelector(`#lpQuiz [data-a="${w}"]`).click();window.__multi=(window.__multi||0)+1;document.getElementById('lpCheck').click();if(window.__LQ().ans!==1)window.__multiBad=1;}else{const w=q.ok[0];document.querySelector(`#lpQuiz [data-a="${w}"]`).click();}}else document.getElementById('lpGo').click();return false;});
         if(done)break;await sleep(20);
         if(n===9&&i===0){await noOverflow(page,tag,'Quiz');await page.screenshot({path:`/tmp/shot-${mobile?'m':'d'}-quiz.png`,fullPage:true});}}
       const r=await page.evaluate(()=>({t:(document.querySelector('#lpQuiz .lpres h3')||{textContent:'kein Ende: '+document.getElementById('lpQuiz').innerText.slice(0,200)}).textContent,s:(document.querySelector('#lpQuiz .know b')||{}).textContent||''}));
@@ -126,6 +126,7 @@ async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' L
         if(n===15&&tries===0)await page.screenshot({path:`/tmp/shot-${mobile?'m':'d'}-lerngame.png`,fullPage:true});}
       ok(`${tag}: Spiel-Level ${n} gewonnen`,won);
     }}
+  if(!mobile)ok(`${tag}: Mehrfachauswahl Säue rufen`,await page.evaluate(()=>window.__multi>0&&!window.__multiBad),await page.evaluate(()=>window.__multi));
   ok(`${tag}: Snacks ohne Wiederholung (${snacks.length})`,snacks.length>=Math.min(upto,8)&&new Set(snacks).size===snacks.length,snacks.join(' | '));
   await page.evaluate(()=>{location.hash='#lernen';});await sleep(200);
   if(!mobile){ok(`${tag}: Urkunde`,await page.evaluate(()=>/Spielfähig/.test(document.getElementById('lpUrk').innerText)));
