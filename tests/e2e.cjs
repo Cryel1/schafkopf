@@ -241,6 +241,18 @@ let BASE;
        const t=await page.evaluate(()=>document.getElementById('sprWahl').innerText);if(/Jason|Linus|Nützel|Weggeradtket/.test(t))seen=t;await page.evaluate(()=>document.querySelector('#sprWahl .sw-no').click());}
      ok(`${tag}: mit Schalter Freunde-Spruch in der Auswahl`,seen&&/Jason|Linus|Nützel|Weggeradtket/.test(seen),seen);
      await page.evaluate(()=>{const c=document.getElementById('friendsOpt');c.checked=false;c.dispatchEvent(new Event('change'));});}
+    // Einstellungs-Seite: alle Schalter da, Spruch-Fenster abschaltbar
+    {await page.goto(`${BASE}#einstellungen`);await sleep(150);
+     const st=await page.evaluate(()=>({on:document.getElementById('v-einstellungen').classList.contains('on'),ids:['hlOpt','sprOpt','voiceOpt','friendsOpt'].every(i=>document.getElementById(i)),know:document.querySelectorAll('#knowOpts [data-know]').length,x:document.querySelectorAll('#setXtra [data-x]').length,spr:document.getElementById('sprOpt').checked,fr:document.getElementById('friendsOpt').checked}));
+     ok(`${tag}: Einstellungen mit allen Schaltern`,st.on&&st.ids&&st.know===3&&st.x>=5&&st.spr&&!st.fr,JSON.stringify(st));
+     await noOverflow(page,tag,'Einstellungen');await page.screenshot({path:`/tmp/shot-${tag}-einstellungen.png`,fullPage:true});
+     await page.click('#sprOpt');
+     ok(`${tag}: Spruch aus -> Vorlesen/Freunde ausgegraut`,await page.evaluate(()=>document.getElementById('voiceOpt').disabled&&document.getElementById('friendsOpt').disabled));
+     await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
+     await page.waitForSelector('#g-side [data-bid],#g-side [data-ann]',{timeout:8000});await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);
+     ok(`${tag}: Spruch aus -> kein Spruch-Knopf`,await page.evaluate(()=>!document.getElementById('bSpruch')));
+     await page.goto(`${BASE}#einstellungen`);await sleep(100);await page.click('#sprOpt');
+     ok(`${tag}: Spruch wieder an gespeichert`,await page.evaluate(()=>JSON.parse(localStorage.getItem('sk-spr'))===true));}
     // Kontra: so lange neue Spiele, bis du als Gegner dran bist
     {let done=false;for(let i=0;i<14&&!done;i++){await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
       for(let j=0;j<200;j++){const s=await page.evaluate(()=>({ann:!!document.querySelector('#g-side [data-ann="play"]'),pass:!!document.querySelector('#g-side [data-bid="pass"],#g-side [data-ann="pass"]'),k:!!document.getElementById('bKontra'),hand:document.querySelectorAll('#g-hand .card.ok').length,end:/Auswertung/.test(document.getElementById('g-side').innerText)}));

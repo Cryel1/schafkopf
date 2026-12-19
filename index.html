@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612191700">
+<link rel="stylesheet" href="css/style.css?v=202612191800">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -28,7 +28,7 @@
   <nav class="nav" aria-label="Hauptmenü">
     <a href="#start" data-v="start">Start</a><a href="#lernen" data-v="lernen">Lernpfad</a><a href="#training" data-v="training">Training</a><a href="#challenge" data-v="challenge">Challenge</a><a href="#advent" data-v="advent">Adventskalender</a><a href="#online" data-v="online">Online-Tisch</a><a href="#rangliste" data-v="rangliste">Rangliste</a><a href="#regeln" data-v="regeln">Regeln</a>
   </nav>
-  <button class="mbtn" id="bMusic" aria-pressed="false" title="Hintergrundmusik"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.8V5l12-2.5v12a3 3 0 1 1-2-2.8V6.6L9 8.3z" fill="currentColor"/></svg> Musik aus</button>
+  <div class="tbtns"><button class="mbtn" id="bMusic" aria-pressed="false" title="Hintergrundmusik"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.8V5l12-2.5v12a3 3 0 1 1-2-2.8V6.6L9 8.3z" fill="currentColor"/></svg> Musik aus</button><a class="mbtn" id="bSet" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="tl"> Einstellungen</span></a></div>
 </div></header>
 
 <section class="view" id="v-start"><div class="wrap">
@@ -40,9 +40,8 @@
     <a class="tile" href="#advent"><div class="pic ad"><div class="gift raute"><span>1</span></div><div class="gift raute"><span>12</span></div><div class="gift raute"><span>24</span></div></div><div class="txt"><h3>Adventskalender</h3><p>24 Türchen, 24 knifflige Blätter – vor allem Wenz, Geier und Soli. Eure Gruppe spielt um den großen Preis.</p><p class="mut" style="font-size:14px" id="adTileInfo"></p><span class="go" style="color:#a3201c">Zum Kalender →</span></div></a>
     <a class="tile" href="#online"><div class="pic on"><div class="seats"><i style="left:60px;top:-14px"></i><i style="left:-14px;top:34px"></i><i style="right:-14px;top:34px"></i><i style="left:60px;bottom:-14px;background:var(--gold)"></i></div></div><div class="txt"><h3>Online-Tisch</h3><p>Tisch eröffnen, Code in die Gruppe schicken und gemeinsam spielen. Freie Plätze übernehmen die Bots.</p><span class="go" style="color:var(--blue)">Tisch öffnen →</span></div></a>
   </div>
-  <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut" style="font-size:14px">Wird nur in deinem Browser gespeichert.</span><label style="display:flex;align-items:center;gap:8px;font-weight:600;margin-left:auto;min-height:44px"><input type="checkbox" id="hlOpt" style="width:22px;height:22px;min-height:0"> Erlaubte Karten hervorheben</label><label style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px"><input type="checkbox" id="voiceOpt" style="width:22px;height:22px;min-height:0"> Sprüche vorlesen</label><label style="display:flex;align-items:center;gap:8px;font-weight:600;min-height:44px" title="Eure persönlichen Sprüche zum Comic-Blatt"><input type="checkbox" id="friendsOpt" style="width:22px;height:22px;min-height:0"> Freunde-Sprüche</label></div>
+  <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut" style="font-size:14px">Wird nur in deinem Browser gespeichert.</span><a class="setlink" href="#einstellungen">⚙ Einstellungen: Spielhilfe, Sprüche, Wissen, Zusatz-Spiele</a></div>
   <div class="panel" style="margin-top:18px"><h2 style="margin-top:0">Auf anderem Gerät weiterspielen</h2><div id="syncBox"></div></div>
-  <div class="panel" style="margin-top:18px"><h2 style="margin-top:0">Wissen nebenbei</h2><p class="mut" style="margin:0 0 6px">Wer mag, bekommt beim Spielen kleine Kärtchen: woher Schafkopf kommt, warum der Eichel-Ober „der Alte“ heißt oder wie man Trümpfe mitzählt. Alles ist aus, bis du es einschaltest.</p><div id="knowOpts" class="row"></div></div>
   <div class="panel gal" style="margin-top:18px"><h2>Kartenblatt</h2><div class="row" role="group" aria-label="Kartenblatt wählen" id="deckSel" style="margin:6px 0 10px"></div><p class="mut" style="margin:0" id="deckInfo"></p><div class="galg" id="gal"></div><div id="deckEdit" hidden></div><input type="file" id="cuFile" accept="image/*" hidden><input type="file" id="cuMulti" accept="image/*" multiple hidden><input type="file" id="cuLoad" accept=".json,application/json" hidden></div>
 </div></section>
 <div class="zoom" id="zoom"></div>
@@ -125,6 +124,19 @@
   </div>
 </div></section>
 
+<section class="view" id="v-einstellungen"><div class="wrap">
+  <div class="ptitle"><h2>Einstellungen</h2><p>Alle Schalter an einem Ort. Wird nur auf diesem Gerät gespeichert.</p></div>
+  <div class="setg">
+    <div class="panel"><h3>Spielhilfe</h3>
+      <label class="setrow"><input type="checkbox" id="hlOpt"><span><b>Erlaubte Karten hervorheben</b><small>Karten, die du nicht spielen darfst, werden ausgegraut.</small></span></label></div>
+    <div class="panel"><h3>Sprüche</h3>
+      <label class="setrow"><input type="checkbox" id="sprOpt"><span><b>Spruch am Spielende</b><small>Nach dem letzten Stich einen von drei Wirtshaus-Sprüchen raushauen. Aus: kein Spruch-Knopf.</small></span></label>
+      <label class="setrow sub"><input type="checkbox" id="voiceOpt"><span><b>Sprüche vorlesen</b><small>Bairische Stimme „Rudolf“ (KI, ElevenLabs).</small></span></label>
+      <label class="setrow sub"><input type="checkbox" id="friendsOpt"><span><b>Freunde-Sprüche</b><small>Die persönlichen Sprüche zum Comic-Blatt kommen mit in die Auswahl.</small></span></label></div>
+    <div class="panel"><h3>Wissen nebenbei</h3><p class="mut" style="margin:0 0 6px">Kleine Kärtchen beim Spielen: woher Schafkopf kommt, warum der Eichel-Ober „der Alte“ heißt oder wie man Trümpfe mitzählt.</p><div id="knowOpts" class="row"></div></div>
+    <div class="panel"><h3>Zusatz-Spiele im Training</h3><p class="mut" style="margin:0 0 6px">Gilt ab dem nächsten Geben. Erklärt im Lernpfad unter „Zusatz-Spiele“. Am Online-Tisch stellt sie der Gastgeber ein.</p><div class="xgrid" id="setXtra"></div></div>
+  </div>
+</div></section>
 <section class="view" id="v-regeln"><div class="wrap">
   <div class="ptitle"><h2>Spielregeln &amp; Erklärung</h2><p>Langes Blatt, 32 Karten</p></div>
   <div class="rules">
@@ -142,13 +154,13 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612191700"></script>
-<script src="js/cards-comic.js?v=202612191700"></script>
-<script src="js/cards-classic.js?v=202612191700"></script>
-<script src="js/lernpfad.js?v=202612191700"></script>
-<script src="js/knowledge.js?v=202612191700"></script>
-<script src="js/sprueche.js?v=202612191700"></script>
-<script src="js/deck-custom.js?v=202612191700"></script>
-<script src="js/app.js?v=202612191700"></script>
+<script src="js/engine.js?v=202612191800"></script>
+<script src="js/cards-comic.js?v=202612191800"></script>
+<script src="js/cards-classic.js?v=202612191800"></script>
+<script src="js/lernpfad.js?v=202612191800"></script>
+<script src="js/knowledge.js?v=202612191800"></script>
+<script src="js/sprueche.js?v=202612191800"></script>
+<script src="js/deck-custom.js?v=202612191800"></script>
+<script src="js/app.js?v=202612191800"></script>
 </body>
 </html>

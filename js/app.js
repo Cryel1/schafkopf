@@ -16,15 +16,15 @@ function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.comic).card(c);}
 function cardHTML(c,cls,tag,deck){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${deckCard(c,deck)}</${tag}>`;}
 
 /* ---------- Routing ---------- */
-const VIEWS=['start','lernen','training','challenge','advent','online','rangliste','regeln','spiel'];
+const VIEWS=['start','lernen','training','challenge','advent','online','rangliste','regeln','einstellungen','spiel'];
 function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))v='start';
   if(v==='training'){if(!G||G.mode!=='training')newTraining();v='spiel';}
   if(v==='spiel'&&!G)v='start';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   const nv=v==='spiel'?(G.mode==='training'?'training':G.kind):v;
-  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));$('bSet').classList.toggle('on',v==='einstellungen');
   {const nav=document.querySelector('.nav'),a=nav&&nav.querySelector('a.on');if(a&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2;}
-  if(v==='start')renderStart();if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();window.scrollTo(0,0);}
+  if(v==='start')renderStart();if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();if(v==='einstellungen')renderSettings();window.scrollTo(0,0);}
 addEventListener('hashchange',route);
 
 /* ---------- Start ---------- */
@@ -369,7 +369,7 @@ function endHTML(){const st=G.st,r=result(st);let h;
   else{const tp=teamPts(st,0),me=onPT(st,0),win=me?r.win:!r.win;
   h=`<h3>${win?'Gewonnen!':'Verloren.'}</h3><div class="score">${tp} : ${120-tp}</div><div class="k">${gameName(st.game)} · ${r.schwarz?'Schwarz!':r.schneider?'mit Schneider':'ohne Schneider'}${G.kontra&&G.kontra.k?' · '+KONTRA_TXT[G.kontra.k]:''}</div>${G.mode!=='fixed'?abrechnung(st,G.kontra,0,G.x):''}`;}
   if(G.mode==='fixed'){const s=G.score;h+=`<div class="stars" aria-label="${s.stars} von 3 Sternen">${starsTxt(s.stars)}</div><table class="brk">${s.parts.map(p=>`<tr><td>${p[0]} <span class="mut">${p[1]}</span></td><td>+${p[2]}</td></tr>`).join('')}<tr><td><b>Gesamt</b></td><td><b>${s.pts}</b></td></tr></table>${G.scored?'':'<div class="k">Übung – zählt nicht für die Rangliste.</div>'}`;}
-  if(!G.sprDone)h+=`<button class="btn spbtn" id="bSpruch">Spruch raushauen!</button>`;
+  if(sprPref&&!G.sprDone)h+=`<button class="btn spbtn" id="bSpruch">Spruch raushauen!</button>`;
   const dec=G.dec;
   h+=`<div class="k">Auswertung: ${dec.filter(d=>d.r==='ok').length} von ${dec.length} Entscheidungen richtig</div><ul class="dec">${dec.map(d=>`<li><b>Stich ${d.t}:</b> ${esc(cardName(d.c))} ${d.r==='ok'?'<span class="c-ok">✓</span>':`– besser ${esc(cardName(d.best))} <span class="${d.r==='near'?'c-near':'c-bad'}">(${d.r==='near'?'knapp':'✗'})</span>`}${d.wc!==undefined?` <span class="mut">${Math.round(d.wc*100)} %${d.r!=='ok'?' statt '+Math.round(d.wb*100)+' %':''}</span>`:''}${d.r!=='ok'&&d.why?`<br><span class="mut">${d.why}</span>`:''}</li>`).join('')||'<li>Keine echten Entscheidungen in diesem Spiel.</li>'}</ul>`;
   if(G.mode==='lern')h+=`<div class="stars" aria-label="${G.score.stars} von 3 Sternen">${starsTxt(G.score.stars)}</div><div class="k">${G.score.stars?'Level geschafft!':'Um das Level zu schaffen, musst du gewinnen. Probier’s nochmal – nimm ruhig Tipps.'}</div>`;
@@ -458,8 +458,14 @@ musicBtn();
 $('voiceOpt').checked=voicePref;$('voiceOpt').addEventListener('change',e=>{voicePref=e.target.checked;LS.set('sk-voice',voicePref);});
 
 /* ---------- Sprüche am Spielende ---------- */
-let friendsPref=LS.get('sk-spr-friends',false)===true;
+let friendsPref=LS.get('sk-spr-friends',false)===true,sprPref=LS.get('sk-spr',true)!==false;
+$('sprOpt').checked=sprPref;$('sprOpt').addEventListener('change',e=>{sprPref=e.target.checked;LS.set('sk-spr',sprPref);setDeps();});
 $('friendsOpt').checked=friendsPref;$('friendsOpt').addEventListener('change',e=>{friendsPref=e.target.checked;LS.set('sk-spr-friends',friendsPref);if(G&&G.spr)G.spr=null;});
+/* Einstellungs-Seite: alle Schalter an einem Ort (gleicher Speicher wie die Schnell-Schalter in Lernpfad und Training). */
+function setDeps(){['voiceOpt','friendsOpt'].forEach(id=>{$(id).disabled=!sprPref;$(id).closest('.setrow').classList.toggle('off',!sprPref);});}
+function renderSettings(){$('hlOpt').checked=HL;$('sprOpt').checked=sprPref;$('voiceOpt').checked=voicePref;$('friendsOpt').checked=friendsPref;setDeps();
+  $('knowOpts').innerHTML=knowOptsHTML();$('setXtra').innerHTML=Object.keys(X_NAMES).map(k=>`<label class="kopt"><input type="checkbox" data-x="${k}" ${XTRA[k]?'checked':''}> ${X_NAMES[k]}</label>`).join('');}
+$('setXtra').addEventListener('change',e=>{const k=e.target.dataset.x;if(!k)return;XTRA[k]=e.target.checked;LS.set('sk-extra',XTRA);});
 /* Beste Gerätestimme: natürliche/neuronale deutsche Stimmen zuerst, österreichisch (näher am Bairischen) leicht bevorzugt. */
 let bestVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices().filter(v=>/^de\b|^de[-_]/i.test(v.lang));if(!vs.length)return;
@@ -815,9 +821,9 @@ function renderOnline(){const v=ON.v,room=$('o-room');if(!v||v.phase!=='end')ON.
     <div class="k">${v.game.type==='ramsch'?'Deine Augen (wenig ist gut!)':v.knows?'Augen deiner Partei':'Deine Augen'}: <b style="color:var(--ink)">${v.myPts}</b></div><div class="coach ${ON.err&&v.turn===0?'bad':''}">${ON.err&&v.turn===0?ON.err:v.turn===0?'Du bist dran.':v.turn>0?esc(v.names[v.turn])+' ist dran …':'…'}</div>
     <div class="row"><button class="btn" id="oLast" ${v.last?'':'disabled'}>Letzter Stich</button></div>`;}
   else if(v.phase==='end'&&v.res.ramsch){const r=v.res;side+=`<h3>Ramsch</h3><table class="sb">${[0,1,2,3].map(i=>`<tr><td>${esc(v.names[i])}${r.loser===i?' – verliert':''}${r.durch===i?' – Durchmarsch':''}</td><td>${r.pts[i]} Augen</td></tr>`).join('')}</table>
-    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
+    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${sprPref&&!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
   else if(v.phase==='end'){const r=v.res;side+=`<h3>${r.win?'Gewonnen!':'Verloren.'}</h3><div class="score">${r.tp} : ${120-r.tp}</div><div class="k">${esc(r.player)}: ${esc(r.g)} · ${r.schwarz?'schwarz':r.schneider?'mit Schneider':'ohne Schneider'}${r.lf?' · '+r.lf+' Laufende':''}${r.k?' · '+KONTRA_TXT[r.k]:''}</div>
-    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
+    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${sprPref&&!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
   if(v.phase==='end'&&v.isHost)side+=cfgHTML(v);else side+=`<div class="k">${esc(cfgText(v.cfg))}</div>`;
   side+=`<div><div class="k" style="margin-bottom:4px">Stand</div><table class="sb">${v.score.map(s=>`<tr><td>${esc(s.name)}</td><td><b>${s.v>0?'+':''}${s.v}</b></td></tr>`).join('')}</table></div>
     ${v.log.length?`<div class="k">${v.log.slice(0,4).map(esc).join('<br>')}</div>`:''}<div class="row"><button class="btn" id="oLeave">Tisch verlassen</button></div>`;
