@@ -37,6 +37,12 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .sp-bub{position:relative;background:#fffaf0;border:4px solid;border-radius:22px;padding:14px 20px;max-width:min(60vw,420px);font-family:Vollkorn,Georgia,serif;color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .sp-bub b{display:block;font-size:clamp(24px,4.4vw,40px);line-height:1.05;font-weight:800}.sp-bub small{font:600 14px "Source Sans 3",sans-serif;color:var(--mut)}
 .sp-bub::before{content:"";position:absolute;left:-16px;top:50%;margin-top:-10px;border:10px solid transparent;border-right:14px solid currentColor;opacity:.0}
+#sprWahl{position:fixed;inset:0;z-index:75;background:rgba(20,12,6,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+#sprWahl[hidden]{display:none}
+.sw-box{background:#fffaf0;border:3px solid var(--gold2);border-radius:18px;padding:18px;width:min(440px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.45);animation:sppop .35s cubic-bezier(.2,1.4,.4,1)}
+.sw-box h3{margin:0 0 4px;font-family:Vollkorn,Georgia,serif;font-size:22px;text-align:center}
+.sw-opt{min-height:52px;font:700 19px Vollkorn,Georgia,serif;text-align:left;justify-content:flex-start;white-space:normal;line-height:1.2}
+.sw-no{min-height:44px;align-self:center;background:transparent!important;border-color:transparent!important;color:var(--mut)}
 .spbtn{background:#fff6dd!important;border-color:var(--gold2)!important}
 @media(max-width:700px){.top{position:static}.nav{margin-left:0}.nav a{padding:8px 9px;font-size:14px}}.nav a:not(.on):hover{background:var(--wood2)}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
@@ -294,3 +300,28 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .kbtn{background:#fff;border:2px solid var(--bad);color:var(--bad);font-weight:800;min-height:48px;width:100%;margin-top:4px}
 .xtra{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:8px 0}.xtra summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
 .xgrid{display:flex;flex-wrap:wrap;gap:0 6px}
+/* Lernpfad: Umschalter Lernweg / Zusatz-Spiele und Raster-Karte */
+.lptabs{margin:4px 0 12px}.lptabs .btn{flex:1;min-height:44px}
+.lpxhead h3{font:700 26px Vollkorn,serif;margin:0 0 4px}.lpxhead p{margin:0 0 14px;color:var(--mut)}
+.lpxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:14px;border-radius:14px;
+  background:var(--wood) repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 2px,transparent 2px 46px);box-shadow:inset 0 0 0 3px var(--wood2)}
+.lpxt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-height:150px;padding:14px 10px 12px;
+  background:var(--cream);border:2px solid var(--line);border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.25);position:relative}
+.lpxt:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lpxt .ic{font-size:34px;line-height:1.1}.lpxt b{font:700 19px Vollkorn,serif;line-height:1.15}
+.lpxt .d{font-size:14px;color:var(--mut);line-height:1.3}.lpxt .st{margin-top:auto;color:var(--gold2);font-size:17px;min-height:22px}
+.lpxt .st i{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--blue);border-radius:99px;padding:1px 8px}
+.lpxt.done{border-color:var(--gold)}
+@media (max-width:520px){.lpxgrid{grid-template-columns:1fr 1fr;gap:9px;padding:10px}.lpxt{min-height:140px;padding:12px 8px}.lpxt b{font-size:17px}}
+.lptabs[hidden]{display:none}
+
+/* Einstellungen */
+.tbtns{display:flex;gap:8px;align-items:center}
+a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--gold);color:#2b1d12}
+.setlink{margin-left:auto;font-weight:700;color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
+.setg{display:grid;gap:16px}.setg .panel h3{margin:0 0 6px}
+.setrow{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 0;cursor:pointer}
+.setrow input{width:24px;height:24px;min-height:0;flex:none;margin-top:2px}
+.setrow b{display:block}.setrow small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
+.setrow.sub{padding-left:28px}.setrow.off{opacity:.45}
+@media(max-width:700px){.topin .tbtns{grid-row:1;grid-column:2}.tbtns .tl{display:none}#bSet{padding:0 10px}}

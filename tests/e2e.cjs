@@ -90,6 +90,18 @@ async function pwaTest(browser){const tag='App';
   await page.evaluate(()=>document.querySelector('[data-lp="1"]').click());await sleep(200);
   ok(`${tag}: Quiz offline`,await page.evaluate(()=>!!document.querySelector('#lpQuiz #lpLes')));
   await ctx.setOffline(false);await ctx.close();}
+async function xLernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Zusatz-Spiele';
+  const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
+  await page.goto(BASE+'?lptest#lernen');await sleep(250);await page.click('[data-tab="x"]');await sleep(100);
+  const ids=await page.$$eval('[data-lpx]',a=>a.map(x=>x.dataset.lpx));ok(`${tag}: 7 Kacheln`,ids.length===7);await noOverflow(page,tag,'Raster');
+  for(const id of ids){await page.click(`[data-lpx="${id}"]`);await sleep(50);while(await page.$('#lpLes'))await page.click('#lpLes');
+    let k=0;while(await page.$('[data-a]')&&k++<20){const a=await page.evaluate(()=>{const Q=window.__LQ();return Q.qs[Q.i].ok[0];});await page.click(`[data-a="${a}"]`);await page.click('#lpGo');}
+    ok(`${tag}: ${id} geschafft`,await page.evaluate(()=>/Geschafft/.test(document.getElementById('lpQuiz').innerText)));await page.click('#lpMapB');await sleep(50);}
+  ok(`${tag}: Lernweg unberührt`,await page.evaluate(()=>document.getElementById('lpLv').textContent==='0/24'&&/7\/7/.test(document.getElementById('lpTabs').innerText)));
+  await page.click('[data-lpx="x5"]');while(await page.$('#lpLes'))await page.click('#lpLes');
+  {let k=0;while(await page.$('[data-a]')&&k++<20){const a=await page.evaluate(()=>{const Q=window.__LQ();return Q.qs[Q.i].ok[0];});await page.click(`[data-a="${a}"]`);await page.click('#lpGo');}}
+  await page.click('#lpXTry');await sleep(300);ok(`${tag}: Bettel im Training eingeschaltet`,await page.evaluate(()=>{const e=document.querySelector('[data-x="bettel"]');return location.hash==='#training'&&e&&e.checked;}));
+  await ctx.close();}
 async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Lernpfad';
   const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
   await page.goto(BASE+'?lptest#lernen');await sleep(250);
@@ -211,6 +223,36 @@ let BASE;
       await noOverflow(page,tag,'Training Ende');
       if(i===0)await page.screenshot({path:`/tmp/shot-${tag}-training.png`,fullPage:true});
     }
+    // Spruch-Fenster am Spielende: 3 Sprüche, einer antippen -> Sprechblase; Freunde-Sprüche nur mit Schalter
+    {await page.evaluate(()=>{document.getElementById('bSpruch').click();});await sleep(80);
+     const w=await page.evaluate(()=>{const el=document.getElementById('sprWahl');return {open:!el.hidden,n:el.querySelectorAll('.sw-opt').length,txt:el.innerText};});
+     ok(`${tag}: Spruch-Fenster zeigt 3 Sprüche`,w.open&&w.n===3,JSON.stringify(w));
+     ok(`${tag}: ohne Schalter keine Freunde-Sprüche`,!/Jason|Linus|Nützel|Weggeradtket/.test(w.txt),w.txt);
+     await noOverflow(page,tag,'Spruch-Fenster');if(!mobile)await page.screenshot({path:`/tmp/shot-${tag}-spruchwahl.png`});else await page.screenshot({path:`/tmp/shot-${tag}-spruchwahl.png`});
+     await page.evaluate(()=>document.querySelector('#sprWahl .sw-opt').click());await sleep(60);
+     const b=await page.evaluate(()=>({wahl:document.getElementById('sprWahl').hidden,bub:document.querySelector('#spruch .sp-bub b')&&document.querySelector('#spruch .sp-bub b').textContent,btn:!!document.getElementById('bSpruch')}));
+     ok(`${tag}: Spruch gewählt -> Sprechblase, Knopf weg`,b.wahl&&b.bub&&!b.btn,JSON.stringify(b));
+     await page.evaluate(()=>{document.getElementById('spruch').classList.remove('on');});}
+    // Freunde-Schalter: Spiele, bis der letzte Stich dir gehört, dann muss ein Freunde-Spruch dabei sein
+    {await page.evaluate(()=>{const c=document.getElementById('friendsOpt');c.checked=true;c.dispatchEvent(new Event('change'));});
+     let seen=null;for(let i=0;i<30&&!seen;i++){await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
+       await page.waitForSelector('#g-side [data-bid],#g-side [data-ann]',{timeout:8000});await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);
+       await page.evaluate(()=>document.getElementById('bSpruch').click());await sleep(60);
+       const t=await page.evaluate(()=>document.getElementById('sprWahl').innerText);if(/Jason|Linus|Nützel|Weggeradtket/.test(t))seen=t;await page.evaluate(()=>document.querySelector('#sprWahl .sw-no').click());}
+     ok(`${tag}: mit Schalter Freunde-Spruch in der Auswahl`,seen&&/Jason|Linus|Nützel|Weggeradtket/.test(seen),seen);
+     await page.evaluate(()=>{const c=document.getElementById('friendsOpt');c.checked=false;c.dispatchEvent(new Event('change'));});}
+    // Einstellungs-Seite: alle Schalter da, Spruch-Fenster abschaltbar
+    {await page.goto(`${BASE}#einstellungen`);await sleep(150);
+     const st=await page.evaluate(()=>({on:document.getElementById('v-einstellungen').classList.contains('on'),ids:['hlOpt','sprOpt','voiceOpt','friendsOpt'].every(i=>document.getElementById(i)),know:document.querySelectorAll('#knowOpts [data-know]').length,x:document.querySelectorAll('#setXtra [data-x]').length,spr:document.getElementById('sprOpt').checked,fr:document.getElementById('friendsOpt').checked}));
+     ok(`${tag}: Einstellungen mit allen Schaltern`,st.on&&st.ids&&st.know===3&&st.x>=5&&st.spr&&!st.fr,JSON.stringify(st));
+     await noOverflow(page,tag,'Einstellungen');await page.screenshot({path:`/tmp/shot-${tag}-einstellungen.png`,fullPage:true});
+     await page.click('#sprOpt');
+     ok(`${tag}: Spruch aus -> Vorlesen/Freunde ausgegraut`,await page.evaluate(()=>document.getElementById('voiceOpt').disabled&&document.getElementById('friendsOpt').disabled));
+     await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
+     await page.waitForSelector('#g-side [data-bid],#g-side [data-ann]',{timeout:8000});await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);
+     ok(`${tag}: Spruch aus -> kein Spruch-Knopf`,await page.evaluate(()=>!document.getElementById('bSpruch')));
+     await page.goto(`${BASE}#einstellungen`);await sleep(100);await page.click('#sprOpt');
+     ok(`${tag}: Spruch wieder an gespeichert`,await page.evaluate(()=>JSON.parse(localStorage.getItem('sk-spr'))===true));}
     // Kontra: so lange neue Spiele, bis du als Gegner dran bist
     {let done=false;for(let i=0;i<14&&!done;i++){await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
       for(let j=0;j<200;j++){const s=await page.evaluate(()=>({ann:!!document.querySelector('#g-side [data-ann="play"]'),pass:!!document.querySelector('#g-side [data-bid="pass"],#g-side [data-ann="pass"]'),k:!!document.getElementById('bKontra'),hand:document.querySelectorAll('#g-hand .card.ok').length,end:/Auswertung/.test(document.getElementById('g-side').innerText)}));
@@ -225,6 +267,7 @@ let BASE;
   await syncTest(browser);
   await pwaTest(browser);
   await lernTest(browser,false);await lernTest(browser,true);
+  await xLernTest(browser,false);await xLernTest(browser,true);
   await knowTest(browser,false);await knowTest(browser,true);
   await customDeckTest(browser,false);await customDeckTest(browser,true);
   // Online-Tisch im Testmodus: Gastgeber + Gast (gleicher Browser, BroadcastChannel)
@@ -251,6 +294,12 @@ let BASE;
       }
       await sleep(30);}
     ok('online: Runde zu Ende gespielt',done);
+    for(const [p,nm] of [[g,'Gast'],[h,'Host']]){await p.evaluate(()=>document.getElementById('oSpruch').click());await sleep(60);
+      const n=await p.evaluate(()=>document.querySelectorAll('#sprWahl .sw-opt').length);ok(`online: ${nm} sieht 3 Sprüche`,n===3,n);
+      await p.evaluate(()=>document.querySelector('#sprWahl .sw-opt').click());await sleep(400);}
+    const ob=await h.evaluate(()=>({bub:document.querySelector('#spruch .sp-bub')&&document.querySelector('#spruch .sp-bub').innerText,btn:!!document.getElementById('oSpruch')}));
+    ok('online: Spruch kommt beim Host an, Knopf danach weg',ob.bub&&!ob.btn,JSON.stringify(ob));
+    const og=await g.evaluate(()=>({btn:!!document.getElementById('oSpruch')}));ok('online: Gast-Knopf nach Spruch weg',!og.btn,JSON.stringify(og));
     await h.screenshot({path:'/tmp/shot-online.png'});
     await ctx.close();
   }

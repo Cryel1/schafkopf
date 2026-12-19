@@ -150,11 +150,11 @@ const LPQ={
   soloTrumpf(rng){const s=Math.floor(rng()*4),c=rng()<0.4?lpPick(rng,[s*8,s*8+1,16,17,3,20]):Math.floor(rng()*32),g={type:'solo',trump:s};
     return{q:`Jemand spielt ${SN[s]}-Solo. Ist diese Karte Trumpf?`,cards:[c],opts:[{t:'Ja, Trumpf'},{t:'Nein'}],ok:[isTrump(c,g)?0:1],why:`Beim ${SN[s]}-Solo sind alle Ober, alle Unter und alle ${SN[s]}-Karten Trumpf.${s!==2?' Herz ist dann eine normale Farbe.':''}`};},
 };
-function lpQuestions(n,salt){const L=LP[n-1],rng=mulberry32(hashStr(salt+':lern2:'+n));const out=[];
+function lpQuestions(n,salt){if(typeof n==='string')return lpXQuestions(n,salt);const L=LP[n-1],rng=mulberry32(hashStr(salt+':lern2:'+n));const out=[];
   for(let i=0;i<L.n;i++)out.push(LPQ[L.qs[i%L.qs.length]](rng));return lpShuffle(out,rng);}
 function lpGame(n,salt){const L=LP[n-1],k=L.game,lim={sau:[11,14],'sau-partner':[0,99],wenz:[15,20],solo:[15,18]}[k];
   return Object.assign(findGame(salt+'-lern2',String(n),k,lim[0],lim[1],k==='sau-partner'?1:0),{title:L.t});}
-function lpStars(n,wrong){const tot=LP[n-1].n,ok=tot-wrong;if(ok<Math.ceil(tot*2/3))return 0;return wrong===0?3:wrong<=(LP[n-1].k==='boss'?2:1)?2:1;}
+function lpStars(n,wrong){const L=typeof n==='string'?LPX.find(x=>x.id===n):LP[n-1],tot=L.n,ok=tot-wrong;if(ok<Math.ceil(tot*2/3))return 0;return wrong===0?3:wrong<=(L.k==='boss'?2:1)?2:1;}
 // Bildchen für die Stationen (einfaches SVG im Wirtshaus-Stil)
 const LP_SCENE={
   stube:'<rect x="0" y="70" width="240" height="50" fill="#6b4a2e"/><rect x="60" y="62" width="120" height="10" rx="3" fill="#8a5f3a"/><rect x="70" y="72" width="8" height="40" fill="#5a3d24"/><rect x="162" y="72" width="8" height="40" fill="#5a3d24"/><rect x="98" y="46" width="18" height="26" rx="2" fill="#fbf7ef" transform="rotate(-12 107 59)"/><rect x="118" y="46" width="18" height="26" rx="2" fill="#fbf7ef" transform="rotate(10 127 59)"/><rect x="20" y="14" width="44" height="34" fill="#cfe3f5" stroke="#5a3d24" stroke-width="4"/><path d="M42 14v34M20 31h44" stroke="#5a3d24" stroke-width="3"/><circle cx="200" cy="30" r="14" fill="#f3ecdf" stroke="#5a3d24" stroke-width="3"/><path d="M200 22v8l6 4" stroke="#5a3d24" stroke-width="2" fill="none"/>',
@@ -201,3 +201,93 @@ const LP_DECO={
   zelt:{deco:[['bank',2,.32,110],['bank',80,.58,110],['mass',88,.3,42],['brezn',8,.66,52],['gstanzl',84,.84,56],['mass',14,.86,40]],girl:[['wimpel',.04],['lichter',.4]]},
 };
 function lpArt(k,w){const a=LP_ART[k];return `<svg viewBox="${a[0]}" width="${w}" aria-hidden="true">${a[1]}</svg>`;}
+
+// ===== Zusatz-Karte: weitere Spiele (Raster, frei wählbar, ändert den Lernweg nicht) =====
+// Fortschritt in LERN unter den Schlüsseln x1 … x7. Nach dem Level kann man das Spiel im Training einschalten (xk).
+const LPX=[
+  {id:'x1',t:'Ramsch',ic:'🍺',d:'Wenn keiner spielen mag.',xk:null,qs:['ramschLoser','ramschFakt'],n:5,les:[
+    {h:'Alle sagen „weiter“',x:'Wenn keiner spielen mag, wird <b>Ramsch</b> gespielt: Jeder spielt für sich allein. Trumpf ist wie beim Sauspiel – Ober, Unter und Herz.'},
+    {h:'Wenig Augen sind gut',x:'Beim Ramsch dreht sich alles um: <b>Wer die meisten Augen hat, verliert.</b> Also lieber keine dicken Stiche mitnehmen und Säue und Zehner bei anderen abladen.'},
+    {h:'Durchmarsch',x:'Wer beim Ramsch <b>alle acht Stiche</b> macht, hat einen <b>Durchmarsch</b> – und gewinnt statt zu verlieren. Selten, aber legendär.'}]},
+  {id:'x2',t:'Laufende',ic:'🏃',d:'Die höchsten Trümpfe am Stück.',xk:'lauf',qs:['lauf','laufPreis'],n:6,les:[
+    {h:'Was sind Laufende?',x:'Laufende sind die <b>höchsten Trümpfe ohne Lücke</b>, von oben gezählt: Eichel-Ober, Gras-Ober, Herz-Ober … Hat die Spielerpartei die ersten drei, sind das <b>drei Laufende</b>.',cards:[3,11,19]},
+    {h:'Mit oder ohne',x:'Fehlt der Spielerpartei der Eichel-Ober, zählt man umgekehrt: Haben die Gegner die obersten Trümpfe, spielt man „<b>ohne</b> drei“. Auch das zählt – Laufende bekommt immer die Partei, die gewinnt.'},
+    {h:'Ab wann und was kostet’s?',x:'Laufende zählen beim Sauspiel und Solo <b>ab drei</b>, beim Wenz und Geier <b>ab zwei</b> (da gibt’s ja nur vier Trümpfe von oben). Jeder Laufende kostet so viel wie der Schneider-Zuschlag extra.'}]},
+  {id:'x3',t:'Davonlaufen',ic:'💨',d:'Die gerufene Sau und ihre Regeln.',xk:null,qs:['sauMuss','davon'],n:6,les:[
+    {h:'Die gerufene Sau',x:'Hast du die gerufene Sau, gelten Sonderregeln: Wird ihre Farbe zum ersten Mal ausgespielt, <b>musst du die Sau zugeben</b>. Und du darfst sie nicht einfach auf einen fremden Stich „abwerfen“.'},
+    {h:'Davonlaufen',x:'Hast du von der Ruf-Farbe <b>vier oder mehr Karten</b> (Sau mitgezählt, ohne Ober und Unter), darfst du <b>davonlaufen</b>: Du spielst eine kleine Karte dieser Farbe aus und behältst die Sau. Beim kurzen Blatt reichen drei.'},
+    {h:'Sonst nicht',x:'Mit weniger Karten darfst du die Ruf-Farbe nur mit der Sau selbst ausspielen. So bleibt fair, dass der Spieler seine Sau auch wirklich findet.'}]},
+  {id:'x4',t:'Hochzeit',ic:'💍',d:'Nur ein Trumpf? Dann such dir einen Partner.',xk:'hochzeit',qs:['hzOK','hzFakt'],n:5,les:[
+    {h:'Nur ein einziger Trumpf',x:'Hast du <b>genau einen Trumpf</b> (Ober, Unter oder Herz), darfst du eine <b>Hochzeit</b> anbieten: Du legst deinen Trumpf hin und fragst, wer ihn mag.'},
+    {h:'„I mog!“',x:'Der Erste, der „I mog“ sagt, wird dein Partner. Er <b>nimmt deinen Trumpf</b> und gibt dir dafür <b>eine Karte zurück</b>. Dann spielt ihr zu zweit gegen die anderen zwei.'},
+    {h:'Wie ein Sauspiel',x:'Gespielt und abgerechnet wird die Hochzeit wie ein <b>Sauspiel</b>. Ein Solo, Wenz oder Geier geht aber vor. Mag keiner, wird sie nicht gespielt.'}]},
+  {id:'x5',t:'Bettel',ic:'🙏',d:'Du darfst keinen einzigen Stich machen.',xk:'bettel',qs:['bettelStich','bettelHoch','bettelWin'],n:6,les:[
+    {h:'Keinen Stich!',x:'Beim <b>Bettel</b> spielst du allein und darfst <b>keinen einzigen Stich</b> machen. Ein Stich – und der Bettel ist verloren.'},
+    {h:'Keine Trümpfe',x:'Beim Bettel gibt es <b>keine Trümpfe</b>. Ober und Unter gehören zu ihrer Farbe. Die Reihenfolge ist: <b>Sau, König, Ober, Unter, Zehner, Neuner, Achter, Siebener</b> – der Zehner steht also unter dem Unter.',cards:[16,18,19,20,17,21,22,23]},
+    {h:'Rang und Preis',x:'Der Bettel geht über das Sauspiel, aber unter Wenz, Geier und Solo. Abgerechnet wird er wie ein Sauspiel.'}]},
+  {id:'x6',t:'Farbwenz & Farbgeier',ic:'🎨',d:'Wenz oder Geier mit einer Trumpf-Farbe.',xk:'fwenz',qs:['fTrumpf','fStich'],n:6,les:[
+    {h:'Farbwenz',x:'Beim <b>Farbwenz</b> sind die vier <b>Unter</b> die höchsten Trümpfe, dann kommt eine Farbe, die du dir aussuchst: Sau, Zehner, König, Ober, Neuner, Achter, Siebener. Die anderen Ober sind normale Farbkarten.',cards:[4,12,20,28,16,17,18,19]},
+    {h:'Farbgeier',x:'Beim <b>Farbgeier</b> ist es genauso, nur mit den <b>Obern</b> oben. Die Unter sind dann normale Farbkarten.',cards:[3,11,19,27,24,25,26,28]},
+    {h:'Wie ein Solo',x:'Farbwenz und Farbgeier spielst du allein gegen drei. Sie haben den gleichen Rang und Preis wie ein Solo.'}]},
+  {id:'x7',t:'Tout',ic:'💯',d:'Alle Stiche – und es zählt doppelt.',xk:'tout',qs:['tout'],n:5,les:[
+    {h:'Alle Stiche',x:'Wer sich ganz sicher ist, sagt sein Solo, seinen Wenz oder Geier als <b>Tout</b> an. Dann musst du <b>alle acht Stiche</b> machen.'},
+    {h:'Doppelt oder nix',x:'Ein Tout zählt <b>doppelt</b>. Aber schon <b>ein einziger Stich</b> für die Gegner – und das Tout ist verloren. Ein Tout geht über jedes normale Solo.'}]},
+];
+const lpX=id=>LPX.find(x=>x.id===id);
+const lpLv=n=>typeof n==='string'?lpX(n):LP[n-1];
+Object.assign(LPQ,{
+  ramschLoser(rng){for(;;){const a=[0,0,0,0];let rest=120;for(let i=0;i<3;i++){const v=Math.min(rest,Math.floor(rng()*55));a[i]=v;rest-=v;}a[3]=rest;const m=Math.max(...a);if(a.filter(x=>x===m).length>1||m>=120)continue;
+    const L=lpShuffle([0,1,2,3],rng).map(i=>a[i]),w=L.indexOf(m);
+    return{q:'Ramsch ist aus. Wer hat verloren?',opts:L.map((v,i)=>({t:`${LP_NAMES[i]}: ${v} Augen`})),ok:[w],why:`${LP_NAMES[w]} hat mit ${m} Augen die meisten – beim Ramsch verliert, wer die meisten Augen hat.`};}},
+  ramschFakt(rng){return lpPick(rng,[
+    {q:'Wann wird Ramsch gespielt?',opts:[{t:'Wenn alle „weiter“ sagen'},{t:'Wenn einer ein Solo hat'},{t:'Immer im letzten Spiel'}],ok:[0],why:'Ramsch kommt, wenn keiner spielen mag.'},
+    {q:'Was ist beim Ramsch Trumpf?',opts:[{t:'Ober, Unter und Herz – wie beim Sauspiel'},{t:'Nur die Unter'},{t:'Gar nichts'}],ok:[0],why:'Beim Ramsch sind die Trümpfe wie beim Sauspiel.'},
+    {q:'Jemand macht beim Ramsch alle acht Stiche. Was passiert?',opts:[{t:'Durchmarsch – er gewinnt'},{t:'Er verliert besonders hoch'},{t:'Neu geben'}],ok:[0],why:'Alle Stiche beim Ramsch sind ein Durchmarsch – der gewinnt.'},
+    {q:'Mit wem spielst du beim Ramsch zusammen?',opts:[{t:'Mit keinem – jeder für sich'},{t:'Mit dem Gegenüber'},{t:'Mit dem, der die Eichel-Sau hat'}],ok:[0],why:'Beim Ramsch spielt jeder für sich allein.'}]);},
+  lauf(rng){for(;;){const g={type:'sau',trump:2,called:lpPick(rng,[0,1,3]),player:0},st=newState(deal(rng),g,0);if(st.holder<0||st.holder===0)continue;
+    const n=laufende(st);if(!n&&rng()<0.85)continue;const T=sortHand(st.hands[0].concat(st.hands[st.holder]).filter(c=>isTrump(c,g)),g),mit=T.includes(3);
+    const opts=['Keine','3','4','5','6'].map(t=>({t})),k=n?Math.min(4,n-2):0;if(n>6)continue;
+    return{q:'Sauspiel: Das sind alle Trümpfe der Spielerpartei (Spieler + Partner). Wie viele Laufende sind es?',cards:T,opts,ok:[k],
+      why:n?(mit?`Die Spielerpartei hat die obersten ${n} Trümpfe am Stück – „mit ${n}“.`:`Die obersten ${n} Trümpfe haben alle die Gegner – die Spielerpartei spielt „ohne ${n}“. Zählt genauso.`):'Weder die Spielerpartei noch die Gegner haben die obersten drei Trümpfe am Stück – also keine Laufenden.'};}},
+  laufPreis(rng){const typ=lpPick(rng,['sau','solo','wenz']),base=typ==='sau'?10:50,sch=rng()<0.4,n=typ==='wenz'?lpPick(rng,[2,3,4]):lpPick(rng,[3,4,5]),v=base+(sch?10:0)+n*10;
+    const nm={sau:'Sauspiel',solo:'Solo',wenz:'Wenz'}[typ],o=lpShuffle([...new Set([v,v-10,v+10,base+n,base])].filter(x=>x>0),rng).slice(0,4);if(!o.includes(v))o[0]=v;o.sort((a,b)=>a-b);
+    return{q:`Tarif: Sauspiel 10, Solo/Wenz 50, Schneider und jeder Laufende +10. Ein ${nm} wird gewonnen${sch?', mit Schneider,':''} mit ${n} Laufenden. Was zahlt jeder Verlierer?`,opts:o.map(x=>({t:String(x)})),ok:[o.indexOf(v)],
+      why:`${base} für das ${nm}${sch?' + 10 Schneider':''} + ${n} × 10 für die Laufenden = ${v}.`};},
+  sauMuss(rng){for(;;){const g={type:'sau',trump:2,called:lpPick(rng,[0,1,3]),player:1+Math.floor(rng()*3)},st=newState(deal(rng),g,1+Math.floor(rng()*3));if(st.holder!==0)continue;
+    while(st.turn!==0)play(st,lpPick(rng,legal(st,st.turn)));const lc=cat(st.trick[0].c,g);if(lc!==g.called&&rng()<0.75)continue;const H=sortHand(st.hands[0],g),L=legal(st,0);
+    return{q:`${LP_NAMES[g.player]} hat die ${SN[g.called]}-Sau gerufen – und du hast sie! Welche Karte darfst du jetzt spielen? Tipp eine an.`,trick:st.trick,opts:H.map(c=>({c})),ok:lpOkIdx(H,L),
+      why:lc===g.called?`${SN[g.called]} ist ausgespielt – da musst du die gerufene Sau zugeben.`:L.includes(g.called*8)?`${lc===4?'Trumpf':SN[lc]} ist gefragt und du hast keine – du darfst frei spielen, auch die Sau.`:`Du musst ${lc===4?'Trumpf zugeben':SN[lc]+' bedienen'}. Die gerufene Sau darfst du dabei nicht abwerfen.`};}},
+  davon(rng){const want=rng()<0.5;for(;;){const called=lpPick(rng,[0,1,3]),h=deal(rng)[0];if(!h.includes(called*8))continue;const g={type:'sau',trump:2,called,player:1},n=h.filter(c=>!isTrump(c,g)&&(c>>3)===called).length;
+    if(n<2||(n>=4)!==want)continue;
+    return{q:`Du hast die gerufene ${SN[called]}-Sau und kommst raus. Darfst du davonlaufen – also eine kleine ${SN[called]} ausspielen und die Sau behalten?`,hand:sortHand(h,g),opts:[{t:'Ja'},{t:'Nein'}],ok:[want?0:1],
+      why:`Du hast ${n} ${SN[called]}-Karten (Sau mitgezählt, ohne Ober und Unter). ${want?'Ab vier darfst du davonlaufen.':'Unter vier darfst du nicht davonlaufen – du musst die Farbe mit der Sau ausspielen.'}`};}},
+  hzOK(rng){const want=rng()<0.5;for(;;){const h=deal(rng)[0],n=h.filter(c=>isTrump(c,LP_SAU)).length;if((n===1)!==want||(!want&&n>3))continue;
+    return{q:'Das ist deine Hand. Darfst du eine Hochzeit anbieten?',hand:sortHand(h,LP_SAU),opts:[{t:'Ja'},{t:'Nein'}],ok:[want?0:1],
+      why:want?'Du hast genau einen Trumpf – also darfst du eine Hochzeit anbieten.':`Du hast ${n?n+' Trümpfe':'gar keinen Trumpf'}. Eine Hochzeit geht nur mit genau einem.`};}},
+  hzFakt(rng){return lpPick(rng,[
+    {q:'Wer wird bei der Hochzeit dein Partner?',opts:[{t:'Der Erste, der „I mog“ sagt'},{t:'Wer die Eichel-Sau hat'},{t:'Immer der links von dir'}],ok:[0],why:'Wer zuerst „I mog“ sagt, wird Partner.'},
+    {q:'Was passiert mit deinem einen Trumpf?',opts:[{t:'Der Partner bekommt ihn und gibt dir eine Karte zurück'},{t:'Er wird abgelegt'},{t:'Du spielst ihn zuerst aus'}],ok:[0],why:'Der Partner nimmt deinen Trumpf und gibt dir eine Karte dafür.'},
+    {q:'Wie wird eine Hochzeit abgerechnet?',opts:[{t:'Wie ein Sauspiel'},{t:'Wie ein Solo'},{t:'Gar nicht'}],ok:[0],why:'Die Hochzeit zählt wie ein Sauspiel.'},
+    {q:'Ein anderer sagt ein Solo an. Was ist mit deiner Hochzeit?',opts:[{t:'Das Solo geht vor'},{t:'Die Hochzeit geht vor'},{t:'Beide werden gespielt'}],ok:[0],why:'Solo, Wenz und Geier sind höher als die Hochzeit.'}]);},
+  bettelStich(rng){const g={type:'bettel',trump:-1,player:0},t=lpTrick(rng,g),lc=t.cards[0].c>>3,w=t.cards.find(x=>x.s===t.winner).c;
+    return lpStichQ(t,'Bettel: Welche Karte bekommt den Stich? Tipp drauf.',`Keine Trümpfe beim Bettel – die höchste ${SN[lc]}-Karte gewinnt: ${cardName(w)}. Reihenfolge: Sau, König, Ober, Unter, Zehner, 9, 8, 7.`);},
+  bettelHoch(rng){const s=Math.floor(rng()*4),r=lpShuffle([1,2,3,4,5],rng).slice(0,2).map(x=>s*8+x),b=beats(r[1],r[0],{type:'bettel',trump:-1})?1:0;
+    return{q:'Beim Bettel: Welche Karte ist höher? Tipp drauf.',opts:r.map(c=>({c})),ok:[b],why:'Bettel-Reihenfolge: Sau, König, Ober, Unter, Zehner, Neuner, Achter, Siebener.'};},
+  bettelWin(rng){const k=lpPick(rng,[0,0,1,1,2]),when=lpPick(rng,['im ersten','im letzten','im fünften']);
+    return{q:k?`Beim Bettel bekommt der Spieler ${k===1?'einen Stich – '+when+' Stich':'zwei Stiche'}. Wie geht der Bettel aus?`:'Beim Bettel bekommt der Spieler bis zum Schluss keinen einzigen Stich. Wie geht der Bettel aus?',
+      opts:[{t:'Gewonnen'},{t:'Verloren'}],ok:[k?1:0],why:k?'Schon ein Stich reicht – dann ist der Bettel verloren.':'Kein Stich – Bettel gewonnen!'};},
+  fTrumpf(rng){const s=Math.floor(rng()*4),ty=lpPick(rng,['fwenz','fgeier']),g={type:ty,trump:s},c=rng()<0.5?lpPick(rng,[4,12,20,28,3,11,19,27,s*8,s*8+3,s*8+4]):Math.floor(rng()*32),nm=SN[s]+(ty==='fwenz'?'-Wenz':'-Geier'),top=ty==='fwenz'?'Unter':'Ober';
+    return{q:`Jemand spielt ${nm}. Ist diese Karte Trumpf?`,cards:[c],opts:[{t:'Ja, Trumpf'},{t:'Nein'}],ok:[isTrump(c,g)?0:1],why:`Beim ${nm} sind die vier ${top} und alle ${SN[s]}-Karten Trumpf. Die ${ty==='fwenz'?'Ober':'Unter'} der anderen Farben sind normale Farbkarten.`};},
+  fStich(rng){const s=Math.floor(rng()*4),ty=lpPick(rng,['fwenz','fgeier']),g={type:ty,trump:s,player:0},t=lpTrick(rng,g),nm=SN[s]+(ty==='fwenz'?'-Wenz':'-Geier');
+    return lpStichQ(t,`${nm}: Welche Karte bekommt den Stich? Tipp drauf.`,lpStichWhy(t,g)+` Trumpf sind die ${ty==='fwenz'?'Unter':'Ober'}, dann alle ${SN[s]}.`);},
+  tout(rng){return lpPick(rng,[
+    {q:'Was musst du bei einem Tout schaffen?',opts:[{t:'Alle Stiche'},{t:'61 Augen'},{t:'91 Augen'}],ok:[0],why:'Tout heißt: alle Stiche.'},
+    {q:'Ein Solo kostet 50. Was kostet ein Solo-Tout?',opts:[{t:'50'},{t:'100'},{t:'150'}],ok:[1],why:'Ein Tout zählt doppelt.'},
+    {q:'Wenz-Tout: Die Gegner machen genau einen Stich mit 0 Augen. Wie geht das Spiel aus?',opts:[{t:'Gewonnen – es sind ja 0 Augen'},{t:'Verloren'}],ok:[1],why:'Beim Tout zählt jeder Stich – egal wie viele Augen drin sind.'},
+    {q:'Welches Spiel kann man als Tout ansagen?',opts:[{t:'Solo, Wenz, Geier'},{t:'Nur das Sauspiel'},{t:'Den Ramsch'}],ok:[0],why:'Tout geht bei allen Spielen, die man allein spielt.'},
+    {q:'Wann sagt man Tout an?',opts:[{t:'Gleich bei der Ansage'},{t:'Nach dem dritten Stich'},{t:'Wenn man merkt, dass es gut läuft'}],ok:[0],why:'Tout sagt man gleich mit dem Spiel an – nicht erst später.'}]);},
+});
+function lpXQuestions(id,salt){const L=lpX(id),rng=mulberry32(hashStr(salt+':lernx:'+id));const out=[],seen=new Set();
+  for(let i=0,tries=0;out.length<L.n&&tries<60;tries++){const q=LPQ[L.qs[i%L.qs.length]](rng);if(seen.has(q.q+JSON.stringify(q.cards||q.hand||q.trick||q.opts)))continue;seen.add(q.q+JSON.stringify(q.cards||q.hand||q.trick||q.opts));
+    if(q.opts.length===3&&q.opts.every(o=>o.t)){const right=q.opts[q.ok[0]],o=lpShuffle(q.opts,rng);q.opts=o;q.ok=[o.indexOf(right)];}out.push(q);i++;}
+  return lpShuffle(out,rng);}
