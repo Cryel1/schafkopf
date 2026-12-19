@@ -134,7 +134,7 @@ function lpStart(n){if(!lpOpen(n))return;clearTimeout(timer);const L=LP[n-1];
   if(LQ.les<0&&L.game){LQ=null;lpStartGame(n);return;}
   if(location.hash!=='#lernen'){LQ.keep=true;location.hash='#lernen';}else renderLern();window.scrollTo(0,0);}
 function lpStartGame(n){const a=lpGame(n,SALT),L=LP[n-1];LQ=null;
-  G={mode:'lern',kind:'lernen',key:n,title:L.t,grey:!!L.grey,seed:hashStr(SALT+':lern:'+n),st:newState(a.hands,a.game,a.leader),dec:[],ended:false,
+  G={mode:'lern',kind:'lernen',key:n,title:L.t,grey:!!L.grey,kontra:L.grey?null:{k:0,by:[]},seed:hashStr(SALT+':lern:'+n),st:newState(a.hands,a.game,a.leader),dec:[],ended:false,
     fb:a.game.player===0?`Du spielst ${gameName(a.game)}. ${L.grey?'Ausgegraute Karten darfst du gerade nicht spielen. ':''}Der <b>Tipp</b>-Knopf hilft – nimm so viele Tipps, wie du magst.`:`${BOTN[a.game.player]} spielt ${gameName(a.game)} – und du hast die gerufene Sau! Ihr zwei spielt zusammen, aber das weiß noch keiner.${L.grey?' Ausgegraute Karten darfst du gerade nicht spielen.':''}`,fbc:'info'};
   if(location.hash==='#spiel')route();else location.hash='#spiel';step();}
 function lpCardsHTML(cs){const sp=KNOWP.s;return cs.length?`<div class="lpshow">${cs.map(c=>`<div class="lptr">${cardHTML(c,'','div')}${sp&&LP_SPN[c]?`<small class="spn">${LP_SPN[c]}</small>`:''}</div>`).join('')}</div>`:'';}
@@ -228,7 +228,7 @@ function userAnn(play){const A=G.au;if(!A||A.ph!=='ann'||A.turn!==0)return;auAnn
 function userDecl(b){const A=G.au;if(!A||(A.ph!=='decl'&&A.ph!=='nz')||A.turn!==0||!auAllowed(A,b))return;auDecl(A,0,b);auAfter();}
 function userBid(){const A=G.au,win=A.best;
   const g=win?{type:win.b.type,trump:win.b.trump,called:win.b.called,player:win.s}:{type:'ramsch',trump:2,player:-1};
-  G.st=newState(G.hands,g,G.leader);G.bidding=false;G.know=null;G.knowUsed=[];knowStart();
+  G.st=newState(G.hands,g,G.leader);G.bidding=false;G.kontra={k:0,by:[]};G.know=null;G.knowUsed=[];knowStart();
   G.fb=!win?'<b>Alle sagen „weiter“ – es wird geramscht!</b> Jeder spielt für sich, wer am Ende die meisten Augen hat, verliert.':win.s===0?'Du spielst – viel Erfolg!':`<b>${BOTN[win.s]}</b> spielt ${gameName(g)}.`;G.fbc='info';
   render();step();
 }
@@ -252,7 +252,7 @@ function parseBid(v){if(v==='pass')return null;if(v==='wenz')return{type:'wenz',
 /* ---------- Spielablauf (allein) ---------- */
 function step(){clearTimeout(timer);if(!G||!G.st||G.bidding)return;const st=G.st;
   if(st.tricks.length===st.nt){finish();return;}
-  if(st.turn!==0){G.busy=true;render();timer=setTimeout(()=>doPlay(botPlay(st)),560);}else{G.busy=false;render();}}
+  if(st.turn!==0){G.busy=true;if(G.kontra&&kontraBot(st,st.turn,G.kontra.k)){G.kontra.k++;G.kontra.by.push(st.turn);}render();timer=setTimeout(()=>doPlay(botPlay(st)),560);}else{G.busy=false;render();}}
 function doPlay(c){const st=G.st,before=st.tricks.length;play(st,c);
   if(st.tricks.length>before){G.show={cards:st.tricks[before].cards,w:st.tricks[before].winner};G.busy=true;knowTrick();render();timer=setTimeout(()=>{G.show=null;saveCur();step();},1150);}
   else{saveCur();step();}}
@@ -305,11 +305,17 @@ function render(){
   const roles=[0,1,2,3].map(s=>{if(!st)return G.au?auText(G.au,s):'';const g=st.game;if(s===g.player)return'Spieler';if(g.type==='sau'&&st.revealed&&s===st.holder)return'Mitspieler';return'';});
   const d={names:BOTN,roles,tricks:[0,1,2,3].map(s=>st?st.tricks.filter(t=>t.winner===s).length:0),counts:[0,1,2,3].map(s=>st?st.hands[s].length:8),
     turn:st&&!G.ended&&!G.show?st.turn:(!st&&G.au?G.au.turn:-1),trick:G.show?G.show.cards:(st?st.trick:[]),win:G.show?G.show.w:-1,
-    gname:st?(st.game.type==='ramsch'?'Ramsch – die meisten Augen verlieren':gameName(st.game)+(st.game.player===0?' – du spielst':' – '+BOTN[st.game.player]+' spielt')):'Neues Spiel – sagst du was an?'};
+    gname:st?(st.game.type==='ramsch'?'Ramsch – die meisten Augen verlieren':gameName(st.game)+(G.kontra&&G.kontra.k?' · '+KONTRA_TXT[G.kontra.k]:'')+(st.game.player===0?' – du spielst':' – '+BOTN[st.game.player]+' spielt')):'Neues Spiel – sagst du was an?'};
   $('g-tbl').innerHTML=tableHTML(d);
   const L=st&&!G.busy&&!G.ended&&st.turn===0?legal(st,0):[];
   $('g-hand').innerHTML=handHTML(st?st.hands[0]:G.hands[0],st?st.game:{type:'sau',trump:2},L,G.tip&&G.tip.best,G.mode==='lern'&&G.grey);
   $('g-side').innerHTML=sideHTML();}
+const tarif=()=>{const c=LS.get('sk-tblcfg',null),t=c&&c.t||{};return{sau:+t.sau||10,solo:+t.solo||50,sch:+t.sch||10};};
+function kontraLine(K,names){return K&&K.k?`<div class="kline">${K.by.map((s,i)=>`${esc(names[s])}: <b>${KONTRA_TXT[i+1]}!</b>`).join(' · ')} – zählt ${K.k===1?'doppelt':'vierfach'}</div>`:'';}
+function kontraBtn(K,can,id){if(!K||!can)return'';return `<button class="btn kbtn" id="${id}">${K.k?'Retour!':'Kontra!'}</button><div class="k">${K.k?'Die Gegner haben Kontra gegeben. Mit „Retour“ verdoppelst du nochmal.':'Glaubst du, die Spieler-Partei verliert? Mit „Kontra“ zählt das Spiel doppelt.'} Geht nur, bis du deine erste Karte spielst.</div>`;}
+function abrechnung(st,K,me){const g=st.game,r=result(st),T=tarif(),base=g.type==='sau'?T.sau:T.solo,parts=[[gameName(g),base]];if(r.schneider)parts.push(['Schneider',T.sch]);if(r.schwarz)parts.push(['Schwarz',T.sch]);
+  let amt=parts.reduce((a,p)=>a+p[1],0);const f=K?2**K.k:1;const tot=amt*f,pt=onPT(st,me),mine=g.type==='sau'?(pt===r.win?tot:-tot):(me===g.player?(r.win?3*tot:-3*tot):(r.win?-tot:tot));
+  return `<table class="brk">${parts.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('')}${f>1?`<tr><td>${KONTRA_TXT[K.k]} (×${f})</td><td>${tot}</td></tr>`:''}<tr><td><b>Für dich${g.type!=='sau'&&me===g.player?' (von jedem)':''}</b></td><td><b class="${mine>=0?'c-ok':'c-bad'}">${mine>0?'+':''}${mine}</b></td></tr></table><div class="k">Tarif wie am Online-Tisch eingestellt (Sauspiel ${T.sau}, Solo ${T.solo}, Schneider/Schwarz +${T.sch}).</div>`;}
 function headLabel(){if(G.mode==='training')return 'Freies Training';if(G.mode==='lern')return `Lernpfad · Level ${G.key} · ${G.title}`;if(G.kind==='advent')return `Türchen ${G.key}${G.scored?'':' · Übung ohne Wertung'}`;return `Level ${G.key} · ${G.title}${G.scored?'':' · Übung ohne Wertung'}`;}
 function sideHTML(){const st=G.st;
   if(G.mode==='training'&&G.bidding){const tip=botBid(G.hands[0]);
@@ -320,14 +326,14 @@ function sideHTML(){const st=G.st;
   let info='';if(g.type==='sau'&&st.holder===0&&g.player!==0)info=`<div class="k">Du hast die ${SN[g.called]}-Sau – du spielst heimlich mit ${BOTN[g.player]}.</div>`;
   const coach=G.tip?`<b>Tipp:</b> ${esc(cardName(G.tip.best))}. ${G.tip.why}${evList(G.tip.ev,-1)}`:(G.fb||(st.turn===0?'Du bist dran.':'Die anderen sind dran …'));
   const can=!G.busy&&st.turn===0;
-  return `${head}<h3>${esc(gameName(g))}</h3>${info}<div class="k">${ram?'Deine Augen (wenig ist gut!)':knows?'Augen deiner Partei':'Deine Augen (Partner noch unbekannt)'}: <b style="color:var(--ink)">${myT}</b></div>
+  return `${head}<h3>${esc(gameName(g))}</h3>${info}${kontraLine(G.kontra,BOTN)}${kontraBtn(G.kontra,!!G.kontra&&!G.busy&&kontraCan(st,0,G.kontra.k),'bKontra')}<div class="k">${ram?'Deine Augen (wenig ist gut!)':knows?'Augen deiner Partei':'Deine Augen (Partner noch unbekannt)'}: <b style="color:var(--ink)">${myT}</b></div>
   <div class="coach ${G.tip?'info':G.fbc||''}">${coach}</div>
   ${knowHTML()}
   <div class="row">${noTips()?'':`<button class="btn" id="bTip" ${can?'':'disabled'}>Tipp</button>`}<button class="btn" id="bLast" ${st.tricks.length&&!G.busy?'':'disabled'}>Letzter Stich</button>${G.mode==='training'?'<button class="btn" id="bNew">Neu geben</button>':`<button class="btn" id="bBack">${G.kind==='advent'?'Zum Kalender':G.mode==='lern'?'Zur Karte':'Zur Übersicht'}</button>`}</div>`;}
 function endHTML(){const st=G.st,r=result(st);let h;
   if(r.ramsch){const win=isWin(st,0);h=`<h3>${r.durch===0?'Durchmarsch!':win?'Davongekommen!':'Verloren – du hast die meisten Augen.'}</h3><table class="brk">${[0,1,2,3].map(s=>`<tr><td>${BOTN[s]}${r.loser===s?' <b class="c-bad">verliert</b>':''}${r.durch===s?' <b class="c-ok">Durchmarsch</b>':''}</td><td>${r.pts[s]} Augen · ${r.tricks[s]} Stiche</td></tr>`).join('')}</table>`;}
   else{const tp=teamPts(st,0),me=onPT(st,0),win=me?r.win:!r.win;
-  h=`<h3>${win?'Gewonnen!':'Verloren.'}</h3><div class="score">${tp} : ${120-tp}</div><div class="k">${gameName(st.game)} · ${r.schwarz?'Schwarz!':r.schneider?'mit Schneider':'ohne Schneider'}</div>`;}
+  h=`<h3>${win?'Gewonnen!':'Verloren.'}</h3><div class="score">${tp} : ${120-tp}</div><div class="k">${gameName(st.game)} · ${r.schwarz?'Schwarz!':r.schneider?'mit Schneider':'ohne Schneider'}${G.kontra&&G.kontra.k?' · '+KONTRA_TXT[G.kontra.k]:''}</div>${G.mode!=='fixed'?abrechnung(st,G.kontra,0):''}`;}
   if(G.mode==='fixed'){const s=G.score;h+=`<div class="stars" aria-label="${s.stars} von 3 Sternen">${starsTxt(s.stars)}</div><table class="brk">${s.parts.map(p=>`<tr><td>${p[0]} <span class="mut">${p[1]}</span></td><td>+${p[2]}</td></tr>`).join('')}<tr><td><b>Gesamt</b></td><td><b>${s.pts}</b></td></tr></table>${G.scored?'':'<div class="k">Übung – zählt nicht für die Rangliste.</div>'}`;}
   if(st.tricks[st.tricks.length-1].winner===0){const sc=lastWinCard(st)>>3;h+=`<button class="btn spbtn" id="bSpruch" data-s="${sc}">Letzter Stich mit ${SN[sc]} – Spruch raushauen!</button>`;}
   const dec=G.dec;
@@ -342,6 +348,7 @@ $('g-hand').addEventListener('click',e=>{const b=e.target.closest('.card');if(b&
 $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.ann){userAnn(b.dataset.ann==='play');return;}
   if(b.id==='bKnowX'){G.know=null;render();return;}
+  if(b.id==='bKontra'&&G.kontra&&kontraCan(G.st,0,G.kontra.k)){G.kontra.k++;G.kontra.by.push(0);render();return;}
   if(b.dataset.bid){userDecl(parseBid(b.dataset.bid));return;}
   if(b.dataset.deck!==undefined){LS.set('sk-short',b.dataset.deck==='1');const fb=G.fb;newTraining();G.fb=fb;render();return;}if(b.id==='bSpruch'){showSpruch(+b.dataset.s,'');return;}if(b.id==='bBidTip'){G.bidTip=true;render();}if(b.id==='bTip')showTip();if(b.id==='bLast')showLast();if(b.id==='bNew'){newTraining();render();}
   if(b.id==='bBack'){clearTimeout(timer);location.hash='#'+G.kind;}if(b.id==='bRank')location.hash='#rangliste';
@@ -617,6 +624,7 @@ function hostAct(s,d){const H=ON.H;
   if(d.t==='ann'&&H.phase==='bid'&&H.au.turn===s){if(auAnn(H.au,s,!!d.play))auctionAfter();}
   else if(d.t==='bid'&&H.phase==='bid'&&H.au.turn===s){if(auDecl(H.au,s,sanBid(d.b,H.hands[s])))auctionAfter();}
   else if(d.t==='play')hostPlay(s,d.c|0);
+  else if(d.t==='kontra'&&H.phase==='play'&&H.kontra&&kontraCan(H.st,s,H.kontra.k)){H.kontra.k++;H.kontra.by.push(s);H.log.unshift({txt:`${H.seats[s].name}: ${KONTRA_TXT[H.kontra.k]}!`});hostBroadcast();}
   else if(d.t==='start'&&s===0&&(H.phase==='lobby'||H.phase==='end'))startRound();
   else if(d.t==='cfg'&&s===0&&(H.phase==='lobby'||H.phase==='end')){const c=d.cfg||{},n=(x,def)=>{x=Math.round(+x);return isFinite(x)&&x>=0&&x<=10000?x:def;};
     H.cfg={short:!!c.short,ramsch:c.ramsch!==false,t:{sau:n(c.t&&c.t.sau,10),solo:n(c.t&&c.t.solo,50),sch:n(c.t&&c.t.sch,10),ram:n(c.t&&c.t.ram,10)}};LS.set('sk-tblcfg',H.cfg);hostBroadcast();}
@@ -630,7 +638,7 @@ function startRound(){const H=ON.H;H.dealer=(H.dealer+1)%4;H.leader=(H.dealer+1)
 function auctionAfter(){const H=ON.H,A=H.au;
   if(A.ph==='done'){
     if(!A.best&&!H.cfg.ramsch){H.phase='redeal';H.log.unshift({txt:'Alle sagen „weiter“ – neu gegeben.'});hostBroadcast();clearTimeout(ON.timer);ON.timer=setTimeout(startRound,1600);return;}
-    const g=A.best?{type:A.best.b.type,trump:A.best.b.trump,called:A.best.b.called,player:A.best.s}:{type:'ramsch',trump:2,player:-1};H.st=newState(H.hands,g,H.leader);H.phase='play';}
+    const g=A.best?{type:A.best.b.type,trump:A.best.b.trump,called:A.best.b.called,player:A.best.s}:{type:'ramsch',trump:2,player:-1};H.st=newState(H.hands,g,H.leader);H.phase='play';H.kontra={k:0,by:[]};}
   hostTick();}
 function hostPlay(s,c){const H=ON.H,st=H.st;if(H.phase!=='play'||!st||st.turn!==s||H.show||!legal(st,s).includes(c))return;
   const before=st.tricks.length;play(st,c);
@@ -640,15 +648,15 @@ function endRound(){const H=ON.H,st=H.st,g=st.game,r=result(st);
   if(r.ramsch){const delta=[0,0,0,0];const ra=H.cfg.t.ram;if(r.durch>=0){for(let s=0;s<4;s++)delta[s]=s===r.durch?3*ra:-ra;}else{for(let s=0;s<4;s++)delta[s]=s===r.loser?-3*ra:ra;}
     for(let s=0;s<4;s++)H.score[s]+=delta[s];H.res={ramsch:true,pts:r.pts,loser:r.loser,durch:r.durch,delta};
     H.log.unshift({txt:r.durch>=0?`Ramsch: ${H.seats[r.durch].name} macht einen Durchmarsch!`:`Ramsch: ${H.seats[r.loser].name} hat die meisten Augen (${r.pts[r.loser]}) und verliert.`});H.log=H.log.slice(0,12);H.phase='end';hostBroadcast();return;}
-  const T=H.cfg.t,amt=(g.type==='sau'?T.sau:T.solo)+(r.schneider?T.sch:0)+(r.schwarz?T.sch:0),delta=[0,0,0,0];
+  const T=H.cfg.t,kf=H.kontra?2**H.kontra.k:1,amt=((g.type==='sau'?T.sau:T.solo)+(r.schneider?T.sch:0)+(r.schwarz?T.sch:0))*kf,delta=[0,0,0,0];
   for(let s=0;s<4;s++){const pt=onPT(st,s);if(g.type==='sau')delta[s]=(pt===r.win)?amt:-amt;else delta[s]=s===g.player?(r.win?3*amt:-3*amt):(r.win?-amt:amt);H.score[s]+=delta[s];}
-  H.res={g:gameName(g),player:g.player,pp:r.pp,win:r.win,schneider:r.schneider,schwarz:r.schwarz,delta,holder:st.holder};
+  H.res={g:gameName(g),player:g.player,pp:r.pp,win:r.win,schneider:r.schneider,schwarz:r.schwarz,k:H.kontra?H.kontra.k:0,delta,holder:st.holder};
   H.log.unshift({txt:`${H.seats[g.player].name}: ${gameName(g)} ${r.win?'gewonnen':'verloren'} (${r.pp} Augen)${r.schwarz?' – schwarz':r.schneider?' – Schneider':''}.`});
   H.log=H.log.slice(0,12);H.phase='end';hostBroadcast();}
 function hostTick(){const H=ON.H;clearTimeout(ON.timer);if(!H)return;
   if(H.show){hostBroadcast();return;}
   if(H.phase==='bid'){const A=H.au,s=A.turn;if(s>=0&&isBotSeat(s))ON.timer=setTimeout(()=>{if(A.ph==='ann')auAnn(A,s,!!botBid(H.hands[s]));else auDecl(A,s,auBot(A,s,H.hands[s]));auctionAfter();},750);}
-  else if(H.phase==='play'){const st=H.st;if(st.tricks.length===st.nt){endRound();return;}if(isBotSeat(st.turn))ON.timer=setTimeout(()=>hostPlay(st.turn,botPlay(st)),650);}
+  else if(H.phase==='play'){const st=H.st;if(st.tricks.length===st.nt){endRound();return;}if(isBotSeat(st.turn))ON.timer=setTimeout(()=>{if(H.kontra&&kontraBot(st,st.turn,H.kontra.k)){H.kontra.k++;H.kontra.by.push(st.turn);H.log.unshift({txt:`${H.seats[st.turn].name}: ${KONTRA_TXT[H.kontra.k]}!`});}hostPlay(st.turn,botPlay(st));},650);}
   hostBroadcast();}
 function viewFor(seat){const H=ON.H,A=i=>(i+seat)%4,R=s=>(s-seat+4)%4;
   const v={phase:H.phase,code:ON.code,isHost:seat===0,round:H.round,seatAbs:seat,
@@ -661,12 +669,13 @@ function viewFor(seat){const H=ON.H,A=i=>(i+seat)%4,R=s=>(s-seat+4)%4;
     v.counts=[0,1,2,3].map(i=>st.hands[A(i)].length);v.tricks=[0,1,2,3].map(i=>st.tricks.filter(t=>t.winner===A(i)).length);
     v.turn=H.show||H.phase==='end'?-1:R(st.turn);v.trick=(H.show?H.show.cards:st.trick).map(x=>({s:R(x.s),c:x.c}));v.win=H.show?R(H.show.w):-1;
     v.legal=H.phase==='play'&&st.turn===seat&&!H.show?legal(st,seat):[];
+    const K=H.kontra||{k:0,by:[]};v.kontra={k:K.k,by:K.by.map(R)};v.kontraCan=H.phase==='play'&&!H.show&&kontraCan(st,seat,K.k);
     const rev=g.type!=='sau'||st.revealed||H.phase==='end';v.roles=[0,1,2,3].map(i=>A(i)===g.player?'Spieler':(rev&&g.type==='sau'&&A(i)===st.holder)?'Mitspieler':'');
     v.iAmHolder=g.type==='sau'&&st.holder===seat&&g.player!==seat;const knows=g.type!=='sau'||st.revealed||st.holder===seat;v.myPts=knows?teamPts(st,seat):st.pts[seat];v.knows=knows;
     if(H.phase==='end'&&st.tricks.length===st.nt){v.lastWinMe=st.tricks[st.nt-1].winner===seat;v.lastSuit=lastWinCard(st)>>3;}v.spruch=H.spruch||null;
     if(st.tricks.length){const t=st.tricks[st.tricks.length-1];v.last={cards:t.cards.map(x=>({s:R(x.s),c:x.c})),w:R(t.winner)};}
     if(H.res&&H.res.ramsch){v.res={ramsch:true,pts:[0,1,2,3].map(i=>H.res.pts[A(i)]),loser:H.res.loser<0?-1:R(H.res.loser),durch:H.res.durch<0?-1:R(H.res.durch),delta:H.res.delta[seat]};}
-    else if(H.res){const tp=teamPts(st,seat),me=onPT(st,seat);v.res={g:H.res.g,player:H.seats[g.player].name,tp,win:me?H.res.win:!H.res.win,schneider:H.res.schneider,schwarz:H.res.schwarz,delta:H.res.delta[seat]};}}
+    else if(H.res){const tp=teamPts(st,seat),me=onPT(st,seat);v.res={g:H.res.g,player:H.seats[g.player].name,tp,win:me?H.res.win:!H.res.win,schneider:H.res.schneider,schwarz:H.res.schwarz,k:H.res.k||0,delta:H.res.delta[seat]};}}
   return v;}
 function hostBroadcast(){const H=ON.H;if(!H)return;H.seats.forEach((x,s)=>{if(x.kind==='human'&&ON.conns[x.peer]){try{ON.conns[x.peer].send({t:'view',v:viewFor(s)});}catch(e){}}});
   ON.v=viewFor(0);renderOnline();}
@@ -705,18 +714,19 @@ function renderOnline(){const v=ON.v,room=$('o-room');if(v&&v.spruch&&v.spruch.i
       <div class="row" style="margin-top:8px"><button class="btn" id="oLeave">Tisch verlassen</button></div></div></div>`;return;}
   const g=v.game||{type:'sau',trump:2};
   const d={names:v.names,roles:v.roles||['','','',''],tricks:v.tricks||[0,0,0,0],counts:v.counts,turn:v.phase==='bid'?v.bidTurn:v.turn,trick:v.trick||[],win:v.win,
-    gname:v.gname?(v.game.type==='ramsch'?'Ramsch – die meisten Augen verlieren':v.gname+(v.game.player===0?' – du spielst':' – '+v.names[v.game.player]+' spielt')):'Ansagen …'};
+    gname:v.gname?(v.game.type==='ramsch'?'Ramsch – die meisten Augen verlieren':v.gname+(v.kontra&&v.kontra.k?' · '+KONTRA_TXT[v.kontra.k]:'')+(v.game.player===0?' – du spielst':' – '+v.names[v.game.player]+' spielt')):'Ansagen …'};
   const peek=ON.peek&&v.last;if(peek){d.trick=v.last.cards;d.win=v.last.w;}
   let side=`<div class="k">Tisch ${esc(v.code)} · Spiel ${v.round}</div>`;
   if(ON.lost)side+=`<div class="coach bad">Die Verbindung zum Tisch ist weg. <button class="btn" id="oRe">Neu verbinden</button></div>`;
   if(v.phase==='bid'||v.phase==='redeal'){side+=`<h3>Ansagen</h3><div class="coach info">${v.bids.map(b=>`${esc(v.names[b.s])}: <b>${esc(b.txt)}</b>`).join('<br>')||esc(v.names[v.leader])+' sagt zuerst an.'}${v.phase==='redeal'?'<br>Alle weiter – es wird neu gegeben.':''}</div>`;
     if(v.myBid)side+=auButtonsHTML({ph:v.auPh,best:v.best},v.hand,v.names);else if(v.phase==='bid')side+=`<div class="k">${esc(v.names[v.bidTurn])} überlegt …</div>`;}
   else if(v.phase==='play'){side+=`<h3>${esc(v.gname)}</h3>${v.iAmHolder?`<div class="k">Du hast die Rufsau – du spielst heimlich mit ${esc(v.names[v.game.player])}.</div>`:''}
+    ${kontraLine(v.kontra,v.names)}${kontraBtn(v.kontra,v.kontraCan,'oKontra')}
     <div class="k">${v.game.type==='ramsch'?'Deine Augen (wenig ist gut!)':v.knows?'Augen deiner Partei':'Deine Augen'}: <b style="color:var(--ink)">${v.myPts}</b></div><div class="coach ${ON.err&&v.turn===0?'bad':''}">${ON.err&&v.turn===0?ON.err:v.turn===0?'Du bist dran.':v.turn>0?esc(v.names[v.turn])+' ist dran …':'…'}</div>
     <div class="row"><button class="btn" id="oLast" ${v.last?'':'disabled'}>Letzter Stich</button></div>`;}
   else if(v.phase==='end'&&v.res.ramsch){const r=v.res;side+=`<h3>Ramsch</h3><table class="sb">${[0,1,2,3].map(i=>`<tr><td>${esc(v.names[i])}${r.loser===i?' – verliert':''}${r.durch===i?' – Durchmarsch':''}</td><td>${r.pts[i]} Augen</td></tr>`).join('')}</table>
     <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${v.lastWinMe&&!v.spruch?`<button class="btn spbtn" id="oSpruch">Letzter Stich mit ${SN[v.lastSuit]} – Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
-  else if(v.phase==='end'){const r=v.res;side+=`<h3>${r.win?'Gewonnen!':'Verloren.'}</h3><div class="score">${r.tp} : ${120-r.tp}</div><div class="k">${esc(r.player)}: ${esc(r.g)} · ${r.schwarz?'schwarz':r.schneider?'mit Schneider':'ohne Schneider'}</div>
+  else if(v.phase==='end'){const r=v.res;side+=`<h3>${r.win?'Gewonnen!':'Verloren.'}</h3><div class="score">${r.tp} : ${120-r.tp}</div><div class="k">${esc(r.player)}: ${esc(r.g)} · ${r.schwarz?'schwarz':r.schneider?'mit Schneider':'ohne Schneider'}${r.k?' · '+KONTRA_TXT[r.k]:''}</div>
     <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${v.lastWinMe&&!v.spruch?`<button class="btn spbtn" id="oSpruch">Letzter Stich mit ${SN[v.lastSuit]} – Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
   if(v.phase==='end'&&v.isHost)side+=cfgHTML(v);else side+=`<div class="k">${esc(cfgText(v.cfg))}</div>`;
   side+=`<div><div class="k" style="margin-bottom:4px">Stand</div><table class="sb">${v.score.map(s=>`<tr><td>${esc(s.name)}</td><td><b>${s.v>0?'+':''}${s.v}</b></td></tr>`).join('')}</table></div>
@@ -732,6 +742,7 @@ $('o-room').addEventListener('click',e=>{const b=e.target.closest('button');if(!
       const el=document.querySelector(`#o-hand [data-c="${b.dataset.c}"]`);if(el)el.classList.add('shake');}return;}
   if(b.dataset.ann){act({t:'ann',play:b.dataset.ann==='play'});return;}
   if(b.dataset.bid){act({t:'bid',b:parseBid(b.dataset.bid)});return;}
+  if(b.id==='oKontra'){act({t:'kontra'});return;}
   if(b.id==='oStart')act({t:'start'});if(b.id==='oSpruch')act({t:'spruch'});if(b.id==='oLeave')leaveTable();
   if(b.id==='oCopy')copy(ON.v.code,$('oCm'),'Kopiert.');
   if(b.id==='oRe'){const c=ON.code;leaveTable();$('oCode').value=c;joinTable();}

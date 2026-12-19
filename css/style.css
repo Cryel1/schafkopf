@@ -290,3 +290,5 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .lpshow.lphand{gap:4px}.lpshow.lphand .card{width:min(64px,11vw)}
 .lpshow.lphand{gap:3px}.lpshow.lphand .card{width:min(60px,9.6vw)}
 .lpopts .sel{border-color:var(--blue)!important;background:#e3edf8;box-shadow:0 0 0 2px var(--blue)}
+.kline{background:#fbe7e4;border-left:5px solid var(--bad);border-radius:8px;padding:6px 10px;font-size:15px;margin:6px 0}
+.kbtn{background:#fff;border:2px solid var(--bad);color:var(--bad);font-weight:800;min-height:48px;width:100%;margin-top:4px}

@@ -246,3 +246,15 @@ function auText(A,s,names){const a=A.anns.find(x=>x.s===s);if(!a)return'';
   const d=ds[ds.length-1];return d.b?(d.nz?'zieht nach: ':'')+gameName(d.b):d.nz?'lässt’s':'dann ned';}
 // Spielauswahl eines Bots in Runde 2 (null = „dann ned“)
 function auBot(A,s,hand){const b=botBid(hand);return b&&auAllowed(A,b)?b:null;}
+
+// ===== Kontra / Retour =====
+// Jeder darf, solange er selbst noch keine Karte gespielt hat (Jasons Regel, 19.12.). k: 0 = nichts, 1 = Kontra (Gegner), 2 = Retour (Spieler-Partei). Jede Stufe verdoppelt.
+function kontraCan(st,s,k){if(!st||st.game.type==='ramsch'||st.tricks.length||st.trick.some(x=>x.s===s))return false;return k===0?!onPT(st,s):k===1?onPT(st,s):false;}
+function kontraTop(g){const T=[];for(let c=0;c<32;c++)if(isTrump(c,g))T.push(c);return T.sort((a,b)=>tRank(b,g)-tRank(a,g));}
+// Bots sagen nur mit wirklich starkem Blatt Kontra bzw. Retour.
+function kontraBot(st,s,k){if(!kontraCan(st,s,k))return false;const g=st.game,h=st.hands[s],T=kontraTop(g),tr=h.filter(c=>isTrump(c,g)).length,top=T.slice(0,4).filter(c=>h.includes(c)).length,
+  saus=h.filter(c=>(c&7)===0&&!isTrump(c,g)).length,alone=g.type!=='sau';
+  if(k===0)return alone?(tr>=4&&top>=2&&saus>=1):(tr>=5&&top>=2&&saus>=1);
+  return s===g.player?(alone?(tr>=6&&top>=3):(tr>=6&&top>=3&&saus>=1)):(tr>=5&&top>=2);}
+const KONTRA_TXT=['','Kontra','Retour'];
+if(typeof module!=='undefined')Object.assign(module.exports,{kontraCan,kontraBot});
