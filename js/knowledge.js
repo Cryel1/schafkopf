@@ -6,6 +6,12 @@ const KQ={
   enwiki:{n:'Wikipedia (engl.): Schafkopf',u:'https://en.wikipedia.org/wiki/Schafkopf'},
   lang:{n:'Wikipedia (engl.): Schafkopf language',u:'https://en.wikipedia.org/wiki/Schafkopf_language'},
   pagat:{n:'pagat.com: Bavarian Schafkopf',u:'https://www.pagat.com/schafkopf/bavarian.html'},
+  bayblatt:{n:'Wikipedia: Bayerisches Blatt',u:'https://de.wikipedia.org/wiki/Bayerisches_Blatt'},
+  dtblatt:{n:'Wikipedia: Deutsches Blatt',u:'https://de.wikipedia.org/wiki/Deutsches_Blatt'},
+  unter:{n:'Wikipedia (engl.): Unter (playing card)',u:'https://en.wikipedia.org/wiki/Unter_(playing_card)'},
+  scharw:{n:'Wikipedia (engl.): Scharwenzel',u:'https://en.wikipedia.org/wiki/Scharwenzel'},
+  skschule:{n:'Schafkopfschule: Schafkopfregeln (2007)',u:'https://www.schafkopfschule.de/index.php/files/inhalte/dokumente/Spielen/Regeln/Schafkopfregeln-Aktuell-29.3.2007.pdf'},
+  bwb:{n:'Bayerisches Wörterbuch (BAdW): „Bums“',u:'https://publikationen.badw.de/de/bwb/a/3.747.pdf'},
   calc:{n:'nachgerechnet',u:''}};
 // trigger: start | trick | ober0..ober3 | sau | zehn | schmier | davon | end | schneider | schwarz | laufende | tip | trumpf | hand
 const KNOW=[
@@ -18,6 +24,8 @@ const KNOW=[
   {id:'g6',t:'g',on:'start',h:'Warum „Schafkopf“?',x:'So ganz genau weiß das keiner. Eine Idee: Die Striche der Kreide-Abrechnung ergaben am Ende das Bild eines Schafskopfs – belegt ist das für Bayern aber nicht. Die Geschichte, man habe auf Fassdeckeln („Schaff“) gespielt, lehnen Fachleute ab.',q:'dewiki'},
   {id:'g7',t:'g',on:'start',h:'Der Wenz war mal exotisch',x:'Heute gehört der Wenz zum Standard. 1974 wurde er aber noch als Sonderform beschrieben.',q:'enwiki'},
   {id:'g8',t:'g',on:'start',h:'Die Sau ist eigentlich ein Zweier',x:'Im deutschen Blatt gibt es gar kein echtes Ass. Die höchste Karte heißt „Daus“ – das war ursprünglich die Zwei. Die Einser sind schon im 16. Jahrhundert aus den deutschen Blättern verschwunden.',q:'pagat'},
+  {id:'g9',t:'g',on:'start',h:'Könige mit Turban',x:'Ende des 17. Jahrhunderts, während der Türkenkriege, bekamen Gras- und Eichel-König auf den bayerischen Karten Turbane statt Kronen. Der Gras-König trägt ihn bis heute.',q:'bayblatt'},
+  {id:'g10',t:'g',on:'start',h:'Schafkopf in Amerika',x:'Deutsche Auswanderer haben Schafkopf im 19. Jahrhundert in die USA mitgenommen. Dort heißt es „Sheepshead“ – Schafskopf auf Englisch.',q:'pagat'},
   // ---------- Sprache ----------
   {id:'s1',t:'s',on:'ober0',h:'„Der Alte“',x:'Der Eichel-Ober heißt am Tisch „der Alte“ (bairisch „da Oide“). Er ist der höchste Trumpf – an dem kommt keiner vorbei.',q:'lang'},
   {id:'s2',t:'s',on:'ober1',h:'„Der Blaue“',x:'Der Gras-Ober heißt „der Blaue“ oder „der Grüne“, je nach Gegend auch „Peterl“ oder „Jäger“.',q:'lang'},
@@ -28,7 +36,9 @@ const KNOW=[
   {id:'s7',t:'s',on:'zehn',h:'Der „Eisenbahner“',x:'Der Zehner wird manchmal „Eisenbahner“ genannt – vielleicht, weil die Zeichen wie Gleise nebeneinander liegen, vielleicht vom alten Namen „Banner“.',q:'pagat'},
   {id:'s8',t:'s',on:'schmier',h:'„Schmieren“',x:'Wer seinem Partner einen Stich mit viel Augen „auffüllt“ (Sau oder Zehner zugibt), der schmiert. Die dicken Karten heißen deshalb auch „Schmier“.',q:'lang'},
   {id:'s9',t:'s',on:'davon',h:'„Davonlaufen“',x:'Hat der Mitspieler vier oder mehr Karten der Ruffarbe (beim kurzen Blatt drei), darf er beim Ausspielen dieser Farbe „davonlaufen“: eine kleinere Karte spielen statt der gerufenen Sau.',q:'lang'},
-  {id:'s10',t:'s',on:'end',h:'„Bums“',x:'„Bums“ hört man am Tisch für das Verdoppeln – genauso wie „Stoß“, „Kontra“ oder „Spritze“. Und die Schellen-Sau heißt mancherorts auch „Bumbs“.',q:'lang'},
+  {id:'s10',t:'s',on:'end',h:'„Bums“',x:'„Bumbs“ ist ein Spitzname für die Schellen-Sau. Und in manchen Gegenden heißt „bumsen“ am Tisch auch: den Spielwert verdoppeln – sonst sagt man dazu „Stoß“, „Kontra“ oder „Spritzn“.',q:'bwb'},
+  {id:'s16',t:'s',on:'start',h:'Woher kommt der „Wenz“?',x:'„Wenzel“ ist ein alter Spitzname für den Unter – und Wenzel ist die Kurzform von Wenzeslaus. Beim Wenz sind nur die Unter Trumpf, daher der Name.',q:'unter'},
+  {id:'s17',t:'s',on:'start',h:'Woher kommt der „Geier“?',x:'„Geier“ ist auch ein Spitzname für den Ober. Beim Geier sind – passend dazu – nur die Ober Trumpf.',q:'pagat'},
   {id:'s11',t:'s',on:'laufende',h:'„Laufende“',x:'Laufende sind die höchsten Trümpfe ohne Lücke – vom Alten abwärts, beim Wenz vom Eichel-Unter. Jeder Laufende zählt bei der Abrechnung extra.',q:'lang'},
   {id:'s12',t:'s',on:'schneider',h:'„Schneider“',x:'Schneider ist, wer am Ende 30 Augen oder weniger hat. Der Spieler muss also mindestens 31 holen, um „schneiderfrei“ zu sein.',q:'lang'},
   {id:'s13',t:'s',on:'start',h:'„Spatz“',x:'Ein „Spatz“ ist eine einzelne, kleine Farbkarte – beim Solo oft die einzige Nicht-Trumpf-Karte auf der Hand.',q:'lang'},
