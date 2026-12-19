@@ -229,7 +229,9 @@ let BASE;
      ok(`${tag}: Spruch-Fenster zeigt 3 Sprüche`,w.open&&w.n===3,JSON.stringify(w));
      ok(`${tag}: ohne Schalter keine Freunde-Sprüche`,!/Jason|Linus|Nützel|Weggeradtket/.test(w.txt),w.txt);
      await noOverflow(page,tag,'Spruch-Fenster');if(!mobile)await page.screenshot({path:`/tmp/shot-${tag}-spruchwahl.png`});else await page.screenshot({path:`/tmp/shot-${tag}-spruchwahl.png`});
-     await page.evaluate(()=>document.querySelector('#sprWahl .sw-opt').click());await sleep(60);
+     await page.evaluate(()=>{window.__aud=[];HTMLMediaElement.prototype.play=function(){window.__aud.push(this.src);return Promise.resolve();};if(window.speechSynthesis)speechSynthesis.speak=()=>window.__aud.push('TTS');});
+     await page.evaluate(()=>document.querySelector('#sprWahl .sw-opt').click());await sleep(500);
+     const au=await page.evaluate(()=>window.__aud);ok(`${tag}: Spruch wird mit Rudolf-Audio gespielt`,au.length===1&&/audio\/\w+\.mp3$/.test(au[0]),JSON.stringify(au));
      const b=await page.evaluate(()=>({wahl:document.getElementById('sprWahl').hidden,bub:document.querySelector('#spruch .sp-bub b')&&document.querySelector('#spruch .sp-bub b').textContent,btn:!!document.getElementById('bSpruch')}));
      ok(`${tag}: Spruch gewählt -> Sprechblase, Knopf weg`,b.wahl&&b.bub&&!b.btn,JSON.stringify(b));
      await page.evaluate(()=>{document.getElementById('spruch').classList.remove('on');});}
