@@ -299,6 +299,7 @@ function laufende(st){const g=st.game;if(g.type==='ramsch'||g.type==='bettel')re
   const T=[];for(let c=0;c<32;c++)if(isTrump(c,g)&&c in own)T.push(c);T.sort((a,b)=>tRank(b,g)-tRank(a,g));if(!T.length)return 0;
   let n=0;const o=own[T[0]];while(n<T.length&&own[T[n]]===o)n++;const min=(g.type==='wenz'||g.type==='geier'||g.type==='fwenz'||g.type==='fgeier')?2:3;return n>=min?n:0;}
 // Tarif-Grundwert: Sauspiel, Hochzeit, Bettel wie Sauspiel; sonst wie Solo. Tout doppelt.
-function gameBase(g,T){return((g.type==='sau'||g.type==='hochzeit'||g.type==='bettel')?T.sau:T.solo)*(g.tout?2:1);}
+// Grundpreis ohne Tout – Tout verdoppelt am Ende den ganzen Betrag (wie Kontra).
+function gameBase(g,T){return(g.type==='sau'||g.type==='hochzeit'||g.type==='bettel')?T.sau:T.solo;}
 function soloType(g){return g.type!=='sau'&&g.type!=='hochzeit'&&g.type!=='ramsch';}
 if(typeof module!=='undefined')Object.assign(module.exports,{botBidX,hochzeitOK,hochzeitTake,hochzeitGive,laufende,gameBase,soloType,bettelChoice,X_NAMES,xOn,BETTEL_POS});
