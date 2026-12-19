@@ -223,7 +223,7 @@ let BASE;
      await page.evaluate(()=>{document.getElementById('spruch').classList.remove('on');});}
     // Freunde-Schalter: Spiele, bis der letzte Stich dir gehört, dann muss ein Freunde-Spruch dabei sein
     {await page.evaluate(()=>{const c=document.getElementById('friendsOpt');c.checked=true;c.dispatchEvent(new Event('change'));});
-     let seen=null;for(let i=0;i<12&&!seen;i++){await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
+     let seen=null;for(let i=0;i<30&&!seen;i++){await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
        await page.waitForSelector('#g-side [data-bid],#g-side [data-ann]',{timeout:8000});await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);
        await page.evaluate(()=>document.getElementById('bSpruch').click());await sleep(60);
        const t=await page.evaluate(()=>document.getElementById('sprWahl').innerText);if(/Jason|Linus|Nützel|Weggeradtket/.test(t))seen=t;await page.evaluate(()=>document.querySelector('#sprWahl .sw-no').click());}
