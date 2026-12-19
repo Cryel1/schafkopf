@@ -40,7 +40,7 @@ async function playGame(page,bidPolicy,maxSteps=600){
     await sleep(40);}
   throw new Error('Spiel endet nicht');}
 async function views(page,tag){
-  for(const v of ['start','training','challenge','advent','online','rangliste','regeln']){
+  for(const v of ['start','training','challenge','advent','online','rangliste','regeln','buch']){
     await page.goto(`${BASE}#${v}`);await sleep(150);
     ok(`${tag}: Ansicht ${v} sichtbar`,await page.evaluate(v=>document.getElementById('v-'+(v==='training'?'spiel':v))?.classList.contains('on')||document.getElementById('v-'+v)?.classList.contains('on'),v));
     await noOverflow(page,tag,v);}}

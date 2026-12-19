@@ -16,7 +16,7 @@ function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.comic).card(c);}
 function cardHTML(c,cls,tag,deck){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${deckCard(c,deck)}</${tag}>`;}
 
 /* ---------- Routing ---------- */
-const VIEWS=['start','lernen','training','challenge','advent','online','rangliste','regeln','spiel'];
+const VIEWS=['start','lernen','training','challenge','advent','online','rangliste','regeln','buch','spiel'];
 function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))v='start';
   if(v==='training'){if(!G||G.mode!=='training')newTraining();v='spiel';}
   if(v==='spiel'&&!G)v='start';
