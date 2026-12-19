@@ -99,8 +99,10 @@ function renderStart(){{const T=lpTotals();$('lpTileInfo').textContent=T.d?`${T.
 
 /* ---------- Lernpfad ---------- */
 let LERN=LS.get('sk-lern2',{});let LQ=null;if(location.search.includes('lptest')){window.__LQ=()=>LQ;window.__G=()=>G;}
-const lpOpen=n=>n===1||!!(LERN[n-1]&&LERN[n-1].done);
-function lpTotals(){let s=0,d=0;for(const k in LERN)if(LERN[k].done){d++;s+=LERN[k].stars||0;}return{s,d};}
+const lpOpen=n=>typeof n==='string'||n===1||!!(LERN[n-1]&&LERN[n-1].done);
+function lpTotals(){let s=0,d=0;for(const k in LERN)if(+k>0&&LERN[k].done){d++;s+=LERN[k].stars||0;}return{s,d};}
+function lpXTotals(){let s=0,d=0;for(const x of LPX){const r=LERN[x.id];if(r&&r.done){d++;s+=r.stars||0;}}return{s,d};}
+let lpTab='weg';
 function lpSave(n,stars){const o=LERN[n];if(stars>0&&(!o||!o.done||stars>(o.stars||0)))LERN[n]={done:true,stars,ts:o&&o.done?o.ts:Date.now()};LS.set('sk-lern2',LERN);syncPush();}
 function lpNext(){let n=1;while(n<=LP.length&&LERN[n]&&LERN[n].done)n++;return n;}
 function knowOptsHTML(){return Object.keys(KNOW_TOPICS).map(t=>`<label class="kopt"><input type="checkbox" data-know="${t}" ${KNOWP[t]?'checked':''}> ${KNOW_TOPICS[t]}</label>`).join('');}
@@ -108,7 +110,7 @@ $('lpKnow').addEventListener('change',e=>{const t=e.target.dataset.know;if(!t)re
 // Snack: erst passend zum Kapitel, dann irgendein noch nicht gesehener. Nichts doppelt.
 const lpSeen=new Set(LS.get('sk-know-seen-lp',[]));// eigener Speicher: Training „verbraucht“ keine Lernpfad-Snacks
 function lpSnack(ch){if(!(KNOWP.g||KNOWP.s||KNOWP.m))return null;const ok=k=>KNOWP[k.t]&&!lpSeen.has(k.id)&&k.id!=='m6';
-  const pref=KNOW.filter(k=>LP_CH[ch].snack.includes(k.id)&&ok(k)),pool=pref.length?pref:KNOW.filter(ok);if(!pool.length)return null;
+  const pref=KNOW.filter(k=>LP_CH[ch]&&LP_CH[ch].snack.includes(k.id)&&ok(k)),pool=pref.length?pref:KNOW.filter(ok);if(!pool.length)return null;
   const k=pool[0];lpSeen.add(k.id);LS.set('sk-know-seen-lp',[...lpSeen]);return{id:k.id,t:k.t,h:k.h,x:k.x,q:k.q};}
 function lpMapHTML(){const next=lpNext();let h='';const STEP=150,FOOT=200,HEAD=60;
   // Von unten nach oben: Station 1 ganz unten, das Festzelt oben. Der Weg läuft unten in der Mitte rein und oben in der Mitte raus.
@@ -123,13 +125,16 @@ function lpMapHTML(){const next=lpNext();let h='';const STEP=150,FOOT=200,HEAD=6
       h+=`<button class="lpn ${boss?'boss':''} ${L.game?'game':''} ${p&&p.done?'done':''} ${n===next?'next':''}" style="left:${x}%;top:${y}px" data-lp="${n}" ${open?'':'disabled'} aria-label="Level ${n}: ${esc(L.t)}${n===next?' – du bist hier':''}">${n===next?'<span class="here">Du bist hier</span>':''}<span class="dot"><span>${open?(boss?'★':n):'🔒'}</span></span><span class="st">${p&&p.done?starsTxt(p.stars):''}</span><span class="tt">${boss?'':n+' · '}${esc(L.t)}${L.game?' 🂡':''}</span></button>`;});
     h+=`<div class="lpsign"><i></i><i></i><div class="bd"><div class="k">Station ${ci+1}</div><h3>${esc(c.ort)}</h3><p>${esc(c.t)} – ${esc(c.d)}</p></div></div></section>`;}
   return `<div class="lpgoal"><b>Ziel: Spielfähig!</b><span>Ganz oben wartet deine Urkunde.</span></div>`+h;}
+function lpXHTML(){return `<div class="lpxhead"><h3>Zusatz-Spiele</h3><p>Weitere Spiele und Regeln zum Lernen – frei wählbar, in jeder Reihenfolge. Dein Lernweg bleibt, wie er ist. Im Training und am Online-Tisch sind die Zusatz-Spiele nur an, wenn du sie einschaltest.</p></div><div class="lpxgrid">${LPX.map(L=>{const p=LERN[L.id];return `<button class="lpxt ${p&&p.done?'done':''}" data-lpx="${L.id}"><span class="ic" aria-hidden="true">${L.ic}</span><b>${esc(L.t)}</b><span class="d">${esc(L.d)}</span><span class="st">${p&&p.done?starsTxt(p.stars):'<i>neu</i>'}</span></button>`;}).join('')}</div>`;}
 function renderLern(){const T=lpTotals();$('lpStars').textContent=T.s;$('lpLv').textContent=`${T.d}/${LP.length}`;$('lpMax').textContent=`von ${LP.length*3} Sternen`;$('lpKnow').innerHTML=knowOptsHTML();
-  $('lpPanel').classList.toggle('quiz',!!LQ);$('lpMap').hidden=!!LQ;$('lpQuiz').hidden=!LQ;$('lpUrk').hidden=!!LQ;
+  $('lpPanel').classList.toggle('quiz',!!LQ);const XT=lpTab==='x';$('lpTabs').hidden=!!LQ;$('lpMap').hidden=!!LQ||XT;$('lpX').hidden=!!LQ||!XT;$('lpQuiz').hidden=!LQ;$('lpUrk').hidden=!!LQ||XT;
+  {const X=lpXTotals();$('lpTabs').innerHTML=`<button class="btn ${XT?'':'pri'}" data-tab="weg" aria-pressed="${!XT}">Lernweg</button><button class="btn ${XT?'pri':''}" data-tab="x" aria-pressed="${XT}">Zusatz-Spiele${X.d?` · ${X.d}/${LPX.length}`:''}</button>`;}
   if(LQ){renderQuiz();return;}
   $('lpUrk').innerHTML=LERN[LP.length]&&LERN[LP.length].done?`<div class="urk"><div class="k">Urkunde</div><h3>Spielfähig!</h3><div class="nm">${esc(myName||'Du')}</div><p>hat den Schafkopf-Lernpfad mit allen ${LP.length} Leveln geschafft – ${T.s} von ${LP.length*3} Sternen.<br>Jetzt ab an den Tisch!</p><p class="mut">${new Date(LERN[LP.length].ts).toLocaleDateString('de-DE')}</p><button class="btn" id="lpPrint">Urkunde drucken</button></div>`:'';
+  if(XT){$('lpX').innerHTML=lpXHTML();return;}
   $('lpMap').innerHTML=lpMapHTML();
   const nb=$('lpMap').querySelector('.lpn.next')||$('lpMap').querySelector('.lpn');if(nb&&location.hash==='#lernen')setTimeout(()=>nb.scrollIntoView({block:'center'}),40);}
-function lpStart(n){if(!lpOpen(n))return;clearTimeout(timer);const L=LP[n-1];
+function lpStart(n){if(!lpOpen(n))return;clearTimeout(timer);const L=lpLv(n);
   LQ={n,les:L.les&&L.les.length?0:-1,qs:L.game?null:lpQuestions(n,SALT+':'+(LERN[n]?Date.now():0)),i:0,wrong:0,ans:null,end:false};
   if(LQ.les<0&&L.game){LQ=null;lpStartGame(n);return;}
   if(location.hash!=='#lernen'){LQ.keep=true;location.hash='#lernen';}else renderLern();window.scrollTo(0,0);}
@@ -144,7 +149,7 @@ function lpShowHTML(Q){let h='';
   else if(!Q.trick)h+=lpCardsHTML(Q.cards||[]);
   if(Q.trick&&!Q.hand&&Q.opts[0].c!==undefined)h+='<div class="lplab">Deine Karten:</div>';
   return h;}
-function renderQuiz(){const Q=LQ,L=LP[Q.n-1];let h=`<div class="lpq"><div class="k">${esc(LP_CH[L.c].ort)} · Level ${Q.n} · ${esc(L.t)}</div>`;
+function renderQuiz(){const Q=LQ,L=lpLv(Q.n),XL=typeof Q.n==='string';let h=`<div class="lpq"><div class="k">${XL?'Zusatz-Spiele':esc(LP_CH[L.c].ort)+' · Level '+Q.n} · ${esc(L.t)}</div>`;
   if(Q.les>=0){const S=L.les[Q.les],last=Q.les+1>=L.les.length;
     h+=`<div class="lpslide"><h3>${esc(S.h)}</h3><p>${S.x}</p>${lpCardsHTML(S.cards||[])}${S.sp&&KNOWP.s?`<div class="know k-s"><div class="kt">Sprache</div>${esc(S.sp)}</div>`:''}</div>
       <div class="row"><button class="btn pri" id="lpLes">${last?(L.game?'Los, spielen!':'Los geht’s mit den Fragen'):'Weiter'}</button>${Q.les>0?'<button class="btn" id="lpLesBack">Zurück</button>':''}<button class="btn" id="lpMapB">Zur Karte</button></div>
@@ -152,7 +157,7 @@ function renderQuiz(){const Q=LQ,L=LP[Q.n-1];let h=`<div class="lpq"><div class=
     $('lpQuiz').innerHTML=h;return;}
   if(Q.end){const st=lpStars(Q.n,Q.wrong),tot=Q.qs.length;
     h+=`<div class="lpres"><h3>${st?'Geschafft!':'Knapp daneben'}</h3><div class="stars" aria-label="${st} von 3 Sternen">${starsTxt(st)}</div><p>${tot-Q.wrong} von ${tot} richtig.${st?'':' Für das nächste Level brauchst du mindestens '+Math.ceil(tot*2/3)+' richtige. Probier’s gleich nochmal – die Fragen sind jedes Mal ein bisschen anders.'}</p></div>${Q.snack?knowHTML(Q.snack):''}
-      <div class="row" style="justify-content:center">${st&&Q.n<LP.length?'<button class="btn pri" id="lpNext">Nächstes Level</button>':''}<button class="btn ${st?'':'pri'}" id="lpAgain">Nochmal</button><button class="btn" id="lpMapB">Zur Karte</button></div></div>`;
+      <div class="row" style="justify-content:center">${st&&!XL&&Q.n<LP.length?'<button class="btn pri" id="lpNext">Nächstes Level</button>':''}${st&&XL&&L.xk?`<button class="btn pri" id="lpXTry">${L.xk==='lauf'?'Im Training mitzählen':'Im Training ausprobieren'}</button>`:''}<button class="btn ${st&&!(XL&&L.xk)?'':st?'':'pri'}" id="lpAgain">Nochmal</button><button class="btn" id="lpMapB">${XL?'Zur Übersicht':'Zur Karte'}</button></div></div>`;
     $('lpQuiz').innerHTML=h;return;}
   const q=Q.qs[Q.i],cardsOpt=q.opts[0].c!==undefined;
   h+=`<div class="lpbar" role="progressbar" aria-valuemin="0" aria-valuemax="${Q.qs.length}" aria-valuenow="${Q.i}"><i style="width:${Q.i/Q.qs.length*100}%"></i></div><div class="k">Frage ${Q.i+1} von ${Q.qs.length}</div><p class="qq">${esc(q.q)}</p>${lpShowHTML(q)}
@@ -162,9 +167,12 @@ function renderQuiz(){const Q=LQ,L=LP[Q.n-1];let h=`<div class="lpq"><div class=
   if(Q.ans!==null){const r=q.multi?Q.ans===1:q.ok.includes(Q.ans);h+=`<div class="coach ${r?'good':'bad'} lpwhy">${r?'<b class="c-ok">✓ Richtig!</b>':'<b class="c-bad">✗ Leider nicht.</b>'} ${esc(q.why)}</div><div class="row" style="margin-top:10px"><button class="btn pri" id="lpGo">${Q.i+1<Q.qs.length?'Weiter':'Auswertung'}</button></div>`;}
   $('lpQuiz').innerHTML=h+'</div>';
   if(Q.ans!==null){const g=$('lpGo');if(g)g.focus({preventScroll:true});}}
+$('lpTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;lpTab=b.dataset.tab;renderLern();});
+$('lpX').addEventListener('click',e=>{const b=e.target.closest('[data-lpx]');if(b)lpStart(b.dataset.lpx);});
 $('lpMap').addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(b&&!b.disabled)lpStart(+b.dataset.lp);});
 $('lpUrk').addEventListener('click',e=>{if(e.target.id==='lpPrint'){document.body.classList.add('print-urk');window.print();setTimeout(()=>document.body.classList.remove('print-urk'),500);}});
-$('lpQuiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!LQ)return;const Q=LQ,L=LP[Q.n-1];
+$('lpQuiz').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!LQ)return;const Q=LQ,L=lpLv(Q.n);
+  if(b.id==='lpXTry'){XTRA[L.xk]=true;if(L.xk==='fwenz')XTRA.fgeier=true;LS.set('sk-extra',XTRA);LQ=null;G=null;location.hash='#training';return;}
   if(b.id==='lpLes'){if(Q.les+1<L.les.length)Q.les++;else if(L.game){lpStartGame(Q.n);return;}else Q.les=-1;renderQuiz();window.scrollTo(0,0);return;}
   if(b.id==='lpLesBack'){Q.les=Math.max(0,Q.les-1);renderQuiz();return;}
   if(b.dataset.a!==undefined&&Q.ans===null&&Q.qs[Q.i].multi){const q=Q.qs[Q.i],a=+b.dataset.a,none=q.opts.length-1;Q.sel=Q.sel||[];
@@ -450,8 +458,8 @@ musicBtn();
 $('voiceOpt').checked=voicePref;$('voiceOpt').addEventListener('change',e=>{voicePref=e.target.checked;LS.set('sk-voice',voicePref);});
 
 /* ---------- Sprüche am Spielende ---------- */
-let friendsPref=LS.get('sk-friends',false);
-$('friendsOpt').checked=friendsPref;$('friendsOpt').addEventListener('change',e=>{friendsPref=e.target.checked;LS.set('sk-friends',friendsPref);if(G&&G.spr)G.spr=null;});
+let friendsPref=LS.get('sk-spr-friends',false)===true;
+$('friendsOpt').checked=friendsPref;$('friendsOpt').addEventListener('change',e=>{friendsPref=e.target.checked;LS.set('sk-spr-friends',friendsPref);if(G&&G.spr)G.spr=null;});
 /* Beste Gerätestimme: natürliche/neuronale deutsche Stimmen zuerst, österreichisch (näher am Bairischen) leicht bevorzugt. */
 let bestVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices().filter(v=>/^de\b|^de[-_]/i.test(v.lang));if(!vs.length)return;
@@ -536,7 +544,7 @@ async function syncGet(code){const r=await fetch(`${FB.db}/sync/${code}.json?aut
   const j=await r.json();if(!j||typeof j.p!=='string')return null;const d=JSON.parse(j.p);return d&&typeof d==='object'?d:null;}
 async function syncPut(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify(syncPayload())});if(!r.ok)throw new Error('net');}
 function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);saveStore('advent');saveStore('challenge');
-  for(const k in d.l2||{}){const r=d.l2[k],n=+k;if(!r||!r.done||!(n>=1&&n<=LP.length))continue;const l=LERN[n],st=Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
+  for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
   if(!myName&&d.n){myName=String(d.n).slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;}}
 async function syncPull(){if(!SYNC.code)return;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);if(d)syncApply(d);await syncPut(SYNC.code);SYNC.status='ok';}catch(e){SYNC.status='err';}
   renderSync();if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
