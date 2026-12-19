@@ -477,7 +477,7 @@ let sprAudio=null;
 function speakSpruch(x){if(!voicePref)return;
   const tts=()=>{if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance((SPR_SAY[x.k]||x.t).replace(/–/g,','));
     u.lang=bestVoice?bestVoice.lang:'de-DE';if(bestVoice)u.voice=bestVoice;u.rate=.95;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),350);}catch(e){}};
-  if(window.SPR_AUDIO&&SPR_AUDIO[x.k]){try{if(sprAudio)sprAudio.pause();sprAudio=new Audio('audio/'+x.k+'.mp3');sprAudio.play().catch(tts);}catch(e){tts();}}else tts();}
+  if(typeof SPR_AUDIO!=='undefined'&&SPR_AUDIO[x.k]){try{if(sprAudio)sprAudio.pause();sprAudio=new Audio('audio/'+x.k+'.mp3');sprAudio.play().catch(tts);}catch(e){tts();}}else tts();}
 /* Audios einmal vorladen, damit sie offline aus dem Speicher des Service Workers kommen. */
 (function warmAudio(){const ks=Object.keys(SPR_AUDIO);if(!ks.length||!('serviceWorker' in navigator))return;const v='sk-audio-warm',tag=ks.length+':'+(SPR_AUDIO._v||1);if(LS.get(v,'')===tag)return;
   setTimeout(async()=>{try{for(const k of ks)if(k[0]!=='_')await fetch('audio/'+k+'.mp3');LS.set(v,tag);}catch(e){}},8000);})();
