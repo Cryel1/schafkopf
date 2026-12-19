@@ -335,7 +335,7 @@ function endHTML(){const st=G.st,r=result(st);let h;
   else{const tp=teamPts(st,0),me=onPT(st,0),win=me?r.win:!r.win;
   h=`<h3>${win?'Gewonnen!':'Verloren.'}</h3><div class="score">${tp} : ${120-tp}</div><div class="k">${gameName(st.game)} · ${r.schwarz?'Schwarz!':r.schneider?'mit Schneider':'ohne Schneider'}${G.kontra&&G.kontra.k?' · '+KONTRA_TXT[G.kontra.k]:''}</div>${G.mode!=='fixed'?abrechnung(st,G.kontra,0):''}`;}
   if(G.mode==='fixed'){const s=G.score;h+=`<div class="stars" aria-label="${s.stars} von 3 Sternen">${starsTxt(s.stars)}</div><table class="brk">${s.parts.map(p=>`<tr><td>${p[0]} <span class="mut">${p[1]}</span></td><td>+${p[2]}</td></tr>`).join('')}<tr><td><b>Gesamt</b></td><td><b>${s.pts}</b></td></tr></table>${G.scored?'':'<div class="k">Übung – zählt nicht für die Rangliste.</div>'}`;}
-  if(st.tricks[st.tricks.length-1].winner===0){const sc=lastWinCard(st)>>3;h+=`<button class="btn spbtn" id="bSpruch" data-s="${sc}">Letzter Stich mit ${SN[sc]} – Spruch raushauen!</button>`;}
+  if(!G.sprDone)h+=`<button class="btn spbtn" id="bSpruch">Spruch raushauen!</button>`;
   const dec=G.dec;
   h+=`<div class="k">Auswertung: ${dec.filter(d=>d.r==='ok').length} von ${dec.length} Entscheidungen richtig</div><ul class="dec">${dec.map(d=>`<li><b>Stich ${d.t}:</b> ${esc(cardName(d.c))} ${d.r==='ok'?'<span class="c-ok">✓</span>':`– besser ${esc(cardName(d.best))} <span class="${d.r==='near'?'c-near':'c-bad'}">(${d.r==='near'?'knapp':'✗'})</span>`}${d.wc!==undefined?` <span class="mut">${Math.round(d.wc*100)} %${d.r!=='ok'?' statt '+Math.round(d.wb*100)+' %':''}</span>`:''}${d.r!=='ok'&&d.why?`<br><span class="mut">${d.why}</span>`:''}</li>`).join('')||'<li>Keine echten Entscheidungen in diesem Spiel.</li>'}</ul>`;
   if(G.mode==='lern')h+=`<div class="stars" aria-label="${G.score.stars} von 3 Sternen">${starsTxt(G.score.stars)}</div><div class="k">${G.score.stars?'Level geschafft!':'Um das Level zu schaffen, musst du gewinnen. Probier’s nochmal – nimm ruhig Tipps.'}</div>`;
@@ -350,7 +350,7 @@ $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.id==='bKnowX'){G.know=null;render();return;}
   if(b.id==='bKontra'&&G.kontra&&kontraCan(G.st,0,G.kontra.k)){G.kontra.k++;G.kontra.by.push(0);render();return;}
   if(b.dataset.bid){userDecl(parseBid(b.dataset.bid));return;}
-  if(b.dataset.deck!==undefined){LS.set('sk-short',b.dataset.deck==='1');const fb=G.fb;newTraining();G.fb=fb;render();return;}if(b.id==='bSpruch'){showSpruch(+b.dataset.s,'');return;}if(b.id==='bBidTip'){G.bidTip=true;render();}if(b.id==='bTip')showTip();if(b.id==='bLast')showLast();if(b.id==='bNew'){newTraining();render();}
+  if(b.dataset.deck!==undefined){LS.set('sk-short',b.dataset.deck==='1');const fb=G.fb;newTraining();G.fb=fb;render();return;}if(b.id==='bSpruch'){trainSpruch();return;}if(b.id==='bBidTip'){G.bidTip=true;render();}if(b.id==='bTip')showTip();if(b.id==='bLast')showLast();if(b.id==='bNew'){newTraining();render();}
   if(b.id==='bBack'){clearTimeout(timer);location.hash='#'+G.kind;}if(b.id==='bRank')location.hash='#rangliste';
   if(G.mode==='lern'){if(b.id==='bNext')lpStart(G.key+1);if(b.id==='bRetry')lpStartGame(G.key);return;}
   if(b.id==='bNext')startFixed('challenge',G.key+1);
@@ -420,16 +420,44 @@ $('bMusic').addEventListener('click',()=>{musicPref=!musicPref;if(musicPref)MUSI
 musicBtn();
 $('voiceOpt').checked=voicePref;$('voiceOpt').addEventListener('change',e=>{voicePref=e.target.checked;LS.set('sk-voice',voicePref);});
 
-/* ---------- Sprüche zum letzten Stich ---------- */
-const SPRUECHE=['Jason! Jason!','Lini, Linus rollt dich weg!','Döp, döp, döp – Basti Nützel!','Weggeradtket!'];
+/* ---------- Sprüche am Spielende ---------- */
+let friendsPref=LS.get('sk-friends',false);
+$('friendsOpt').checked=friendsPref;$('friendsOpt').addEventListener('change',e=>{friendsPref=e.target.checked;LS.set('sk-friends',friendsPref);if(G&&G.spr)G.spr=null;});
+/* Beste Gerätestimme: natürliche/neuronale deutsche Stimmen zuerst, österreichisch (näher am Bairischen) leicht bevorzugt. */
+let bestVoice=null;
+function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices().filter(v=>/^de\b|^de[-_]/i.test(v.lang));if(!vs.length)return;
+  const sc=v=>(/natural|neural/i.test(v.name)?8:0)+(/online/i.test(v.name)?4:0)+(/premium|enhanced|verbessert/i.test(v.name)?5:0)+(/google/i.test(v.name)?3:0)+(/AT$/i.test(v.lang)?2:0)+(v.localService?0:1);
+  bestVoice=vs.slice().sort((a,b)=>sc(b)-sc(a))[0];}
+if(window.speechSynthesis){pickVoice();try{speechSynthesis.addEventListener('voiceschanged',pickVoice);}catch(e){}}
+const SPR_SAY={'f3':'Weg geradtket!'};
+let sprAudio=null;
+function speakSpruch(x){if(!voicePref)return;
+  const tts=()=>{if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance((SPR_SAY[x.k]||x.t).replace(/–/g,','));
+    u.lang=bestVoice?bestVoice.lang:'de-DE';if(bestVoice)u.voice=bestVoice;u.rate=.95;u.pitch=1;setTimeout(()=>speechSynthesis.speak(u),350);}catch(e){}};
+  if(window.SPR_AUDIO&&SPR_AUDIO[x.k]){try{if(sprAudio)sprAudio.pause();sprAudio=new Audio('audio/'+x.k+'.mp3');sprAudio.play().catch(tts);}catch(e){tts();}}else tts();}
 let spruchTimer=null;
-function showSpruch(s,who){const el=$('spruch');
-  el.innerHTML=`<div class="sp-in"><div class="sp-card">${cardHTML(s*8+2,'','div','comic')}</div><div class="sp-bub" style="border-color:${SUITCOL[s]}">${who?`<small>${esc(who)}:</small>`:''}<b>${esc(SPRUECHE[s])}</b></div></div>`;
-  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');MUSIC.jingle();
-  if(voicePref&&window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(SPRUECHE[s].replace('–',',').replace('Weggeradtket','Weg geradtket'));u.lang='de-DE';u.rate=1.05;u.pitch=1.15;setTimeout(()=>speechSynthesis.speak(u),350);}catch(e){}}
+function showSpruch(k,who){const x=SPR_ALL[k];if(!x)return;const el=$('spruch');closeSprWahl();
+  const col=x.s>=0?SUITCOL[x.s]:'var(--gold2)';
+  el.innerHTML=`<div class="sp-in">${x.s>=0?`<div class="sp-card">${cardHTML(x.s*8+2,'','div','comic')}</div>`:''}<div class="sp-bub" style="border-color:${col}">${who?`<small>${esc(who)}:</small>`:''}<b>${esc(x.t)}</b></div></div>`;
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');MUSIC.jingle();speakSpruch(x);
   clearTimeout(spruchTimer);spruchTimer=setTimeout(()=>el.classList.remove('on'),4200);}
 $('spruch').addEventListener('click',()=>$('spruch').classList.remove('on'));
+/* Auswahlfenster: drei Sprüche, einer wird angetippt. onPick(k) */
+let sprCb=null;
+function openSprWahl(list,onPick){sprCb=onPick;const el=$('sprWahl');
+  el.innerHTML=`<div class="sw-box" role="dialog" aria-modal="true" aria-labelledby="swT"><h3 id="swT">Welchen Spruch haust raus?</h3>${list.map(x=>`<button class="btn sw-opt" data-k="${x.k}"${x.s>=0?` style="border-left:8px solid ${SUITCOL[x.s]}"`:''}>${esc(x.t)}</button>`).join('')}<button class="btn sw-no" data-k="">Lieber ned</button></div>`;
+  el.hidden=false;const f=el.querySelector('.sw-opt');if(f)f.focus();}
+function closeSprWahl(){const el=$('sprWahl');if(el)el.hidden=true;sprCb=null;}
+$('sprWahl').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(e.target.id==='sprWahl'||(b&&!b.dataset.k)){closeSprWahl();return;}if(!b)return;const cb=sprCb;closeSprWahl();if(cb)cb(b.dataset.k);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sprWahl').hidden)closeSprWahl();});
 function lastWinCard(st){const t=st.tricks[st.tricks.length-1];return t.cards.find(x=>x.s===t.winner).c;}
+/* Lage am Spielende aus Sicht von Platz `seat` (für die Spruch-Auswahl). */
+function sprSit(st,seat){const r=result(st),last=st.tricks[st.tricks.length-1].winner===seat;
+  if(r.ramsch)return{ram:true,ramLose:r.loser===seat,durch:r.durch===seat,last};
+  const win=onPT(st,seat)?r.win:!r.win;return{win,schneider:!!r.schneider,schwarz:!!r.schwarz,last};}
+function trainSpruch(){const st=G.st;if(!st||G.sprDone)return;
+  if(!G.spr){const o=sprSit(st,0);G.spr=sprPick(o,Math.random,friendsPref&&o.last?lastWinCard(st)>>3:-1);}
+  openSprWahl(G.spr,k=>{G.sprDone=true;showSpruch(k,'');render();});}
 
 /* ---------- Live-Rangliste (Firebase Realtime Database, anonyme Anmeldung) ---------- */
 const FB={key:'AIzaSyD9eQ0sXLdTuVtW-dqfFNfk8dcDPiU8pt8',db:'https://schafkopf-rangliste-default-rtdb.europe-west1.firebasedatabase.app'};
@@ -628,13 +656,14 @@ function hostAct(s,d){const H=ON.H;
   else if(d.t==='start'&&s===0&&(H.phase==='lobby'||H.phase==='end'))startRound();
   else if(d.t==='cfg'&&s===0&&(H.phase==='lobby'||H.phase==='end')){const c=d.cfg||{},n=(x,def)=>{x=Math.round(+x);return isFinite(x)&&x>=0&&x<=10000?x:def;};
     H.cfg={short:!!c.short,ramsch:c.ramsch!==false,t:{sau:n(c.t&&c.t.sau,10),solo:n(c.t&&c.t.solo,50),sch:n(c.t&&c.t.sch,10),ram:n(c.t&&c.t.ram,10)}};LS.set('sk-tblcfg',H.cfg);hostBroadcast();}
-  else if(d.t==='spruch'&&H.phase==='end'&&H.st&&H.st.tricks.length===H.st.nt&&H.st.tricks[H.st.nt-1].winner===s&&!H.spruch){H.spruch={id:Date.now(),s:lastWinCard(H.st)>>3,name:H.seats[s].name};hostBroadcast();}}
+  else if(d.t==='spruch'&&H.phase==='end'&&H.st&&H.st.tricks.length===H.st.nt&&!(H.sprUsed||[]).includes(s)){const x=SPR_ALL[d.k];
+    if(x&&(x.g!=='friend'||(H.st.tricks[H.st.nt-1].winner===s&&(lastWinCard(H.st)>>3)===x.s))){(H.sprUsed=H.sprUsed||[]).push(s);H.spruch={id:Date.now(),k:x.k,s:x.s>=0?x.s:undefined,name:H.seats[s].name};hostBroadcast();}}}
 function sanBid(b,hand){if(!b)return null;const r={type:b.type,trump:b.trump|0,called:b.called|0};
   if(r.type==='sau'){if(!callable(hand).includes(r.called))return null;return{type:'sau',trump:2,called:r.called,rank:1};}
   if(r.type==='wenz'||r.type==='geier')return{type:r.type,trump:-1,rank:2};
   if(r.type==='solo'&&r.trump>=0&&r.trump<4)return{type:'solo',trump:r.trump,rank:2};return null;}
 function startRound(){const H=ON.H;H.dealer=(H.dealer+1)%4;H.leader=(H.dealer+1)%4;H.round++;
-  H.hands=deal(mulberry32((Date.now()^Math.floor(Math.random()*1e9))>>>0),H.cfg.short);H.au=auNew(H.leader,H.seats.map((x,i)=>x.kind!=='bot'?i:-1).filter(i=>i>=0));H.spruch=null;H.phase='bid';H.st=null;H.show=null;H.res=null;hostTick();}
+  H.hands=deal(mulberry32((Date.now()^Math.floor(Math.random()*1e9))>>>0),H.cfg.short);H.au=auNew(H.leader,H.seats.map((x,i)=>x.kind!=='bot'?i:-1).filter(i=>i>=0));H.spruch=null;H.sprUsed=[];H.phase='bid';H.st=null;H.show=null;H.res=null;hostTick();}
 function auctionAfter(){const H=ON.H,A=H.au;
   if(A.ph==='done'){
     if(!A.best&&!H.cfg.ramsch){H.phase='redeal';H.log.unshift({txt:'Alle sagen „weiter“ – neu gegeben.'});hostBroadcast();clearTimeout(ON.timer);ON.timer=setTimeout(startRound,1600);return;}
@@ -672,7 +701,7 @@ function viewFor(seat){const H=ON.H,A=i=>(i+seat)%4,R=s=>(s-seat+4)%4;
     const K=H.kontra||{k:0,by:[]};v.kontra={k:K.k,by:K.by.map(R)};v.kontraCan=H.phase==='play'&&!H.show&&kontraCan(st,seat,K.k);
     const rev=g.type!=='sau'||st.revealed||H.phase==='end';v.roles=[0,1,2,3].map(i=>A(i)===g.player?'Spieler':(rev&&g.type==='sau'&&A(i)===st.holder)?'Mitspieler':'');
     v.iAmHolder=g.type==='sau'&&st.holder===seat&&g.player!==seat;const knows=g.type!=='sau'||st.revealed||st.holder===seat;v.myPts=knows?teamPts(st,seat):st.pts[seat];v.knows=knows;
-    if(H.phase==='end'&&st.tricks.length===st.nt){v.lastWinMe=st.tricks[st.nt-1].winner===seat;v.lastSuit=lastWinCard(st)>>3;}v.spruch=H.spruch||null;
+    if(H.phase==='end'&&st.tricks.length===st.nt){v.lastWinMe=st.tricks[st.nt-1].winner===seat;v.lastSuit=lastWinCard(st)>>3;}v.spruch=H.spruch||null;v.sprUsed=(H.sprUsed||[]).includes(seat);
     if(st.tricks.length){const t=st.tricks[st.tricks.length-1];v.last={cards:t.cards.map(x=>({s:R(x.s),c:x.c})),w:R(t.winner)};}
     if(H.res&&H.res.ramsch){v.res={ramsch:true,pts:[0,1,2,3].map(i=>H.res.pts[A(i)]),loser:H.res.loser<0?-1:R(H.res.loser),durch:H.res.durch<0?-1:R(H.res.durch),delta:H.res.delta[seat]};}
     else if(H.res){const tp=teamPts(st,seat),me=onPT(st,seat);v.res={g:H.res.g,player:H.seats[g.player].name,tp,win:me?H.res.win:!H.res.win,schneider:H.res.schneider,schwarz:H.res.schwarz,k:H.res.k||0,delta:H.res.delta[seat]};}}
@@ -693,6 +722,10 @@ async function joinTable(){if(needName())return;const code=$('oCode').value.trim
 function normView(v){v=v||{};for(const k of['bids','trick','legal','log','tricks','counts','hand','seatList','score'])if(!Array.isArray(v[k]))v[k]=v[k]&&typeof v[k]==='object'?Object.values(v[k]):[];
   if(!Array.isArray(v.roles))v.roles=['','','',''];if(v.last&&!Array.isArray(v.last.cards))v.last.cards=Object.values(v.last.cards||{});
   if(v.res&&v.res.pts&&!Array.isArray(v.res.pts))v.res.pts=Object.values(v.res.pts);return v;}
+function onlineSpruch(){const v=ON.v;if(!v||v.phase!=='end'||!v.res||v.sprUsed)return;
+  if(!ON.spr){const r=v.res,o=r.ramsch?{ram:true,ramLose:r.loser===0,durch:r.durch===0,last:!!v.lastWinMe}:{win:!!r.win,schneider:!!r.schneider,schwarz:!!r.schwarz,last:!!v.lastWinMe};
+    ON.spr=sprPick(o,Math.random,friendsPref&&v.lastWinMe?v.lastSuit:-1);}
+  openSprWahl(ON.spr,k=>act({t:'spruch',k}));}
 function act(d){if(ON.role==='host')hostAct(0,d);else if(ON.conn)ON.conn.send(d);}
 function leaveTable(){clearTimeout(ON.timer);try{ON.peer&&ON.peer.destroy();}catch(e){}Object.assign(ON,{role:null,peer:null,conn:null,conns:{},v:null,H:null,lost:false});renderOnline();oMsg('Du hast den Tisch verlassen.');}
 
@@ -706,7 +739,7 @@ function cfgHTML(v){const c=v.cfg;if(!v.isHost)return `<div class="note" style="
    ${num('cfSau',c.t.sau,'Sauspiel')}${num('cfSolo',c.t.solo,'Solo, Wenz, Geier')}${num('cfSch',c.t.sch,'Zuschlag Schneider / Schwarz')}${num('cfRam',c.t.ram,'Ramsch (Verlierer zahlt jedem)')}</div>
    <p class="k" style="margin:6px 0 0">Beträge zum Beispiel in Cent. Änderungen gelten ab dem nächsten Spiel.</p></details>`;}
 function sendCfg(){const g=id=>$(id)&&$(id).value;act({t:'cfg',cfg:{short:g('cfShort')==='1',ramsch:g('cfRamsch')!=='0',t:{sau:g('cfSau'),solo:g('cfSolo'),sch:g('cfSch'),ram:g('cfRam')}}});}
-function renderOnline(){const v=ON.v,room=$('o-room');if(v&&v.spruch&&v.spruch.id!==ON.lastSpruch){ON.lastSpruch=v.spruch.id;showSpruch(v.spruch.s,v.spruch.name);}$('o-lobby').hidden=!!v;room.hidden=!v;if(!v)return;
+function renderOnline(){const v=ON.v,room=$('o-room');if(!v||v.phase!=='end')ON.spr=null;if(v&&v.spruch&&v.spruch.id!==ON.lastSpruch){ON.lastSpruch=v.spruch.id;showSpruch(v.spruch.k||('f'+v.spruch.s),v.spruch.name);}$('o-lobby').hidden=!!v;room.hidden=!v;if(!v)return;
   if(v.phase==='lobby'){room.innerHTML=`<div class="olob"><div class="panel"><h3 style="font-size:24px">Euer Tisch</h3><p class="mut" style="margin-top:0">Schick diesen Code in eure Gruppe:</p><div class="bigcode">${esc(v.code)}</div>
       <div class="row" style="margin-top:10px"><button class="btn" id="oCopy">Code kopieren</button></div><div class="msg mut" id="oCm"></div></div>
       <div class="panel"><h3 style="font-size:24px">Am Tisch</h3><ul class="seatl">${v.seatList.map(s=>`<li><span><b>${esc(s.name)}</b>${s.me?' (du)':''}</span><span class="mut">${s.kind==='bot'?'Bot':s.kind==='host'?'Gastgeber':'dabei'}</span></li>`).join('')}</ul>
@@ -725,9 +758,9 @@ function renderOnline(){const v=ON.v,room=$('o-room');if(v&&v.spruch&&v.spruch.i
     <div class="k">${v.game.type==='ramsch'?'Deine Augen (wenig ist gut!)':v.knows?'Augen deiner Partei':'Deine Augen'}: <b style="color:var(--ink)">${v.myPts}</b></div><div class="coach ${ON.err&&v.turn===0?'bad':''}">${ON.err&&v.turn===0?ON.err:v.turn===0?'Du bist dran.':v.turn>0?esc(v.names[v.turn])+' ist dran …':'…'}</div>
     <div class="row"><button class="btn" id="oLast" ${v.last?'':'disabled'}>Letzter Stich</button></div>`;}
   else if(v.phase==='end'&&v.res.ramsch){const r=v.res;side+=`<h3>Ramsch</h3><table class="sb">${[0,1,2,3].map(i=>`<tr><td>${esc(v.names[i])}${r.loser===i?' – verliert':''}${r.durch===i?' – Durchmarsch':''}</td><td>${r.pts[i]} Augen</td></tr>`).join('')}</table>
-    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${v.lastWinMe&&!v.spruch?`<button class="btn spbtn" id="oSpruch">Letzter Stich mit ${SN[v.lastSuit]} – Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
+    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
   else if(v.phase==='end'){const r=v.res;side+=`<h3>${r.win?'Gewonnen!':'Verloren.'}</h3><div class="score">${r.tp} : ${120-r.tp}</div><div class="k">${esc(r.player)}: ${esc(r.g)} · ${r.schwarz?'schwarz':r.schneider?'mit Schneider':'ohne Schneider'}${r.k?' · '+KONTRA_TXT[r.k]:''}</div>
-    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${v.lastWinMe&&!v.spruch?`<button class="btn spbtn" id="oSpruch">Letzter Stich mit ${SN[v.lastSuit]} – Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
+    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
   if(v.phase==='end'&&v.isHost)side+=cfgHTML(v);else side+=`<div class="k">${esc(cfgText(v.cfg))}</div>`;
   side+=`<div><div class="k" style="margin-bottom:4px">Stand</div><table class="sb">${v.score.map(s=>`<tr><td>${esc(s.name)}</td><td><b>${s.v>0?'+':''}${s.v}</b></td></tr>`).join('')}</table></div>
     ${v.log.length?`<div class="k">${v.log.slice(0,4).map(esc).join('<br>')}</div>`:''}<div class="row"><button class="btn" id="oLeave">Tisch verlassen</button></div>`;
@@ -743,7 +776,7 @@ $('o-room').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.ann){act({t:'ann',play:b.dataset.ann==='play'});return;}
   if(b.dataset.bid){act({t:'bid',b:parseBid(b.dataset.bid)});return;}
   if(b.id==='oKontra'){act({t:'kontra'});return;}
-  if(b.id==='oStart')act({t:'start'});if(b.id==='oSpruch')act({t:'spruch'});if(b.id==='oLeave')leaveTable();
+  if(b.id==='oStart')act({t:'start'});if(b.id==='oSpruch')onlineSpruch();if(b.id==='oLeave')leaveTable();
   if(b.id==='oCopy')copy(ON.v.code,$('oCm'),'Kopiert.');
   if(b.id==='oRe'){const c=ON.code;leaveTable();$('oCode').value=c;joinTable();}
   if(b.id==='oLast'){ON.peek=true;renderOnline();setTimeout(()=>{ON.peek=false;renderOnline();},2200);}});
