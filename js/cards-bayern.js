@@ -26,12 +26,13 @@ ${BY_BASE.map((c,i)=>`<pattern id="byBro${i}" width="9" height="9" patternUnits=
  <path d="M12 18V4.4M12 8.4L9 6.4M12 11.6L7.6 9.2M12 14.8l-5-2.4M12 8.4l3-2M12 11.6l4.4-2.4M12 14.8l5-2.4" stroke="#d9f2c4" stroke-width=".9" fill="none" stroke-linecap="round"/></symbol>
 <symbol id="bp2" viewBox="0 0 24 24"><path d="M12 22.4C5.6 18 1.4 13.4 1.8 8.4 2.1 4.6 5.2 2.2 8.4 2.8c1.6.3 2.8 1.4 3.6 2.8.8-1.4 2-2.5 3.6-2.8 3.2-.6 6.3 1.8 6.6 5.6.4 5-3.8 9.6-10.2 14z" fill="${BY.red}" stroke="${BY.ink}" stroke-width="1"/>
  <path d="M6.2 6.2c-1.4.8-1.8 2.6-1.3 4" stroke="#fff" stroke-opacity=".65" stroke-width="1.4" fill="none" stroke-linecap="round"/></symbol>
-<symbol id="bp3" viewBox="0 0 24 24"><circle cx="12" cy="2.8" r="1.9" fill="none" stroke="#7a5200" stroke-width="1.5"/>
- <clipPath id="bpc3"><circle cx="12" cy="13.4" r="9.2"/></clipPath><circle cx="12" cy="13.4" r="9.2" fill="#f5bf1d"/>
- <g clip-path="url(#bpc3)"><path d="M1 9.2Q12 6.8 23 9.2V12.6Q12 10.2 1 12.6z" fill="${BY.red}"/></g>
- <ellipse cx="8.4" cy="8" rx="2.4" ry="1.2" fill="#fff" opacity=".65" transform="rotate(-25 8.4 8)"/>
- <path d="M7.6 17.8h8.8" stroke="#4a2e00" stroke-width="1.4" stroke-linecap="round"/><circle cx="7.6" cy="17.8" r="1.6" fill="#4a2e00"/><circle cx="16.4" cy="17.8" r="1.6" fill="#4a2e00"/>
- <circle cx="12" cy="13.4" r="9.2" fill="none" stroke="${BY.ink}" stroke-width="1"/></symbol>`;}
+<symbol id="bp3" viewBox="0 0 24 24"><radialGradient id="bpg3" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#f4c21e"/><stop offset="1" stop-color="#b27a00"/></radialGradient>
+ <path d="M10.4 1.4h3.2v2.6h-3.2z" fill="#d9a514" stroke="${BY.ink}" stroke-width=".7"/>
+ <clipPath id="bpc3"><circle cx="12" cy="13.4" r="9.4"/></clipPath><circle cx="12" cy="13.4" r="9.4" fill="url(#bpg3)"/>
+ <g clip-path="url(#bpc3)"><path d="M1 8.6Q12 6.4 23 8.6V12Q12 9.8 1 12z" fill="${BY.red}" stroke="${BY.ink}" stroke-width=".5"/><path d="M1 15.4Q12 13.4 23 15.4V24H1z" fill="${BY.green}" stroke="${BY.ink}" stroke-width=".5"/>
+ <circle cx="5.8" cy="10" r="1" fill="#f4c21e" stroke="${BY.ink}" stroke-width=".4"/><circle cx="12" cy="9.2" r="1" fill="#f4c21e" stroke="${BY.ink}" stroke-width=".4"/><circle cx="18.2" cy="10" r="1" fill="#f4c21e" stroke="${BY.ink}" stroke-width=".4"/></g>
+ <path d="M7 18.6h10" stroke="${BY.ink}" stroke-width="1.6" stroke-linecap="round"/><circle cx="7" cy="18.6" r="1.6" fill="${BY.ink}"/><circle cx="17" cy="18.6" r="1.6" fill="${BY.ink}"/><path d="M12 18.6v4" stroke="${BY.ink}" stroke-width="1.2"/>
+ <circle cx="12" cy="13.4" r="9.4" fill="none" stroke="${BY.ink}" stroke-width="1"/></symbol>`;}
 
 function byPip(s,x,y,w,rot){return `<use href="#bp${s}" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}"${rot?` transform="rotate(${rot} ${x} ${y})"`:''}/>`;}
 // Rahmen + Eckzeichen (oben links und rechts, unten gespiegelt)
@@ -106,15 +107,17 @@ function byFigure(c){const s=c>>3,r=c&7;let g='';const P=(x,y,w)=>byPip(s,x,y,w)
     g+=byRuff(x,55,15);
     g+=byFace(x,38,s,{moust:true,goatee:true,brow:'cool'})+byHat(x,38,'barett',s);
     g+=P(37,34,30);}
-  else if(r===4){// Unter: Farbzeichen auf halber Höhe links, Landsknecht mit Hand am Degen
-    const x=64;
-    g+=byBodice(x,58,25,[1,0,3,0][s],[0,3,0,2][s]);
-    g+=`<path d="M86 92L98 66" stroke="${BY.ink}" stroke-width="2.6"/><path d="M92 76l8 4" stroke="${BY.goldD}" stroke-width="2.6" stroke-linecap="round"/>`;
-    g+=byArm2(84,64,92,82,[2,2,1,1][s],'#fff');
-    g+=byArm2(44,64,36,80,[2,2,1,1][s],'#fff');
-    g+=byRuff(x,57,14);
-    g+=byFace(x,40,s,{moust:true,brow:'cool'})+byHat(x,40,'cap2',s);
-    g+=P(30,62,28);}
+  else if(r===4){// Unter: junger Knappe, glattrasiert, schlichtes Wams mit Schnürung, Spieß, Farbzeichen vor der Brust
+    const x=62,d=BY_DRESS[s],coat=[BY.green,BY.blue,BY.green,BY.blue][s],trim=[BY.yellow,BY.yellow,BY.red,BY.red][s];
+    g+=`<path d="M${x-24} 92C${x-25} 74 ${x-20} 62 ${x-9} 60H${x+9}C${x+20} 62 ${x+25} 74 ${x+24} 92z" fill="${coat}" stroke="${BY.ink}" stroke-width="1.2"/>
+      <path d="M${x-9} 60l9 14 9-14" fill="#fff" stroke="${BY.ink}" stroke-width=".9"/><path d="M${x} 74V92" stroke="${BY.ink}" stroke-width="1"/>
+      ${[77,82,87].map(y=>`<path d="M${x-3} ${y}l6 3M${x+3} ${y}l-6 3" stroke="${trim}" stroke-width="1.1"/>`).join('')}
+      <path d="M${x-24} 84h48" stroke="${trim}" stroke-width="2.4"/><path d="M${x-9} 60C${x-14} 61 ${x-19} 64 ${x-21} 68M${x+9} 60C${x+14} 61 ${x+19} 64 ${x+21} 68" stroke="${trim}" stroke-width="2" fill="none"/>`;
+    // Spieß (Partisane) senkrecht rechts
+    g+=`<path d="M88 92V26" stroke="#6b4318" stroke-width="2.6"/><path d="M88 12l-4 12h8z" fill="#c9d1d9" stroke="${BY.ink}" stroke-width=".8"/><path d="M82 26c2 0 4-1 6-3 2 2 4 3 6 3" fill="none" stroke="${BY.ink}" stroke-width="1.2"/>`;
+    g+=byArm2(78,66,86,60,s===1||s===3?0:3,trim)+byArm2(44,66,40,80,s===1||s===3?0:3,trim);
+    g+=byFace(x,42,s,{smirk:true})+byHat(x,42,'cap',s);
+    g+=P(34,74,26);}
   else{// König: Krone, Hermelin-Mantel, Zepter
     const x=64;
     g+=`<path d="M${x-30} 92C${x-34} 70 ${x-26} 58 ${x-12} 56H${x+12}C${x+26} 58 ${x+34} 70 ${x+30} 92z" fill="url(#byBro${[0,1,0,2][s]})" stroke="${BY.ink}" stroke-width="1.2"/>
@@ -129,17 +132,16 @@ function byFigure(c){const s=c>>3,r=c&7;let g='';const P=(x,y,w)=>byPip(s,x,y,w)
     g+=P(34,32,24);}
   return byFrame(c,`<clipPath id="byTop"><rect x="0" y="0" width="120" height="90"/></clipPath>`+byHalf(`<g clip-path="url(#byTop)">${g}</g>`)+`<path d="M5 90h110" stroke="${BY.ink}" stroke-width="1"/>`);}
 
-// --- Sau: zwei große Farbzeichen + Sau in der Mitte ---
-function byPig(x,y){return `<g transform="translate(${x} ${y})">
-  <ellipse cx="0" cy="0" rx="17" ry="10" fill="#f2a7b0" stroke="${BY.ink}" stroke-width="1"/>
-  <path d="M-12 7v6M-5 8v6M5 8v6M12 7v6" stroke="${BY.ink}" stroke-width="3" stroke-linecap="round"/><path d="M-12 7v5M-5 8v5M5 8v5M12 7v5" stroke="#f2a7b0" stroke-width="1.6" stroke-linecap="round"/>
-  <circle cx="15" cy="-5" r="7.4" fill="#f2a7b0" stroke="${BY.ink}" stroke-width="1"/><path d="M13 -11l2-5 3 4z" fill="#e58f9a" stroke="${BY.ink}" stroke-width=".8"/>
-  <ellipse cx="21" cy="-3" rx="3.2" ry="2.6" fill="#e58f9a" stroke="${BY.ink}" stroke-width=".8"/><circle cx="20.2" cy="-3.2" r=".6"/><circle cx="22" cy="-3.2" r=".6"/><circle cx="15.6" cy="-7" r="1" fill="${BY.ink}"/>
-  <path d="M-17 -2q-5-3-3-7 3 1 0 4" fill="none" stroke="${BY.ink}" stroke-width="1"/></g>`;}
+// --- Sau: zwei große Farbzeichen, Ranken und in der Mitte das weiß-blaue Rautenwappen mit Löwen-Pranken-Ornament ---
+function byWappen(){// ovales Rautenwappen, punktsymmetrisch
+  return `<pattern id="byRaute" width="8" height="12" patternUnits="userSpaceOnUse" patternTransform="translate(60 90)"><rect width="8" height="12" fill="#fff"/><path d="M4 0L8 6L4 12L0 6z" fill="#3a7bd5"/></pattern>
+    <ellipse cx="60" cy="90" rx="20" ry="22" fill="${BY.gold}" stroke="${BY.goldD}" stroke-width="1.2"/>
+    <ellipse cx="60" cy="90" rx="16.4" ry="18.4" fill="url(#byRaute)" stroke="${BY.ink}" stroke-width="1"/>
+    ${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<circle cx="${(60+18.2*Math.cos(a)).toFixed(1)}" cy="${(90+20.2*Math.sin(a)).toFixed(1)}" r="1.3" fill="${BY.red}" stroke="${BY.goldD}" stroke-width=".4"/>`;}).join('')}`;}
 function bySau(c){const s=c>>3;
-  const half=`<path d="M30 72C24 64 26 54 34 54M90 72C96 64 94 54 86 54" fill="none" stroke="${BY.goldD}" stroke-width="1.4"/>
-    <path d="M28 60c-6-1-8-6-6-10 5 1 7 5 6 10zM92 60c6-1 8-6 6-10-5 1-7 5-6 10z" fill="${BY.green}" stroke="${BY.ink}" stroke-width=".7"/>`+byPip(s,60,40,50);
-  return byFrame(c,byHalf(half)+`<ellipse cx="60" cy="90" rx="34" ry="15" fill="#e9f3d6" stroke="${BY.goldD}" stroke-width="1.2"/><path d="M30 96q30 8 60 0" stroke="#9cc47a" stroke-width="3" fill="none"/>`+`<g transform="translate(57 89) scale(1.3)">${byPig(0,0)}</g>`);}
+  const half=`<path d="M60 62C46 62 32 58 28 46C25 36 32 30 38 34C43 37 40 44 35 42M60 62C74 62 88 58 92 46C95 36 88 30 82 34C77 37 80 44 85 42" fill="none" stroke="${BY.goldD}" stroke-width="1.5"/>
+    <path d="M30 56c-6-1-9-6-7-11 5 1 8 6 7 11zM90 56c6-1 9-6 7-11-5 1-8 6-7 11zM44 62c-2-5 0-9 4-10 1 4 0 8-4 10zM76 62c2-5 0-9-4-10-1 4 0 8 4 10z" fill="${BY.green}" stroke="${BY.ink}" stroke-width=".7"/>`+byPip(s,60,36,46);
+  return byFrame(c,byHalf(half)+byWappen());}
 // --- Zahlenkarten: zwei Säulen mit Stängel, Mittel-Ranke, X-Band bei der Zehn ---
 const BY_COL={1:[30,60,90,120,150],5:[32,64,116,148],6:[32,64,116,148],7:[36,90,144]};// y-Positionen je Säule
 function byNumber(c){const s=c>>3,r=c&7,ys=BY_COL[r];let b='';
