@@ -23,7 +23,7 @@ function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))
   const nv=v==='spiel'?(G.mode==='training'?'training':G.kind==='chk'?'challenge':G.kind):v;
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));$('bSet').classList.toggle('on',v==='einstellungen');
   {const nav=document.querySelector('.nav'),a=nav&&nav.querySelector('a.on');if(a&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2;}
-  if(v==='start')renderStart();if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();if(v==='einstellungen')renderSettings();window.scrollTo(0,0);}
+  if(v==='start')renderStart();if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();if(v==='einstellungen')renderSettings();window.scrollTo(0,0);TF=null;BB.on=false;bidbarFit();}
 addEventListener('hashchange',route);
 
 /* ---------- Start ---------- */
@@ -261,11 +261,11 @@ function hzAnswer(s,yes){const Z=G.hz;Z.ans.push({s,yes});Z.i++;if(yes){Z.partne
     if(s!==0)Z.give=hochzeitGive(G.hands[s],{type:'sau',trump:2});}hzStep();}
 function hzDo(){const Z=G.hz,h=G.hands;h[Z.s]=h[Z.s].filter(c=>c!==Z.t).concat(Z.give);h[Z.partner]=h[Z.partner].filter(c=>c!==Z.give).concat(Z.t);G.au.best.b=Object.assign({},G.au.best.b);userBid();
   G.fb=Z.s===0?`Du spielst eine Hochzeit mit <b>${BOTN[Z.partner]}</b>: Du gibst ${esc(cardName(Z.t))} ab und bekommst ${esc(cardName(Z.give))}.`:Z.partner===0?`<b>${BOTN[Z.s]}</b> spielt eine Hochzeit mit dir: Du hast ${esc(cardName(Z.t))} bekommen. Ihr spielt zusammen.`:`<b>${BOTN[Z.s]}</b> spielt eine Hochzeit mit <b>${BOTN[Z.partner]}</b>.`;G.fbc='info';render();}
-function hzHTML(){const Z=G.hz;let h=`<h3>Hochzeit</h3><div class="coach info"><b>${BOTN[Z.s]}</b> hat nur einen Trumpf und bietet ihn an. Wer ihn nimmt, spielt mit.${Z.ans.map(a=>`<br>${BOTN[a.s]}: <b>${a.yes?'I mog!':'na'}</b>`).join('')}</div>`;
+function hzHTML(){const Z=G.hz;let h=`<h3>Hochzeit</h3><div class="coach info"><b>${BOTN[Z.s]}</b> hat nur einen Trumpf und bietet ihn an. Wer ihn nimmt, spielt mit.${Z.ans.map(a=>`<br>${BOTN[a.s]}: <b>${a.yes?'I mog!':'na'}</b>`).join('')}</div><div class="bidbar">`;
   if(Z.partner<0&&Z.order[Z.i]===0)h+=`<div class="row"><button class="btn pri" data-hz="1">I mog – ich nehm den Trumpf</button><button class="btn" data-hz="0">Na</button></div><div class="k">Nimmst du an, bekommst du seinen Trumpf und gibst ihm eine Karte zurück. Dann spielt ihr zusammen.</div>`;
   else if(Z.partner===0&&Z.give==null)h+=`<div class="coach">Du bekommst ${esc(cardName(Z.t))}. <b>Tipp jetzt die Karte an, die du zurückgibst.</b> Meistens eine kleine Farbkarte.</div>`;
   else h+=`<div class="k">${esc(BOTN[Z.order[Z.i]]||'')} überlegt …</div>`;
-  return h;}
+  return h+'</div>';}
 function auListHTML(A,names){return A.anns.map(a=>`${esc(names[a.s])}: <b>${esc(auText(A,a.s))}</b>`).join('<br>');}
 function auButtonsHTML(A,hand,names){const X=A.x;
   if(A.ph==='ann')return `<div class="bid"><div class="row"><button class="btn pri" data-ann="play">I dad spuin</button><button class="btn" data-ann="pass">Weiter</button></div><div class="k">Was du spielst, sagst du erst, wenn alle dran waren.</div></div>`;
@@ -276,14 +276,14 @@ function auButtonsHTML(A,hand,names){const X=A.x;
   return `<div class="coach info">${hint}</div>`+bidButtons(hand,o.min,Object.assign({x:X},o));}
 function bidButtons(hand,minRank,o){o=o||{};const cl=callable(hand),okR=r=>o.eq?r>=minRank:r>minRank;let h='<div class="bid">';
   if(!o.must)h+=`<button class="btn" data-bid="pass">${o.eq?'Na, spui du':minRank>0?'Dann ned':'Weiter'}</button>`;
-  if(okR(1))h+=cl.length?`<div class="k">Sauspiel – ruf eine Sau:</div><div class="row">${cl.map(s=>`<button class="btn" data-bid="sau-${s}">${SN[s]}-Sau</button>`).join('')}</div>`:'<div class="k">Kein Sauspiel möglich (keine Farbe zum Rufen).</div>';
+  if(okR(1))h+=cl.length?`<div class="k">Sauspiel – ruf eine Sau:</div><div class="row sau">${cl.map(s=>`<button class="btn" data-bid="sau-${s}">${SN[s]}-Sau</button>`).join('')}</div>`:'<div class="k">Kein Sauspiel möglich (keine Farbe zum Rufen).</div>';
   else if(!okR(2))h+='<div class="k">Es wurde schon ein Solo angesagt – drüber geht nichts mehr.</div>';
   const X=o.x||{},T=X.tout&&toutSel,tt=T?'-t':'',tl=T?' Tout':'';
   if(X.hochzeit&&okR(1)&&hochzeitOK(hand))h+=`<div class="k">Du hast nur einen Trumpf:</div><div class="row"><button class="btn" data-bid="hochzeit">Hochzeit anbieten</button></div>`;
   if(X.bettel&&okR(1.5))h+=`<div class="row"><button class="btn" data-bid="bettel">Bettel</button></div>`;
-  if(okR(2)||(T&&okR(2.5))){if(!T||okR(2.5)){h+=`<div class="k">Allein:</div><div class="row"><button class="btn" data-bid="wenz${tt}">Wenz${tl}</button><button class="btn" data-bid="geier${tt}">Geier${tl}</button></div><div class="row">${[0,1,2,3].map(s=>`<button class="btn" data-bid="solo-${s}${tt}">${SN[s]}-Solo${tl}</button>`).join('')}</div>`;
-    if(X.fwenz)h+=`<div class="row">${[0,1,2,3].map(s=>`<button class="btn" data-bid="fwenz-${s}${tt}">${SN[s]}-Wenz${tl}</button>`).join('')}</div>`;
-    if(X.fgeier)h+=`<div class="row">${[0,1,2,3].map(s=>`<button class="btn" data-bid="fgeier-${s}${tt}">${SN[s]}-Geier${tl}</button>`).join('')}</div>`;}}
+  if(okR(2)||(T&&okR(2.5))){if(!T||okR(2.5)){h+=`<div class="k">Allein:</div><div class="row solo"><button class="btn" data-bid="wenz${tt}">Wenz${tl}</button><button class="btn" data-bid="geier${tt}">Geier${tl}</button>${[0,1,2,3].map(s=>`<button class="btn" data-bid="solo-${s}${tt}">${SN[s]}-Solo${tl}</button>`).join('')}</div>`;
+    if(X.fwenz)h+=`<div class="row solo">${[0,1,2,3].map(s=>`<button class="btn" data-bid="fwenz-${s}${tt}">${SN[s]}-Wenz${tl}</button>`).join('')}</div>`;
+    if(X.fgeier)h+=`<div class="row solo">${[0,1,2,3].map(s=>`<button class="btn" data-bid="fgeier-${s}${tt}">${SN[s]}-Geier${tl}</button>`).join('')}</div>`;}}
   if(X.tout&&okR(2.5))h+=`<button class="btn ${T?'pri':''}" data-tout="1" aria-pressed="${!!T}">${T?'☑':'☐'} Tout ansagen (alle Stiche, zählt doppelt)</button>`;
   return h+'</div>';}
 function parseBid(v){if(v==='pass')return null;if(v.endsWith('-t')){const b=parseBid(v.slice(0,-2));return b?Object.assign(b,{tout:true,rank:2.5}):null;}if(v==='bettel')return{type:'bettel',trump:-1,rank:1.5};if(v==='hochzeit')return{type:'hochzeit',trump:2,rank:1};if(v.startsWith('fwenz-')||v.startsWith('fgeier-'))return{type:v.split('-')[0],trump:+v.split('-')[1],rank:2};if(v==='wenz')return{type:'wenz',trump:-1,rank:2};if(v==='geier')return{type:'geier',trump:-1,rank:2};
@@ -349,7 +349,19 @@ function render(){
   $('g-tbl').innerHTML=tableHTML(d);
   const L=st&&!G.busy&&!G.ended&&st.turn===0?legal(st,0):[];
   $('g-hand').innerHTML=handHTML(st?st.hands[0]:(G.hz&&G.hz.partner===0&&G.hz.give==null?G.hands[0].concat(G.hz.t):G.hands[0]),st?st.game:{type:'sau',trump:2},L,G.tip&&G.tip.best,G.mode==='lern'&&G.grey);
-  $('g-side').innerHTML=sideHTML();}
+  $('g-side').innerHTML=sideHTML();bidbarFit();}
+// Ansage-Leiste: am Handy (Hochformat) unten fest, Tisch wird so flach, dass Tisch + Karten + Leiste ohne Scrollen passen.
+var BB={on:false,h:0};
+function bidbarFit(){const bar=[...document.querySelectorAll('.bidbar')].find(b=>b.getClientRects().length),fixed=!!bar&&getComputedStyle(bar).position==='fixed',land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,R=document.documentElement;
+  document.body.classList.toggle('bbon',fixed);
+  if(!fixed){R.style.removeProperty('--tblh');document.body.style.paddingBottom='';BB={on:false,h:0};if(land)tableFocus();return;}
+  BB.h=Math.max(BB.h,bar.offsetHeight);const g=bar.closest('.game'),hand=g&&g.querySelector('.hand');if(!g||!hand)return;
+  document.body.style.paddingBottom=BB.h+'px';
+  R.style.setProperty('--tblh',Math.max(150,Math.min(400,innerHeight-BB.h-hand.offsetHeight-12))+'px');
+  if(!BB.on){BB.on=true;requestAnimationFrame(()=>{const t=g.getBoundingClientRect().top+scrollY-6;window.scrollTo({top:Math.max(0,t)});});}}
+// Querformat am Handy: einmal pro Spielansicht direkt an den Tisch scrollen (Kopfleiste bleibt oben erreichbar).
+var TF=null;function tableFocus(){const g=[...document.querySelectorAll('.game')].find(x=>x.getClientRects().length);if(!g||TF===g)return;TF=g;requestAnimationFrame(()=>window.scrollTo({top:g.getBoundingClientRect().top+scrollY}));}
+addEventListener('resize',()=>{BB.h=0;TF=null;BB.on=false;bidbarFit();});
 const tarif=()=>{const c=LS.get('sk-tblcfg',null),t=c&&c.t||{};return{sau:+t.sau||10,solo:+t.solo||50,sch:+t.sch||10};};
 function kontraLine(K,names){return K&&K.k?`<div class="kline">${K.by.map((s,i)=>`${esc(names[s])}: <b>${KONTRA_TXT[i+1]}!</b>`).join(' · ')} – zählt ${K.k===1?'doppelt':'vierfach'}</div>`:'';}
 function kontraBtn(K,can,id){if(!K||!can)return'';return `<button class="btn kbtn" id="${id}">${K.k?'Retour!':'Kontra!'}</button><div class="k">${K.k?'Die Gegner haben Kontra gegeben. Mit „Retour“ verdoppelst du nochmal.':'Glaubst du, die Spieler-Partei verliert? Mit „Kontra“ zählt das Spiel doppelt.'} Geht nur, bis du deine erste Karte spielst.</div>`;}
@@ -361,7 +373,8 @@ function sideHTML(){const st=G.st;
   if(G.hz&&!st)return `<div class="k">Freies Training</div>`+hzHTML();
   if(G.mode==='training'&&G.bidding){const tip=botBid(G.hands[0]);
     const sh=LS.get('sk-short',false);
-    return `<div class="k">Freies Training</div><div class="row" role="group" aria-label="Blatt"><button class="btn ${sh?'':'pri'}" data-deck="0" style="flex:1;min-height:38px">Langes Blatt</button><button class="btn ${sh?'pri':''}" data-deck="1" style="flex:1;min-height:38px">Kurzes Blatt</button></div>${xtraHTML('xTr',XTRA)}<h3>Ansage</h3><div class="coach info">${G.fb?G.fb+'<br>':''}${G.leader===0?'Du kommst':BOTN[G.leader]+' kommt'} raus. Sagen alle „weiter“, wird geramscht.${G.au.anns.length?'<br>'+auListHTML(G.au,BOTN):''}${G.bidTip?`<br><b>Tipp:</b> ${tip?'Mit diesem Blatt würde ich '+gameName(tip)+' spielen.':'Das Blatt ist eher schwach – „weiter“ ist vernünftig.'}`:''}</div>${G.bidTip?'':'<button class="btn" id="bBidTip">Tipp zum Ansagen zeigen</button>'}${G.au.turn===0?auButtonsHTML(G.au,G.hands[0],BOTN):`<div class="k">${esc(BOTN[G.au.turn])} überlegt …</div>`}`;}
+    const tipTxt=G.bidTip?`<div class="coach good"><b>Tipp:</b> ${tip?'Mit diesem Blatt würde ich '+gameName(tip)+' spielen.':'Das Blatt ist eher schwach – „weiter“ ist vernünftig.'}</div>`:'';
+    return `<div class="k">Freies Training</div><h3>Ansage</h3><div class="coach info">${G.fb?G.fb+'<br>':''}${G.leader===0?'Du kommst':BOTN[G.leader]+' kommt'} raus. Sagen alle „weiter“, wird geramscht.${G.au.anns.length?'<br>'+auListHTML(G.au,BOTN):''}</div><div class="bidbar">${tipTxt}${G.au.turn===0?auButtonsHTML(G.au,G.hands[0],BOTN):`<div class="k bbwait">${esc(BOTN[G.au.turn])} überlegt …</div>`}${G.bidTip?'':'<button class="btn bbtip" id="bBidTip">Tipp zum Ansagen</button>'}</div><div class="k" style="margin-top:6px">Blatt (gibt neu):</div><div class="row" role="group" aria-label="Blatt"><button class="btn ${sh?'':'pri'}" data-deck="0" style="flex:1;min-height:38px">Langes Blatt</button><button class="btn ${sh?'pri':''}" data-deck="1" style="flex:1;min-height:38px">Kurzes Blatt</button></div>${xtraHTML('xTr',XTRA)}`;}
   const head=`<div class="k">${esc(headLabel())}${G.mode==='training'&&st&&st.nt<8?' · kurzes Blatt':''}</div>`;if(G.ended)return head+knowHTML()+endHTML();
   const g=st.game,knows=g.type!=='sau'||st.revealed||st.holder===0,myT=knows?teamPts(st,0):st.pts[0],ram=g.type==='ramsch';
   let info='';if(g.type==='sau'&&st.holder===0&&g.player!==0)info=`<div class="k">Du hast die ${SN[g.called]}-Sau – du spielst heimlich mit ${BOTN[g.player]}.</div>`;
@@ -823,9 +836,9 @@ function renderOnline(){const v=ON.v,room=$('o-room');if(!v||v.phase!=='end')ON.
   const peek=ON.peek&&v.last;if(peek){d.trick=v.last.cards;d.win=v.last.w;}
   let side=`<div class="k">Tisch ${esc(v.code)} · Spiel ${v.round}</div>`;
   if(ON.lost)side+=`<div class="coach bad">Die Verbindung zum Tisch ist weg. <button class="btn" id="oRe">Neu verbinden</button></div>`;
-  if(v.phase==='hz'){const Z=v.hz;side+=`<h3>Hochzeit</h3><div class="coach info"><b>${esc(v.names[Z.s])}</b> hat nur einen Trumpf und bietet ihn an.${Z.ans.map(a=>`<br>${esc(v.names[a.s])}: <b>${a.yes?'I mog!':'na'}</b>`).join('')}</div>`+(Z.ask?'<div class="row"><button class="btn pri" data-ohz="1">I mog – ich nehm den Trumpf</button><button class="btn" data-ohz="0">Na</button></div>':Z.give?`<div class="coach">Du bekommst ${esc(cardName(v.hzT))}. <b>Tipp die Karte an, die du zurückgibst.</b></div>`:Z.wait>=0?`<div class="k">${esc(v.names[Z.wait])} überlegt …</div>`:'');}
+  if(v.phase==='hz'){const Z=v.hz;side+=`<h3>Hochzeit</h3><div class="coach info"><b>${esc(v.names[Z.s])}</b> hat nur einen Trumpf und bietet ihn an.${Z.ans.map(a=>`<br>${esc(v.names[a.s])}: <b>${a.yes?'I mog!':'na'}</b>`).join('')}</div><div class="bidbar">`+(Z.ask?'<div class="row"><button class="btn pri" data-ohz="1">I mog – ich nehm den Trumpf</button><button class="btn" data-ohz="0">Na</button></div>':Z.give?`<div class="coach">Du bekommst ${esc(cardName(v.hzT))}. <b>Tipp die Karte an, die du zurückgibst.</b></div>`:Z.wait>=0?`<div class="k bbwait">${esc(v.names[Z.wait])} überlegt …</div>`:'<div class="k bbwait">…</div>')+'</div>';}
   else if(v.phase==='bid'||v.phase==='redeal'){side+=`<h3>Ansagen</h3><div class="coach info">${v.bids.map(b=>`${esc(v.names[b.s])}: <b>${esc(b.txt)}</b>`).join('<br>')||esc(v.names[v.leader])+' sagt zuerst an.'}${v.phase==='redeal'?'<br>Alle weiter – es wird neu gegeben.':''}</div>`;
-    if(v.myBid)side+=auButtonsHTML({ph:v.auPh,best:v.best,x:v.x},v.hand,v.names);else if(v.phase==='bid')side+=`<div class="k">${esc(v.names[v.bidTurn])} überlegt …</div>`;}
+    side+=`<div class="bidbar">${v.myBid?auButtonsHTML({ph:v.auPh,best:v.best,x:v.x},v.hand,v.names):v.phase==='bid'?`<div class="k bbwait">${esc(v.names[v.bidTurn])} überlegt …</div>`:'<div class="k bbwait">Es wird neu gegeben …</div>'}</div>`;}
   else if(v.phase==='play'){side+=`<h3>${esc(v.gname)}</h3>${v.iAmHolder?`<div class="k">Du hast die Rufsau – du spielst heimlich mit ${esc(v.names[v.game.player])}.</div>`:''}
     ${kontraLine(v.kontra,v.names)}${kontraBtn(v.kontra,v.kontraCan,'oKontra')}
     <div class="k">${v.game.type==='ramsch'?'Deine Augen (wenig ist gut!)':v.knows?'Augen deiner Partei':'Deine Augen'}: <b style="color:var(--ink)">${v.myPts}</b></div><div class="coach ${ON.err&&v.turn===0?'bad':''}">${ON.err&&v.turn===0?ON.err:v.turn===0?'Du bist dran.':v.turn>0?esc(v.names[v.turn])+' ist dran …':'…'}</div>
@@ -837,7 +850,7 @@ function renderOnline(){const v=ON.v,room=$('o-room');if(!v||v.phase!=='end')ON.
   if(v.phase==='end'&&v.isHost)side+=cfgHTML(v);else side+=`<div class="k">${esc(cfgText(v.cfg))}</div>`;
   side+=`<div><div class="k" style="margin-bottom:4px">Stand</div><table class="sb">${v.score.map(s=>`<tr><td>${esc(s.name)}</td><td><b>${s.v>0?'+':''}${s.v}</b></td></tr>`).join('')}</table></div>
     ${v.log.length?`<div class="k">${v.log.slice(0,4).map(esc).join('<br>')}</div>`:''}<div class="row"><button class="btn" id="oLeave">Tisch verlassen</button></div>`;
-  room.innerHTML=`<div class="game"><div><div class="tbl">${tableHTML(d)}</div><div class="hand" id="o-hand">${v.hand?handHTML(v.hand,g,v.legal,-1):''}</div></div><aside class="side" aria-live="polite">${side}</aside></div>`;}
+  room.innerHTML=`<div class="game"><div><div class="tbl">${tableHTML(d)}</div><div class="hand" id="o-hand">${v.hand?handHTML(v.hand,g,v.legal,-1):''}</div></div><aside class="side" aria-live="polite">${side}</aside></div>`;bidbarFit();}
 $('oHost').addEventListener('click',hostCreate);$('oJoin').addEventListener('click',joinTable);
 $('oCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinTable();});
 $('o-room').addEventListener('change',e=>{if(e.target.closest('.cfgbox'))sendCfg();});
