@@ -384,3 +384,4 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
 }
 @media (orientation:landscape) and (max-height:520px){.game .endbar{order:-1}.game .endbar .row .btn{flex:1 1 0}}
 @media (max-width:900px) and (orientation:portrait){.endbar{flex-direction:row;flex-wrap:wrap}.endbar .ebsum{flex:1 1 100%}.endbar .spbtn{flex:1 1 30%;white-space:nowrap;font-size:14px;padding:0 6px}.endbar .row{flex:1 1 60%}.endbar>.k{flex:1 1 100%}.endbar>.btn.pri{flex:1 1 60%}}
+.grpitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.grphd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}.grpnm{font:800 20px/1.2 Vollkorn,serif;color:var(--wood)}.grphd .mut{font-size:14px}
