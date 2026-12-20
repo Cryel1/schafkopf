@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612202005">
-<link rel="stylesheet" href="css/buch.css?v=202612202005">
+<link rel="stylesheet" href="css/style.css?v=202612202030">
+<link rel="stylesheet" href="css/buch.css?v=202612202030">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -108,12 +108,14 @@
   <div class="rk2">
     <div class="panel">
       <p class="k" id="liveStat" style="margin:0 0 10px"></p>
+      <div class="row grpsel" id="grpSel" role="group" aria-label="Wer wird angezeigt"></div>
       <div class="tabs" id="rankTabs" role="tablist"><button class="on" data-tab="a" role="tab">Advent</button><button data-tab="c" role="tab">Challenge lang</button><button data-tab="k" role="tab">Challenge kurz</button></div>
       <table class="rt"><thead><tr><th>Platz</th><th>Name</th><th class="hide">Verlauf</th><th style="text-align:right">Sterne</th><th style="text-align:right">Punkte</th></tr></thead><tbody id="rtb"></tbody></table>
       <div class="row" style="margin-top:16px"><button class="btn pri" id="bWa">Stand für WhatsApp kopieren</button></div>
       <div class="msg mut" id="mWa"></div>
     </div>
     <div>
+      <div class="panel" style="margin-bottom:16px" id="grpPanel"><h3 style="font-size:22px">Eure Gruppe</h3><div id="grpBox"></div></div>
       <div class="panel" style="margin-bottom:16px"><h3 style="font-size:22px">Notlösung: Dein Code</h3>
         <p class="mut" style="margin-top:0">Normalerweise läuft alles automatisch über die Live-Rangliste. Nur falls die mal nicht erreichbar ist: Code in die Gruppe schicken.</p>
         <div class="code" id="myCode"></div>
@@ -165,14 +167,14 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612202005"></script>
-<script src="js/cards-comic.js?v=202612202005"></script>
-<script src="js/cards-classic.js?v=202612202005"></script>
-<script src="js/lernpfad.js?v=202612202005"></script>
-<script src="js/knowledge.js?v=202612202005"></script>
-<script src="js/sprueche.js?v=202612202005"></script>
-<script src="js/deck-custom.js?v=202612202005"></script>
-<script src="js/app.js?v=202612202005"></script>
-<script src="js/buch.js?v=202612202005"></script>
+<script src="js/engine.js?v=202612202030"></script>
+<script src="js/cards-comic.js?v=202612202030"></script>
+<script src="js/cards-classic.js?v=202612202030"></script>
+<script src="js/lernpfad.js?v=202612202030"></script>
+<script src="js/knowledge.js?v=202612202030"></script>
+<script src="js/sprueche.js?v=202612202030"></script>
+<script src="js/deck-custom.js?v=202612202030"></script>
+<script src="js/app.js?v=202612202030"></script>
+<script src="js/buch.js?v=202612202030"></script>
 </body>
 </html>

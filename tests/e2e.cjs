@@ -51,8 +51,38 @@ async function mockFirebase(ctx){
   await ctx.route(/identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com/,r=>{fbUid++;r.fulfill({contentType:'application/json',body:JSON.stringify({localId:'u'+fbUid,user_id:'u'+fbUid,idToken:'tok'+fbUid,id_token:'tok'+fbUid,refreshToken:'r',refresh_token:'r',expiresIn:'3600',expires_in:'3600'})});});
   await ctx.route(/firebasedatabase\.app/,r=>{const u=new URL(r.request().url()),k=u.pathname.replace(/\.json$/,''),m=r.request().method();
     if(m==='GET')return r.fulfill({contentType:'application/json',body:JSON.stringify(k.split('/').filter(Boolean).reduce((o,x)=>o&&o[x],FBDB)??null)});
+    if(m==='PUT'&&FB_STRICT&&/scores/.test(k)){const b=JSON.parse(r.request().postData());if(b.g||b.k)return r.fulfill({status:401,contentType:'application/json',body:'{"error":"Permission denied"}'});}
     if(m==='PUT'){const segs=k.split('/').filter(Boolean);let o=FBDB;for(const x of segs.slice(0,-1))o=o[x]=o[x]||{};o[segs[segs.length-1]]=JSON.parse(r.request().postData());return r.fulfill({contentType:'application/json',body:r.request().postData()});}
     r.fulfill({contentType:'application/json',body:'null'});});}
+let FB_STRICT=false;
+async function groupTest(browser){
+  const mk=async(store,mobile,url)=>{const ctx=await browser.newContext(mobile?{...devices['iPhone 12']}:{viewport:{width:1280,height:850}});await mockFirebase(ctx);
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!.*(firebasedatabase|googleapis\.com\/v1))/,r=>r.abort());await ctx.addInitScript(FAST);
+    await ctx.addInitScript(s=>{if(!localStorage.getItem('seeded')){localStorage.setItem('seeded','1');for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]));}},store);
+    const p=await ctx.newPage();p.on('pageerror',e=>{res.errors.push('gruppe: '+e.message);console.log('JS-FEHLER gruppe',e.message);});await p.goto(url||BASE+'#rangliste');await p.waitForTimeout(400);return {ctx,p};};
+  const res1={"1":{done:true,pts:80,stars:2,ok:4,tot:5,ts:1}};
+  const C=await mk({'sk-name':'Carl','sk-prog':res1});
+  const A=await mk({'sk-name':'Anna','sk-prog':res1});
+  await A.p.click('#grpNewB');await A.p.waitForTimeout(500);
+  const code=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('sk-grp'))[0]);
+  ok('gruppe: Code erstellt',/^[A-Z2-9]{6}$/.test(code||''),code);
+  const B=await mk({'sk-name':'Ben','sk-prog':res1},true,BASE+'?gruppe='+code.toLowerCase()+'#rangliste');
+  ok('gruppe: Link tritt bei',await B.p.evaluate(c=>JSON.parse(localStorage.getItem('sk-grp')||'[]').includes(c),code));
+  ok('gruppe: Adresszeile aufgeräumt',await B.p.evaluate(()=>!location.search));
+  await B.p.waitForTimeout(600);await A.p.reload();await A.p.waitForTimeout(800);
+  const t=await A.p.evaluate(()=>document.getElementById('rtb').textContent);
+  ok('gruppe: Anna sieht Ben, nicht Carl',/Ben/.test(t)&&!/Carl/.test(t),t);
+  await A.p.click('#grpSel [data-gv=""]');await A.p.waitForTimeout(100);
+  ok('gruppe: Alle zeigt Carl',/Carl/.test(await A.p.evaluate(()=>document.getElementById('rtb').textContent)));
+  await noOverflow(B.p,'mobil','Gruppe');
+  await B.p.evaluate(()=>document.getElementById('grpPanel').scrollIntoView());await B.p.screenshot({path:'/tmp/shot-mobil-gruppe.png'});
+  // Server lehnt neue Felder ab -> Eintrag kommt trotzdem an
+  FB_STRICT=true;const D=await mk({'sk-name':'Dora','sk-prog':res1,'sk-grp':[code]});await D.p.waitForTimeout(800);
+  const dd=Object.values(FBDB.scores||{}).find(x=>x.n==='Dora');
+  ok('gruppe: Rückfall ohne neue Felder',dd&&!dd.g&&dd.r,JSON.stringify(dd));
+  ok('gruppe: Hinweis bei Rückfall',/nicht verfügbar/.test(await D.p.evaluate(()=>document.getElementById('grpBox').textContent)));
+  FB_STRICT=false;
+  for(const x of [A,B,C,D])await x.ctx.close();}
 async function syncTest(browser){
   const mk=async(store,mobile)=>{const ctx=await browser.newContext(mobile?{...devices['iPhone 12']}:{viewport:{width:1280,height:850}});await mockFirebase(ctx);
     await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!.*(firebasedatabase|googleapis\.com\/v1))/,r=>r.abort());await ctx.addInitScript(FAST);
@@ -283,6 +313,7 @@ let BASE;
     await ctx.close();
   }
   await syncTest(browser);
+  await groupTest(browser);
   await pwaTest(browser);
   await lernTest(browser,false);await lernTest(browser,true);
   await xLernTest(browser,false);await xLernTest(browser,true);

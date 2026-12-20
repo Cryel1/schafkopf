@@ -418,7 +418,37 @@ $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 /* ---------- Rangliste & Codes ---------- */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-function myEntry(){return{n:myName||'Ich',r:resOf(prog),c:resOf(chp),k:resOf(chk),t:Date.now()};}
+function myEntry(){return{n:myName||'Ich',r:resOf(prog),c:resOf(chp),k:resOf(chk),g:grpObj(),t:Date.now()};}
+/* ---------- Gruppen: eigene Rangliste per Code oder Link (kein Konto). Gespeichert wird nur der Code im eigenen Ranglisten-Eintrag. ---------- */
+const GRP_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',GRP_MAX=3;
+const grpClean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').split('').filter(c=>GRP_ABC.includes(c)).join('').slice(0,6);
+const grpFmt=c=>c.slice(0,3)+'-'+c.slice(3);
+let GRP=(LS.get('sk-grp',[])||[]).map(grpClean).filter(c=>c.length===6).slice(0,GRP_MAX),grpView=LS.get('sk-grpview','');if(!GRP.includes(grpView))grpView='';
+function grpObj(){const o={};for(const c of GRP)o[c]=1;return o;}
+let grpReady=false;// beim Laden (Einladungslink) noch nicht senden – das macht der Start der Live-Rangliste
+function grpSave(){LS.set('sk-grp',GRP);LS.set('sk-grpview',grpView);if(grpReady)livePush();}
+function grpAdd(c){c=grpClean(c);if(c.length!==6)return 'Der Gruppen-Code hat 6 Zeichen, z. B. ABC-234.';if(GRP.includes(c)){grpView=c;grpSave();return '';}
+  if(GRP.length>=GRP_MAX)return `Du bist schon in ${GRP_MAX} Gruppen. Verlass erst eine.`;GRP.push(c);grpView=c;grpSave();return '';}
+function grpNew(){const a=new Uint8Array(6);crypto.getRandomValues(a);return [...a].map(x=>GRP_ABC[x&31]).join('');}
+const grpLink=c=>location.origin+location.pathname+'?gruppe='+c+'#rangliste';
+{const q=new URLSearchParams(location.search).get('gruppe');if(q){grpAdd(q);try{history.replaceState(null,'',location.pathname+'#rangliste');}catch(e){}}}
+let grpMsg='';
+function renderGrp(){
+  $('grpSel').innerHTML=GRP.length?`<button class="chip ${grpView?'':'on'}" data-gv="" aria-pressed="${!grpView}">Alle</button>${GRP.map(c=>`<button class="chip ${grpView===c?'on':''}" data-gv="${c}" aria-pressed="${grpView===c}">Gruppe ${grpFmt(c)}</button>`).join('')}`:'';
+  const noName=!myName?'<p class="k" style="margin:8px 0 0">Trag auf der <a href="#start">Startseite</a> deinen Namen ein, damit dich die anderen sehen.</p>':'';
+  const fail=typeof LIVE!=='undefined'&&LIVE.extFail?'<p class="k" style="margin:8px 0 0"><b>Gruppen sind gerade nicht verfügbar</b> – die allgemeine Rangliste läuft weiter.</p>':'';
+  $('grpBox').innerHTML=`<p class="mut" style="margin-top:0">Eure eigene Rangliste, z. B. für die Klasse oder den Stammtisch. Gründe eine Gruppe und schick den Link rum – wer ihn öffnet, ist dabei. Kein Konto nötig.</p>
+    ${GRP.map(c=>`<div class="grprow"><b class="bigcode">${grpFmt(c)}</b><button class="btn pri" data-gl="${c}">Einladungslink kopieren</button><button class="btn" data-gx="${c}">Verlassen</button></div>`).join('')}
+    ${GRP.length<GRP_MAX?`<div class="row" style="margin-top:10px"><button class="btn ${GRP.length?'':'pri'}" id="grpNewB">Neue Gruppe gründen</button></div>
+    <div class="row" style="margin-top:10px"><input id="grpIn" placeholder="Code, z. B. ABC-234" aria-label="Gruppen-Code" autocomplete="off" style="flex:1 1 180px"><button class="btn" id="grpJoin">Beitreten</button></div>`:''}
+    <div class="msg" id="grpMsg">${esc(grpMsg)}</div>${noName}${fail}`;}
+$('grpSel').addEventListener('click',e=>{const b=e.target.closest('[data-gv]');if(!b)return;grpView=b.dataset.gv;LS.set('sk-grpview',grpView);renderRank();});
+$('grpBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grpMsg='';
+  if(b.id==='grpNewB'){const c=grpNew();grpMsg=grpAdd(c)||`Gruppe ${grpFmt(c)} gegründet. Jetzt den Einladungslink an deine Leute schicken.`;}
+  if(b.id==='grpJoin'){const c=grpClean($('grpIn').value);const m=grpAdd(c);grpMsg=m||`Du bist in Gruppe ${grpFmt(c)}.`;}
+  if(b.dataset.gx){GRP=GRP.filter(c=>c!==b.dataset.gx);if(grpView===b.dataset.gx)grpView='';grpSave();grpMsg='Gruppe verlassen.';}
+  if(b.dataset.gl){const c=b.dataset.gl;copy(`Spiel mit in unserer Schafkopf-Gruppe ${grpFmt(c)}: ${grpLink(c)}`,$('grpMsg'),'Link kopiert – ab damit in die Gruppe.');return;}
+  renderRank();});
 function makeCode(list){return 'SK2.'+b64e(JSON.stringify({p:list.map(e=>[e.n,e.r,e.t,e.c||{},e.k||{}])}));}
 function cleanRes(r,max){const o={};for(const k in r||{}){const d=+k;if(d>=1&&d<=max&&Array.isArray(r[k]))o[d]=[Math.max(0,Math.min(400,+r[k][0]||0)),Math.max(0,Math.min(3,+r[k][1]||0))];}return o;}
 function parseCode(s){const m=(s||'').trim().match(/SK[12]\.[A-Za-z0-9_-]+/);if(!m)throw 0;const o=JSON.parse(b64d(m[0].slice(4)));
@@ -427,8 +457,8 @@ function allEntries(){const me=myEntry(),key=me.n.toLowerCase(),list=[{...me,min
   const live=(typeof LIVE!=='undefined'&&LIVE.rows)?LIVE.rows.filter(x=>x.uid!==LIVE.uid).sort((a,b)=>b.t-a.t):[];
   for(const x of live){const k=x.n.toLowerCase();if(seen.has(k))continue;seen.add(k);list.push({...x,live:true});}
   for(const k in friends)if(!seen.has(k)){seen.add(k);list.push({...friends[k],c:friends[k].c||{},k:friends[k].k||{}});}return list;}
-function rows(){const f=rankTab==='a'?'r':rankTab==='k'?'k':'c';return allEntries().map(e=>({...e,res:e[f]||{},...totals(e[f]||{})})).filter(e=>rankTab!=='k'||e.d||e.mine).sort((a,b)=>b.p-a.p||b.s-a.s);}
-function renderRank(){if(typeof liveStatusHTML==='function')$('liveStat').innerHTML=liveStatusHTML();
+function rows(){const f=rankTab==='a'?'r':rankTab==='k'?'k':'c';return allEntries().filter(e=>!grpView||e.mine||(e.live&&e.g&&e.g[grpView])).map(e=>({...e,res:e[f]||{},...totals(e[f]||{})})).filter(e=>rankTab!=='k'||e.d||e.mine).sort((a,b)=>b.p-a.p||b.s-a.s);}
+function renderRank(){if(typeof liveStatusHTML==='function')$('liveStat').innerHTML=liveStatusHTML();renderGrp();
   document.querySelectorAll('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===rankTab));
   const n=rankTab==='a'?24:50,unit=rankTab==='a'?'Türchen':'Level';
   $('rtb').innerHTML=rows().map((e,i)=>`<tr class="${e.mine?'mine':''}"><td class="pl">${i+1}.</td><td><b>${esc(e.n)}</b>${e.mine?' <span class="mut">(du)</span>':''}<div class="mut" style="font-size:13px">${e.d} ${unit}</div></td><td class="hide"><div class="strip" style="--n:${n}">${Array.from({length:n},(_,k)=>{const v=e.res[k+1];return `<i class="${v?['a','a','b','c'][v[1]]:''}"></i>`;}).join('')}</div></td><td class="n">${e.s} ★</td><td class="n"><b>${e.p}</b></td></tr>`).join('');
@@ -444,7 +474,7 @@ $('bAdd').addEventListener('click',()=>{try{const es=parseCode($('inCode').value
     LS.set('sk-friends',friends);$('inCode').value='';$('mAdd').textContent=n?`${n} ${n>1?'Einträge':'Eintrag'} übernommen.`:'Nichts Neues in diesem Code.';renderRank();}
   catch(e){$('mAdd').textContent='Das sieht nicht nach einem gültigen Code aus. Er beginnt mit SK2. (oder SK1.)';}});
 $('frl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;delete friends[b.dataset.del];LS.set('sk-friends',friends);renderRank();});
-$('bWa').addEventListener('click',()=>{const list=rows(),ttl=rankTab==='a'?'🎄 Schafkopf-Adventskalender':rankTab==='k'?'🃏 Schafkopf-Challenge (kurzes Blatt)':'🃏 Schafkopf-Challenge (langes Blatt)';
+$('bWa').addEventListener('click',()=>{const list=rows(),ttl=(rankTab==='a'?'🎄 Schafkopf-Adventskalender':rankTab==='k'?'🃏 Schafkopf-Challenge (kurzes Blatt)':'🃏 Schafkopf-Challenge (langes Blatt)')+(grpView?` · Gruppe ${grpFmt(grpView)}`:'');
   copy(`${ttl} – aktueller Stand\n`+list.map((e,i)=>`${i+1}. ${e.n} – ${e.p} Punkte (${e.s} ★)`).join('\n')+`\n\nGruppen-Code zum Einfügen:\n${makeCode(allEntries())}`,$('mWa'),'Kopiert – ab damit in die WhatsApp-Gruppe.');});
 
 /* ---------- Musik: eigene Polka, per Web Audio gespielt ---------- */
@@ -540,20 +570,22 @@ async function fbAuth(){let a=LS.get('sk-fb',null);
 let livePushT=null;
 function livePush(){if(!myName)return;clearTimeout(livePushT);livePushT=setTimeout(async()=>{
   if(!await fbAuth()){LIVE.status='err';return;}const e=myEntry();
-  // Feld k (Challenge kurz) ist neu: lehnt der Server es ab, wird ohne k gespeichert, damit die Rangliste weiterläuft.
+  // Felder k (Challenge kurz) und g (Gruppen) sind neu: lehnt der Server sie ab, wird ohne sie gespeichert, damit die Rangliste weiterläuft.
   const put=body=>fetch(`${FB.db}/scores/${LIVE.uid}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify(body)});
-  try{const base={n:e.n,r:e.r,c:e.c,t:Date.now()};let r=await put(Object.keys(e.k).length&&!LIVE.noK?{...base,k:e.k}:base);
-    if(!r.ok&&Object.keys(e.k).length&&!LIVE.noK){LIVE.noK=true;r=await put(base);}
+  try{const base={n:e.n,r:e.r,c:e.c,t:Date.now()},ext={};if(Object.keys(e.k).length)ext.k=e.k;if(Object.keys(e.g).length)ext.g=e.g;const hasExt=Object.keys(ext).length>0;
+    let r=await put(hasExt&&!LIVE.extFail?{...base,...ext}:base);
+    if(!r.ok&&hasExt&&!LIVE.extFail){r=await put(base);if(r.ok)LIVE.extFail=true;}
     if(r.ok)liveFetch();}catch(x){}},900);}
+function grpParse(g){const o={};if(g&&typeof g==='object')for(const k in g){const c=grpClean(k);if(c.length===6)o[c]=1;}return o;}
 async function liveFetch(){
   try{const r=await fetch(`${FB.db}/scores.json`);if(!r.ok)throw 0;const j=(await r.json())||{};
-    LIVE.rows=Object.entries(j).map(([uid,v])=>({uid,n:String((v&&v.n)||'?').slice(0,24),r:cleanRes(v&&v.r,24),c:cleanRes(v&&v.c,50),k:cleanRes(v&&v.k,50),t:+(v&&v.t)||0}));LIVE.status='ok';LIVE.at=Date.now();}
+    LIVE.rows=Object.entries(j).map(([uid,v])=>({uid,n:String((v&&v.n)||'?').slice(0,24),r:cleanRes(v&&v.r,24),c:cleanRes(v&&v.c,50),k:cleanRes(v&&v.k,50),g:grpParse(v&&v.g),t:+(v&&v.t)||0}));LIVE.status='ok';LIVE.at=Date.now();}
   catch(e){LIVE.status='err';}
   if($('v-rangliste').classList.contains('on'))renderRank();}
 function liveStatusHTML(){if(LIVE.status==='ok'){const d=new Date(LIVE.at);return `<span class="livedot"></span>Live – alle Ergebnisse werden automatisch geteilt · Stand ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} Uhr`;}
   if(LIVE.status==='err')return 'Live-Rangliste gerade nicht erreichbar (in der Claude-Vorschau ist sie gesperrt). Die Codes unten funktionieren immer.';
   return 'Live-Rangliste wird geladen …';}
-if(myName)livePush();else liveFetch();
+grpReady=true;if(myName)livePush();else liveFetch();
 
 /* ---------- Spielercode: Fortschritt auf mehreren Geräten (Firebase /sync/<code>) ----------
    Gespeichert werden nur Name und Ergebnisse (Adventskalender, Challenge) – keine persönlichen Daten.
@@ -569,11 +601,12 @@ function syncMergeStore(local,remote){const out=Object.assign({},local);
     if(!l||!l.done||(+r.ts||0)<(+l.ts||0))out[k]={done:true,pts:+r.pts||0,stars:Math.max(0,Math.min(3,+r.stars||0)),ok:+r.ok||0,nr:+r.nr||0,tot:+r.tot||0,ts:+r.ts||0};}
   return out;}
 function syncPayload(){const strip=S=>{const o={};for(const k in S)if(S[k]&&S[k].done){const{cur,...rest}=S[k];o[k]=rest;}return o;};
-  return{p:JSON.stringify({v:1,n:myName,a:strip(prog),c:strip(chp),k:strip(chk),l2:LERN}),t:Date.now()};}
+  return{p:JSON.stringify({v:1,n:myName,a:strip(prog),c:strip(chp),k:strip(chk),g:GRP,l2:LERN}),t:Date.now()};}
 async function syncGet(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`);if(!r.ok)throw new Error('net');
   const j=await r.json();if(!j||typeof j.p!=='string')return null;const d=JSON.parse(j.p);return d&&typeof d==='object'?d:null;}
 async function syncPut(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify(syncPayload())});if(!r.ok)throw new Error('net');}
 function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);chk=syncMergeStore(chk,d.k);chMigrate(chp);chMigrate(chk);saveStore('advent');saveStore('challenge');saveStore('chk');
+  if(Array.isArray(d.g)){for(const c0 of d.g){const c=grpClean(c0);if(c.length===6&&!GRP.includes(c)&&GRP.length<GRP_MAX)GRP.push(c);}LS.set('sk-grp',GRP);}
   for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
   if(!myName&&d.n){myName=String(d.n).slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;}}
 async function syncPull(){if(!SYNC.code)return;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);if(d)syncApply(d);await syncPut(SYNC.code);SYNC.status='ok';}catch(e){SYNC.status='err';}
