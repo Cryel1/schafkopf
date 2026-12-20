@@ -326,3 +326,48 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
 .setrow.sub{padding-left:28px}.setrow.off{opacity:.45}
 @media(max-width:700px){.topin .tbtns{grid-row:1;grid-column:2}.tbtns .tl{display:none}#bSet{padding:0 10px}}
 .lpdeck{display:flex;align-items:center;gap:6px;flex-basis:100%}.lpdeck .mut{font-size:14px;margin-right:2px}.lptabs .lpdeck .btn{flex:0 0 auto;min-width:72px}
+/* Ansage-Leiste (Handy Hochformat) + Tisch-Modus (Handy Querformat) */
+.bidbar{display:flex;flex-direction:column;gap:8px}
+.bid .row.solo .btn{flex:1 1 30%}
+@media (max-width:900px) and (orientation:portrait){
+  .bidbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--cream);border-radius:16px 16px 0 0;box-shadow:0 -6px 22px rgba(0,0,0,.38);padding:10px 12px calc(10px + env(safe-area-inset-bottom));max-height:64vh;overflow:auto;gap:6px;border-top:3px solid var(--gold)}
+  .bidbar .coach{min-height:0;padding:6px 10px;font-size:14px;border-left-width:4px}
+  .bidbar .bid{gap:5px}.bidbar .row{gap:6px}.bidbar .k{font-size:12.5px;line-height:1.25}
+  .bidbar .bid .row .btn,.bidbar .btn{min-height:44px;font-size:15px;padding:0 6px}
+  .bidbar .row.sau,.bidbar .row.solo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .bidbar .bbwait{font-size:15px;text-align:center;padding:12px 0}
+  .bidbar .bbtip{min-height:44px;background:transparent;border-style:dashed}
+  .bbon .game .tbl{height:var(--tblh,300px)}
+  .bbon .game .hand{min-height:0;padding-top:10px}
+  .bbon .game .gname{display:none}
+}
+@media (max-width:380px) and (orientation:portrait){.bidbar .bid .row .btn{font-size:14px;padding:0 2px;white-space:nowrap}}
+@media (orientation:landscape) and (max-height:520px){
+  .top{position:static}
+  .game{grid-template-columns:minmax(0,1fr) minmax(240px,36%);gap:10px}
+  .game .tbl{height:calc(100vh - min(19vh,76px)*1.5 - 22px);min-height:180px;box-shadow:inset 0 0 0 5px #5a3d26,inset 0 0 30px rgba(0,0,0,.35),0 6px 16px rgba(0,0,0,.35)}
+  .game .hand{min-height:0;padding:8px 0 0}
+  .game .hand .card{width:min(19vh,76px);margin-left:-8px}.game .hand .card:first-child{margin-left:0}
+  .game .slot{width:min(13vh,64px)}
+  .game .side{position:sticky;top:6px;max-height:calc(100vh - 12px);overflow:auto;padding:12px;gap:8px}
+  .game .side h3{font-size:20px}.game .coach{min-height:0;font-size:14px;padding:8px 10px}
+  .game .bidbar .row.sau,.game .bidbar .row.solo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .game .bidbar .btn{padding:0 6px;font-size:15px}
+  .game .bidbar{order:-1}
+  #v-spiel .wrap,#v-online .wrap{padding-top:6px;padding-bottom:6px}
+  .game .badge{font-size:12px;padding:3px 8px;border-radius:8px}.game .badge em{font-size:11px}
+  .game .backs i{width:11px;height:16px;margin-left:-7px}
+  .game .seat{gap:2px}.game .seat.s1{left:8px}.game .seat.s3{right:8px}.game .seat.s2{top:8px}.game .seat.s0{right:10px;bottom:8px}
+  .game .gname{font-size:12px;left:10px;bottom:8px;padding:3px 10px;max-width:52%}
+  .game .bidbar .btn,.game .side .row .btn{white-space:nowrap;font-size:14px}
+  .game .bid .row .btn,.game .bidbar .btn{min-height:44px}
+  .game .side>*{flex-shrink:0}
+  .game .seat.s2{flex-direction:row;align-items:center;gap:6px}.game .seat.s2 .badge em{display:inline;margin-left:6px}
+  .game .slot{width:min(12vh,58px)}
+  .game{grid-template-columns:minmax(0,1fr) minmax(240px,40%)}
+}
+@media (orientation:landscape) and (max-height:520px) and (min-width:740px){
+  .game .bidbar .row.sau,.game .bidbar .row.solo{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (orientation:landscape) and (max-height:520px){#v-spiel .wrap,#v-online .wrap{min-height:100vh}}
+@media (max-height:620px) and (orientation:portrait){.bidbar .bid>.k:not(:last-child){display:none}.bidbar .coach{font-size:13px}}
