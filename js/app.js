@@ -127,7 +127,7 @@ function lpMapHTML(){const next=lpNext();let h='';const STEP=150,FOOT=200,HEAD=6
 function lpXHTML(){return `<div class="lpxhead"><h3>Zusatz-Spiele</h3><p>Weitere Spiele und Regeln zum Lernen – frei wählbar, in jeder Reihenfolge. Dein Lernweg bleibt, wie er ist. Im Training und am Online-Tisch sind die Zusatz-Spiele nur an, wenn du sie einschaltest.</p></div><div class="lpxgrid">${LPX.map(L=>{const p=LERN[L.id];return `<button class="lpxt ${p&&p.done?'done':''}" data-lpx="${L.id}"><span class="ic" aria-hidden="true">${L.ic}</span><b>${esc(L.t)}</b><span class="d">${esc(L.d)}</span><span class="st">${p&&p.done?starsTxt(p.stars):'<i>neu</i>'}</span></button>`;}).join('')}</div>`;}
 function renderLern(){const T=lpTotals();$('lpStars').textContent=T.s;$('lpLv').textContent=`${T.d}/${LP.length}`;$('lpMax').textContent=`von ${LP.length*3} Sternen`;$('lpKnow').innerHTML=knowOptsHTML();
   $('lpPanel').classList.toggle('quiz',!!LQ);const XT=lpTab==='x';$('lpTabs').hidden=!!LQ;$('lpMap').hidden=!!LQ||XT;$('lpX').hidden=!!LQ||!XT;$('lpQuiz').hidden=!LQ;$('lpUrk').hidden=!!LQ||XT;
-  {const X=lpXTotals();$('lpTabs').innerHTML=`<button class="btn ${XT?'':'pri'}" data-tab="weg" aria-pressed="${!XT}">Lernweg</button><button class="btn ${XT?'pri':''}" data-tab="x" aria-pressed="${XT}">Zusatz-Spiele${X.d?` · ${X.d}/${LPX.length}`:''}</button>`;}
+  {const X=lpXTotals();$('lpTabs').innerHTML=`<button class="btn ${XT?'':'pri'}" data-tab="weg" aria-pressed="${!XT}">Lernweg</button><button class="btn ${XT?'pri':''}" data-tab="x" aria-pressed="${XT}">Zusatz-Spiele${X.d?` · ${X.d}/${LPX.length}`:''}</button><span class="lpdeck" role="group" aria-label="Blatt"><span class="mut">Blatt:</span><button class="btn ${LP_SHORT?'':'pri'}" data-deck="l" aria-pressed="${!LP_SHORT}">Lang</button><button class="btn ${LP_SHORT?'pri':''}" data-deck="k" aria-pressed="${LP_SHORT}">Kurz</button></span>`;}
   if(LQ){renderQuiz();return;}
   $('lpUrk').innerHTML=LERN[LP.length]&&LERN[LP.length].done?`<div class="urk"><div class="k">Urkunde</div><h3>Spielfähig!</h3><div class="nm">${esc(myName||'Du')}</div><p>hat den Schafkopf-Lernpfad mit allen ${LP.length} Leveln geschafft – ${T.s} von ${LP.length*3} Sternen.<br>Jetzt ab an den Tisch!</p><p class="mut">${new Date(LERN[LP.length].ts).toLocaleDateString('de-DE')}</p><button class="btn" id="lpPrint">Urkunde drucken</button></div>`:'';
   if(XT){$('lpX').innerHTML=lpXHTML();return;}
@@ -150,7 +150,7 @@ function lpShowHTML(Q){let h='';
   return h;}
 function renderQuiz(){const Q=LQ,L=lpLv(Q.n),XL=typeof Q.n==='string';let h=`<div class="lpq"><div class="k">${XL?'Zusatz-Spiele':esc(LP_CH[L.c].ort)+' · Level '+Q.n} · ${esc(L.t)}</div>`;
   if(Q.les>=0){const S=L.les[Q.les],last=Q.les+1>=L.les.length;
-    h+=`<div class="lpslide"><h3>${esc(S.h)}</h3><p>${S.x}</p>${lpCardsHTML(S.cards||[])}${S.sp&&KNOWP.s?`<div class="know k-s"><div class="kt">Sprache</div>${esc(S.sp)}</div>`:''}</div>
+    h+=`<div class="lpslide"><h3>${esc(lpT(S.h))}</h3><p>${lpT(S.x)}</p>${lpCardsHTML(lpCs(S.cards))}${S.sp&&KNOWP.s?`<div class="know k-s"><div class="kt">Sprache</div>${esc(S.sp)}</div>`:''}</div>
       <div class="row"><button class="btn pri" id="lpLes">${last?(L.game?'Los, spielen!':'Los geht’s mit den Fragen'):'Weiter'}</button>${Q.les>0?'<button class="btn" id="lpLesBack">Zurück</button>':''}<button class="btn" id="lpMapB">Zur Karte</button></div>
       <div class="k" style="margin-top:8px">Erklärung ${Q.les+1} von ${L.les.length}</div></div>`;
     $('lpQuiz').innerHTML=h;return;}
@@ -159,14 +159,15 @@ function renderQuiz(){const Q=LQ,L=lpLv(Q.n),XL=typeof Q.n==='string';let h=`<di
       <div class="row" style="justify-content:center">${st&&!XL&&Q.n<LP.length?'<button class="btn pri" id="lpNext">Nächstes Level</button>':''}${st&&XL&&L.xk?`<button class="btn pri" id="lpXTry">${L.xk==='lauf'?'Im Training mitzählen':'Im Training ausprobieren'}</button>`:''}<button class="btn ${st&&!(XL&&L.xk)?'':st?'':'pri'}" id="lpAgain">Nochmal</button><button class="btn" id="lpMapB">${XL?'Zur Übersicht':'Zur Karte'}</button></div></div>`;
     $('lpQuiz').innerHTML=h;return;}
   const q=Q.qs[Q.i],cardsOpt=q.opts[0].c!==undefined;
-  h+=`<div class="lpbar" role="progressbar" aria-valuemin="0" aria-valuemax="${Q.qs.length}" aria-valuenow="${Q.i}"><i style="width:${Q.i/Q.qs.length*100}%"></i></div><div class="k">Frage ${Q.i+1} von ${Q.qs.length}</div><p class="qq">${esc(q.q)}</p>${lpShowHTML(q)}
+  h+=`<div class="lpbar" role="progressbar" aria-valuemin="0" aria-valuemax="${Q.qs.length}" aria-valuenow="${Q.i}"><i style="width:${Q.i/Q.qs.length*100}%"></i></div><div class="k">Frage ${Q.i+1} von ${Q.qs.length}</div><p class="qq">${esc(lpT(q.q))}</p>${lpShowHTML(q)}
     <div class="lpopts ${cardsOpt?'cards':''}">${q.opts.map((o,i)=>{const sel=q.multi&&Q.sel&&Q.sel.includes(i);const cl=Q.ans===null?(sel?'sel':''):q.ok.includes(i)?'right':(q.multi?sel:i===Q.ans)?'wrong':'';
-      return `<button class="${cardsOpt?'':'btn'} ${cl}" data-a="${i}" ${q.multi?`aria-pressed="${!!sel}"`:''} ${Q.ans!==null?'disabled':''}>${q.multi&&Q.ans===null?(sel?'☑ ':'☐ '):''}${cardsOpt?cardHTML(o.c,'','div')+(o.lab?`<small>${esc(o.lab)}</small>`:''):esc(o.t)}</button>`;}).join('')}</div>`;
+      return `<button class="${cardsOpt?'':'btn'} ${cl}" data-a="${i}" ${q.multi?`aria-pressed="${!!sel}"`:''} ${Q.ans!==null?'disabled':''}>${q.multi&&Q.ans===null?(sel?'☑ ':'☐ '):''}${cardsOpt?cardHTML(o.c,'','div')+(o.lab?`<small>${esc(o.lab)}</small>`:''):esc(lpT(o.t))}</button>`;}).join('')}</div>`;
   if(q.multi&&Q.ans===null)h+=`<div class="row" style="margin-top:10px"><button class="btn pri" id="lpCheck" ${Q.sel&&Q.sel.length?'':'disabled'}>Prüfen</button></div>`;
-  if(Q.ans!==null){const r=q.multi?Q.ans===1:q.ok.includes(Q.ans);h+=`<div class="coach ${r?'good':'bad'} lpwhy">${r?'<b class="c-ok">✓ Richtig!</b>':'<b class="c-bad">✗ Leider nicht.</b>'} ${esc(q.why)}</div><div class="row" style="margin-top:10px"><button class="btn pri" id="lpGo">${Q.i+1<Q.qs.length?'Weiter':'Auswertung'}</button></div>`;}
+  if(Q.ans!==null){const r=q.multi?Q.ans===1:q.ok.includes(Q.ans);h+=`<div class="coach ${r?'good':'bad'} lpwhy">${r?'<b class="c-ok">✓ Richtig!</b>':'<b class="c-bad">✗ Leider nicht.</b>'} ${esc(lpT(q.why))}</div><div class="row" style="margin-top:10px"><button class="btn pri" id="lpGo">${Q.i+1<Q.qs.length?'Weiter':'Auswertung'}</button></div>`;}
   $('lpQuiz').innerHTML=h+'</div>';
   if(Q.ans!==null){const g=$('lpGo');if(g)g.focus({preventScroll:true});}}
-$('lpTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;lpTab=b.dataset.tab;renderLern();});
+$('lpTabs').addEventListener('click',e=>{const d=e.target.closest('[data-deck]');if(d){LP_SHORT=d.dataset.deck==='k';LS.set('sk-lp-short',LP_SHORT);renderLern();return;}const b=e.target.closest('[data-tab]');if(!b)return;lpTab=b.dataset.tab;renderLern();});
+LP_SHORT=!!LS.get('sk-lp-short',false);
 $('lpX').addEventListener('click',e=>{const b=e.target.closest('[data-lpx]');if(b)lpStart(b.dataset.lpx);});
 $('lpMap').addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(b&&!b.disabled)lpStart(+b.dataset.lp);});
 $('lpUrk').addEventListener('click',e=>{if(e.target.id==='lpPrint'){document.body.classList.add('print-urk');window.print();setTimeout(()=>document.body.classList.remove('print-urk'),500);}});

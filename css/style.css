@@ -325,6 +325,7 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
 .setrow b{display:block}.setrow small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
 .setrow.sub{padding-left:28px}.setrow.off{opacity:.45}
 @media(max-width:700px){.topin .tbtns{grid-row:1;grid-column:2}.tbtns .tl{display:none}#bSet{padding:0 10px}}
+.lpdeck{display:flex;align-items:center;gap:6px;flex-basis:100%}.lpdeck .mut{font-size:14px;margin-right:2px}.lptabs .lpdeck .btn{flex:0 0 auto;min-width:72px}
 /* Ansage-Leiste (Handy Hochformat) + Tisch-Modus (Handy Querformat) */
 .bidbar{display:flex;flex-direction:column;gap:8px}
 .bid .row.solo .btn{flex:1 1 30%}
