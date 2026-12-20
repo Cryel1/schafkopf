@@ -143,14 +143,14 @@ function bySau(c){const s=c>>3;
     <path d="M30 56c-6-1-9-6-7-11 5 1 8 6 7 11zM90 56c6-1 9-6 7-11-5 1-8 6-7 11zM44 62c-2-5 0-9 4-10 1 4 0 8-4 10zM76 62c2-5 0-9-4-10-1 4 0 8 4 10z" fill="${BY.green}" stroke="${BY.ink}" stroke-width=".7"/>`+byPip(s,60,36,46);
   return byFrame(c,byHalf(half)+byWappen());}
 // --- Zahlenkarten: zwei Säulen mit Stängel, Mittel-Ranke, X-Band bei der Zehn ---
-const BY_COL={1:[30,60,90,120,150],5:[32,64,116,148],6:[32,64,116,148],7:[36,90,144]};// y-Positionen je Säule
+const BY_COL={1:[30,60,90,120,150],5:[32,64,116,148],6:[32,64,116,148],7:[40,140]};// y-Positionen je Säule
 function byNumber(c){const s=c>>3,r=c&7,ys=BY_COL[r];let b='';
   const xs=[42,78],stem=`stroke="${BY.green}" stroke-width="1.6"`;
   b+=`<path d="M42 ${ys[0]}V${180-ys[0]}M78 ${ys[0]}V${180-ys[0]}" ${stem}/>`;
   // Mittel-Ranke
-  b+=`<path d="M60 22V158" stroke="${BY.red}" stroke-width="1.2"/>`+(r===7?[40,140]:[42,74,106,138]).map(y=>`<path d="M60 ${y}c-4-2-6-5-5-8 3 1 5 4 5 8zM60 ${y}c4-2 6-5 5-8-3 1-5 4-5 8z" fill="${BY.green}" stroke="${BY.ink}" stroke-width=".4"/>`).join('');
+  b+=`<path d="M60 22V158" stroke="${BY.red}" stroke-width="1.2"/>`+(r===7?[30,150]:[42,74,106,138]).map(y=>`<path d="M60 ${y}c-4-2-6-5-5-8 3 1 5 4 5 8zM60 ${y}c4-2 6-5 5-8-3 1-5 4-5 8z" fill="${BY.green}" stroke="${BY.ink}" stroke-width=".4"/>`).join('');
   for(const x of xs)for(const y of ys)b+=byPip(s,x,y,24,y>90?180:0);
-  if(r===5)b+=byPip(s,60,90,24);if(r===7)b+=byPip(s,60,90,24);
+  if(r===5)b+=byPip(s,60,90,24);if(r===7)b+=byPip(s,60,64,24)+byPip(s,60,90,24)+byPip(s,60,116,24,180);
   if(r===1)b+=[14,166].map(y=>`<g transform="translate(60 ${y})${y>90?' rotate(180)':''}"><path d="M-10 -6h20l-4 6 4 6h-20l4-6z" fill="${BY.gold}" stroke="${BY.goldD}" stroke-width=".8"/><text y="4" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="10" fill="${BY.ink}">X</text></g>`).join('');
   return byFrame(c,b);}
 const _byCache={};
