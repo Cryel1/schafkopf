@@ -3,7 +3,7 @@ const SALT='jason-advent-2026', YEAR=2026, BOTN=['Du','Sepp','Resi','Hias'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-let prog=LS.get('sk-prog',{}),chp=LS.get('sk-ch',{}),friends=LS.get('sk-friends',{}),myName=LS.get('sk-name','');
+let prog=LS.get('sk-prog',{}),chp=LS.get('sk-ch',{}),chk=LS.get('sk-chk',{}),chMode=LS.get('sk-chmode','l')==='k'?'k':'l',friends=LS.get('sk-friends',{}),myName=LS.get('sk-name','');
 let rankPoll=null,G=null,timer=null,rankTab='a',HL=LS.get('sk-hl',false);
 $('defs').insertAdjacentHTML('beforeend',figDefs());
 
@@ -20,7 +20,7 @@ function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))
   if(v==='training'){if(!G||G.mode!=='training')newTraining();v='spiel';}
   if(v==='spiel'&&!G)v='start';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
-  const nv=v==='spiel'?(G.mode==='training'?'training':G.kind):v;
+  const nv=v==='spiel'?(G.mode==='training'?'training':G.kind==='chk'?'challenge':G.kind):v;
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));$('bSet').classList.toggle('on',v==='einstellungen');
   {const nav=document.querySelector('.nav'),a=nav&&nav.querySelector('a.on');if(a&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft=a.offsetLeft-(nav.clientWidth-a.offsetWidth)/2;}
   if(v==='start')renderStart();if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();if(v==='einstellungen')renderSettings();window.scrollTo(0,0);}
@@ -93,7 +93,7 @@ $('cuLoad').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
   renderDeckViews();if(G)render();});
 renderDeckViews();
 $('deckSel').addEventListener('click',e=>{const b=e.target.closest('[data-deck]');if(!b)return;DECK=b.dataset.deck;LS.set('sk-deck',DECK);renderDeckViews();if(G)render();if(ON.v)renderOnline();});
-function renderStart(){{const T=lpTotals();$('lpTileInfo').textContent=T.d?`${T.d} von ${LP.length} Level · ${T.s} ★`:'';}const c=totals(resOf(chp));$('chTileInfo').textContent=c.d?`${c.d} von 50 Level · ${c.s} ★`:'Noch nicht begonnen';
+function renderStart(){{const T=lpTotals();$('lpTileInfo').textContent=T.d?`${T.d} von ${LP.length} Level · ${T.s} ★`:'';}const c=totals(resOf(chp)),ck=totals(resOf(chk));$('chTileInfo').textContent=c.d||ck.d?[c.d?`Lang: ${c.d}/50 · ${c.s} ★`:'',ck.d?`Kurz: ${ck.d}/50 · ${ck.s} ★`:''].filter(Boolean).join(' · '):'Noch nicht begonnen';
   const t=today();$('adTileInfo').textContent=t.getFullYear()===YEAR&&t.getMonth()===11&&t.getDate()<=24?`Heute: Türchen ${t.getDate()}`:'24 Türchen im Dezember';}
 
 /* ---------- Lernpfad ---------- */
@@ -193,8 +193,12 @@ function isToday(d){const t=today();return t.getFullYear()===YEAR&&t.getMonth()=
 function starsTxt(n){return '★'.repeat(n)+'☆'.repeat(3-n);}
 function totals(r){let p=0,s=0,d=0;for(const k in r){p+=r[k][0];s+=r[k][1];d++;}return{p,s,d};}
 function resOf(store){const r={};for(const k in store)if(store[k].done)r[k]=[store[k].pts,store[k].stars];return r;}
-const storeOf=k=>k==='advent'?prog:chp;
-function saveStore(k){LS.set(k==='advent'?'sk-prog':'sk-ch',storeOf(k));}
+const storeOf=k=>k==='advent'?prog:k==='chk'?chk:chp;
+function saveStore(k){LS.set(k==='advent'?'sk-prog':k==='chk'?'sk-chk':'sk-ch',storeOf(k));}
+const fixedGame=(kind,key)=>kind==='advent'?adventGame(key,SALT):challengeGame(key,SALT,kind==='chk');
+/* Neue Sternkurve (20.12.): alte Challenge-Sterne einmalig neu rechnen – nur nach oben, Punkte bleiben. */
+function chMigrate(S){let ch=false;for(const k in S){const p=S[k];if(!p||!p.done||!(p.tot>=0))continue;const ns=chStars(p.ok||0,p.nr||0,p.tot||0,(p.stars||0)>=1);if(ns>(p.stars||0)){p.stars=ns;ch=true;}}return ch;}
+if(chMigrate(chp))LS.set('sk-ch',chp);if(chMigrate(chk))LS.set('sk-chk',chk);
 
 function renderCal(){
   const t=totals(resOf(prog));$('sPts').textContent=t.p;$('sStar').textContent=t.s;$('sDays').textContent=t.d+'/24';
@@ -206,15 +210,19 @@ function renderCal(){
 $('cal').addEventListener('click',e=>{const b=e.target.closest('.door');if(b&&!b.disabled)startFixed('advent',+b.dataset.d);});
 
 function renderCh(){
+  const kurz=chMode==='k',kind=kurz?'chk':'challenge',chp=storeOf(kind);
+  document.querySelectorAll('#chMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===chMode));
+  $('chModeInfo').textContent=kurz?'Kurzes Blatt: 24 Karten, 6 pro Spieler (ohne Siebener und Achter). Eigene 50 Level, eigene Sterne und eigene Rangliste.':'Langes Blatt: alle 32 Karten, 8 pro Spieler.';
   const t=totals(resOf(chp));$('cPts').textContent=t.p;$('cStar').textContent=t.s;$('cLv').textContent=t.d+'/50';
   const groups=[];CHALLENGE_PLAN.forEach((x,i)=>{const title=CH_TITLES[x[0]];const g=groups[groups.length-1];if(g&&g.t===title)g.l.push(i+1);else groups.push({t:title,l:[i+1]});});
   let next=1;while(chp[next]&&chp[next].done&&next<=50)next++;
   $('chg').innerHTML=groups.map(g=>`<div class="chgrp"><h3>${g.t}${g.l[g.l.length-1]===50?' · Schlusstest':''}</h3><div class="lvls">${g.l.map(n=>{const p=chp[n],open=n<=next;
-    return `<button class="lvl ${p&&p.done?'done':''} ${n===next?'next':''}" data-n="${n}" ${open?'':'disabled'} aria-label="Level ${n}"><b>${n}</b><span>${p&&p.done?starsTxt(p.stars):p&&p.cur?'läuft':open?'los':'🔒'}</span></button>`;}).join('')}</div></div>`).join('');}
-$('chg').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b&&!b.disabled)startFixed('challenge',+b.dataset.n);});
+    return `<button class="lvl ${p&&p.done?'done':''} ${n===next?'next':''}" data-k="${kind}" data-n="${n}" ${open?'':'disabled'} aria-label="Level ${n}"><b>${n}</b><span>${p&&p.done?starsTxt(p.stars):p&&p.cur?'läuft':open?'los':'🔒'}</span></button>`;}).join('')}</div></div>`).join('');}
+$('chg').addEventListener('click',e=>{const b=e.target.closest('.lvl');if(b&&!b.disabled)startFixed(b.dataset.k,+b.dataset.n);});
+$('chMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;chMode=b.dataset.m;LS.set('sk-chmode',chMode);renderCh();});
 
 function startFixed(kind,key){
-  clearTimeout(timer);const a=kind==='advent'?adventGame(key,SALT):challengeGame(key,SALT),S=storeOf(kind),p=S[key],scored=!(p&&p.done);
+  clearTimeout(timer);const a=fixedGame(kind,key),S=storeOf(kind),p=S[key],scored=!(p&&p.done);
   if(scored&&p&&p.cur){G=p.cur;G.busy=false;G.show=null;}
   else{G={mode:'fixed',kind,key,title:a.title||'',scored,st:newState(a.hands,a.game,a.leader),dec:[],fb:null,ended:false};knowStart();}
   if(scored){S[key]=S[key]||{};saveCur();}
@@ -317,12 +325,12 @@ function baseStats(){const st=G.st,ok=G.dec.filter(d=>d.r==='ok').length,near=G.
 function adventScore(){const b=baseStats();
   const parts=[['Richtige Entscheidungen',b.ok+' × 10',b.ok*10],['Knappe Fehler',b.near+' × 4',b.near*4],[b.win?'Sieg':(b.frei?'Verloren, aber schneiderfrei':'Verloren'),'',b.win?30:b.frei?10:0],['Gegner Schneider','',b.oppS?10:0],['Augen deiner Partei ÷ 4',b.tp+' Augen',Math.round(b.tp/4)]];
   const pct=b.tot?b.ok/b.tot:0;return{pts:parts.reduce((a,p)=>a+p[2],0),stars:b.tot?(pct>=0.999?3:pct>=0.7?2:pct>=0.4?1:0):(b.win?1:0),parts,...b};}
-function challengeScore(){const b=baseStats(),pct=b.tot?b.ok/b.tot:1;
+function challengeScore(){const b=baseStats();
   const parts=[['Augen deiner Partei','',b.tp],['Sieg','',b.win?60:0],['Gegner Schneider','',b.oppS?20:0],['Gegner schwarz','',b.oppSchwarz?20:0],['Verloren, aber schneiderfrei','',!b.win&&b.frei?15:0],['Entscheidungen',b.ok+' von '+b.tot,Math.round(30*(b.tot?b.ok/b.tot:0))]];
-  const st=(b.win||b.frei)?(pct>=0.999?3:pct>=0.7?2:1):0;return{pts:parts.reduce((a,p)=>a+p[2],0),stars:st,parts,...b};}
+  const st=chStars(b.ok,b.near,b.tot,b.win||b.frei);return{pts:parts.reduce((a,p)=>a+p[2],0),stars:st,parts,...b};}
 function finish(){G.ended=true;G.busy=false;if(G.mode==='lern')lpFinish();else knowEnd();
   if(G.mode==='fixed'){G.score=G.kind==='advent'?adventScore():challengeScore();
-    if(G.scored){const S=storeOf(G.kind);S[G.key]={done:true,pts:G.score.pts,stars:G.score.stars,ok:G.score.ok,tot:G.score.tot,ts:Date.now()};saveStore(G.kind);if(typeof livePush==='function')livePush();syncPush();}}
+    if(G.scored){const S=storeOf(G.kind);S[G.key]={done:true,pts:G.score.pts,stars:G.score.stars,ok:G.score.ok,nr:G.score.near,tot:G.score.tot,ts:Date.now()};saveStore(G.kind);if(typeof livePush==='function')livePush();syncPush();}}
   render();}
 
 /* ---------- Tisch-Darstellung (allein und online) ---------- */
@@ -348,7 +356,7 @@ function kontraBtn(K,can,id){if(!K||!can)return'';return `<button class="btn kbt
 function abrechnung(st,K,me,X){const g=st.game,r=result(st),T=tarif(),base=gameBase(g,T),parts=[[gameName(g),base]];if(r.schneider)parts.push(['Schneider',T.sch]);if(r.schwarz)parts.push(['Schwarz',T.sch]);const lf=X&&X.lauf?laufende(st):0;if(lf)parts.push([lf+' Laufende',lf*T.sch]);
   let amt=parts.reduce((a,p)=>a+p[1],0);const tf=g.tout?2:1,f=K?2**K.k:1;const tot=amt*tf*f,pt=onPT(st,me),mine=!soloType(g)?(pt===r.win?tot:-tot):(me===g.player?(r.win?3*tot:-3*tot):(r.win?-tot:tot));
   return `<table class="brk">${parts.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('')}${tf>1?`<tr><td>Tout (×2)</td><td>${amt*2}</td></tr>`:''}${f>1?`<tr><td>${KONTRA_TXT[K.k]} (×${f})</td><td>${tot}</td></tr>`:''}<tr><td><b>Für dich${soloType(g)&&me===g.player?` (3 × ${tot})`:''}</b></td><td><b class="${mine>=0?'c-ok':'c-bad'}">${mine>0?'+':''}${mine}</b></td></tr></table><div class="k">Tarif wie am Online-Tisch eingestellt (Sauspiel ${T.sau}, Solo ${T.solo}, Schneider/Schwarz +${T.sch}).</div>`;}
-function headLabel(){if(G.mode==='training')return 'Freies Training';if(G.mode==='lern')return `Lernpfad · Level ${G.key} · ${G.title}`;if(G.kind==='advent')return `Türchen ${G.key}${G.scored?'':' · Übung ohne Wertung'}`;return `Level ${G.key} · ${G.title}${G.scored?'':' · Übung ohne Wertung'}`;}
+function headLabel(){if(G.mode==='training')return 'Freies Training';if(G.mode==='lern')return `Lernpfad · Level ${G.key} · ${G.title}`;if(G.kind==='advent')return `Türchen ${G.key}${G.scored?'':' · Übung ohne Wertung'}`;return `Level ${G.key}${G.kind==='chk'?' kurz':''} · ${G.title}${G.scored?'':' · Übung ohne Wertung'}`;}
 function sideHTML(){const st=G.st;
   if(G.hz&&!st)return `<div class="k">Freies Training</div>`+hzHTML();
   if(G.mode==='training'&&G.bidding){const tip=botBid(G.hands[0]);
@@ -387,42 +395,42 @@ $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.id==='bKontra'&&G.kontra&&kontraCan(G.st,0,G.kontra.k)){G.kontra.k++;G.kontra.by.push(0);render();return;}
   if(b.dataset.bid){userDecl(parseBid(b.dataset.bid));return;}
   if(b.dataset.deck!==undefined){LS.set('sk-short',b.dataset.deck==='1');const fb=G.fb;newTraining();G.fb=fb;render();return;}if(b.id==='bSpruch'){trainSpruch();return;}if(b.id==='bBidTip'){G.bidTip=true;render();}if(b.id==='bTip')showTip();if(b.id==='bLast')showLast();if(b.id==='bNew'){newTraining();render();}
-  if(b.id==='bBack'){clearTimeout(timer);location.hash='#'+G.kind;}if(b.id==='bRank')location.hash='#rangliste';
+  if(b.id==='bBack'){clearTimeout(timer);location.hash='#'+(G.kind==='chk'?'challenge':G.kind);}if(b.id==='bRank')location.hash='#rangliste';
   if(G.mode==='lern'){if(b.id==='bNext')lpStart(G.key+1);if(b.id==='bRetry')lpStartGame(G.key);return;}
-  if(b.id==='bNext')startFixed('challenge',G.key+1);
-  if(b.id==='bRetry'){clearTimeout(timer);const a=G.kind==='advent'?adventGame(G.key,SALT):challengeGame(G.key,SALT);
+  if(b.id==='bNext')startFixed(G.kind,G.key+1);
+  if(b.id==='bRetry'){clearTimeout(timer);const a=fixedGame(G.kind,G.key);
     G={mode:'fixed',kind:G.kind,key:G.key,title:G.title,scored:false,st:newState(a.hands,a.game,a.leader),dec:[],fb:'Übungsrunde: Hier bekommst du nach jedem Zug Feedback.',fbc:'info',ended:false};render();step();}});
 
 /* ---------- Rangliste & Codes ---------- */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-function myEntry(){return{n:myName||'Ich',r:resOf(prog),c:resOf(chp),t:Date.now()};}
-function makeCode(list){return 'SK2.'+b64e(JSON.stringify({p:list.map(e=>[e.n,e.r,e.t,e.c||{}])}));}
+function myEntry(){return{n:myName||'Ich',r:resOf(prog),c:resOf(chp),k:resOf(chk),t:Date.now()};}
+function makeCode(list){return 'SK2.'+b64e(JSON.stringify({p:list.map(e=>[e.n,e.r,e.t,e.c||{},e.k||{}])}));}
 function cleanRes(r,max){const o={};for(const k in r||{}){const d=+k;if(d>=1&&d<=max&&Array.isArray(r[k]))o[d]=[Math.max(0,Math.min(400,+r[k][0]||0)),Math.max(0,Math.min(3,+r[k][1]||0))];}return o;}
 function parseCode(s){const m=(s||'').trim().match(/SK[12]\.[A-Za-z0-9_-]+/);if(!m)throw 0;const o=JSON.parse(b64d(m[0].slice(4)));
-  return o.p.map(([n,r,t,c])=>({n:String(n).slice(0,24),r:cleanRes(r,24),c:cleanRes(c,50),t:+t||0}));}
+  return o.p.map(([n,r,t,c,k])=>({n:String(n).slice(0,24),r:cleanRes(r,24),c:cleanRes(c,50),k:cleanRes(k,50),t:+t||0}));}
 function allEntries(){const me=myEntry(),key=me.n.toLowerCase(),list=[{...me,mine:true}],seen=new Set([key]);
   const live=(typeof LIVE!=='undefined'&&LIVE.rows)?LIVE.rows.filter(x=>x.uid!==LIVE.uid).sort((a,b)=>b.t-a.t):[];
   for(const x of live){const k=x.n.toLowerCase();if(seen.has(k))continue;seen.add(k);list.push({...x,live:true});}
-  for(const k in friends)if(!seen.has(k)){seen.add(k);list.push({...friends[k],c:friends[k].c||{}});}return list;}
-function rows(){const f=rankTab==='a'?'r':'c';return allEntries().map(e=>({...e,res:e[f],...totals(e[f])})).sort((a,b)=>b.p-a.p||b.s-a.s);}
+  for(const k in friends)if(!seen.has(k)){seen.add(k);list.push({...friends[k],c:friends[k].c||{},k:friends[k].k||{}});}return list;}
+function rows(){const f=rankTab==='a'?'r':rankTab==='k'?'k':'c';return allEntries().map(e=>({...e,res:e[f]||{},...totals(e[f]||{})})).filter(e=>rankTab!=='k'||e.d||e.mine).sort((a,b)=>b.p-a.p||b.s-a.s);}
 function renderRank(){if(typeof liveStatusHTML==='function')$('liveStat').innerHTML=liveStatusHTML();
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===rankTab));
+  document.querySelectorAll('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===rankTab));
   const n=rankTab==='a'?24:50,unit=rankTab==='a'?'Türchen':'Level';
   $('rtb').innerHTML=rows().map((e,i)=>`<tr class="${e.mine?'mine':''}"><td class="pl">${i+1}.</td><td><b>${esc(e.n)}</b>${e.mine?' <span class="mut">(du)</span>':''}<div class="mut" style="font-size:13px">${e.d} ${unit}</div></td><td class="hide"><div class="strip" style="--n:${n}">${Array.from({length:n},(_,k)=>{const v=e.res[k+1];return `<i class="${v?['a','a','b','c'][v[1]]:''}"></i>`;}).join('')}</div></td><td class="n">${e.s} ★</td><td class="n"><b>${e.p}</b></td></tr>`).join('');
   $('myCode').textContent=makeCode([myEntry()]);
   $('frl').innerHTML=Object.keys(friends).map(k=>`<li><span>${esc(friends[k].n)}</span><button data-del="${esc(k)}">entfernen</button></li>`).join('');}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rankTab=b.dataset.tab;renderRank();}});
+$('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rankTab=b.dataset.tab;renderRank();}});
 async function copy(txt,el,ok){try{await navigator.clipboard.writeText(txt);el.textContent=ok;}catch(e){el.textContent='Kopieren ging nicht – markier den Text und kopier ihn von Hand.';}}
 $('bCopy').addEventListener('click',()=>{if(!myName){$('mCopy').textContent='Trag zuerst auf der Startseite deinen Namen ein.';return;}
-  const a=totals(resOf(prog)),c=totals(resOf(chp));copy(`Mein Schafkopf-Stand: Adventskalender ${a.p} Punkte (${a.s} ★), Challenge ${c.p} Punkte (${c.s} ★).\nMein Code: ${makeCode([myEntry()])}`,$('mCopy'),'Kopiert – jetzt in die Gruppe einfügen.');});
+  const a=totals(resOf(prog)),c=totals(resOf(chp)),ck=totals(resOf(chk));copy(`Mein Schafkopf-Stand: Adventskalender ${a.p} Punkte (${a.s} ★), Challenge lang ${c.p} Punkte (${c.s} ★)${ck.d?`, Challenge kurz ${ck.p} Punkte (${ck.s} ★)`:''}.\nMein Code: ${makeCode([myEntry()])}`,$('mCopy'),'Kopiert – jetzt in die Gruppe einfügen.');});
 $('bAll').addEventListener('click',()=>copy(makeCode(allEntries()),$('mCopy'),'Gruppen-Code mit allen kopiert.'));
 $('bAdd').addEventListener('click',()=>{try{const es=parseCode($('inCode').value),mk=(myName||'Ich').toLowerCase();let n=0;
     for(const e of es){const k=e.n.toLowerCase();if(k===mk)continue;if(!friends[k]||friends[k].t<=e.t){friends[k]=e;n++;}}
     LS.set('sk-friends',friends);$('inCode').value='';$('mAdd').textContent=n?`${n} ${n>1?'Einträge':'Eintrag'} übernommen.`:'Nichts Neues in diesem Code.';renderRank();}
   catch(e){$('mAdd').textContent='Das sieht nicht nach einem gültigen Code aus. Er beginnt mit SK2. (oder SK1.)';}});
 $('frl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;delete friends[b.dataset.del];LS.set('sk-friends',friends);renderRank();});
-$('bWa').addEventListener('click',()=>{const list=rows(),ttl=rankTab==='a'?'🎄 Schafkopf-Adventskalender':'🃏 Schafkopf-Challenge';
+$('bWa').addEventListener('click',()=>{const list=rows(),ttl=rankTab==='a'?'🎄 Schafkopf-Adventskalender':rankTab==='k'?'🃏 Schafkopf-Challenge (kurzes Blatt)':'🃏 Schafkopf-Challenge (langes Blatt)';
   copy(`${ttl} – aktueller Stand\n`+list.map((e,i)=>`${i+1}. ${e.n} – ${e.p} Punkte (${e.s} ★)`).join('\n')+`\n\nGruppen-Code zum Einfügen:\n${makeCode(allEntries())}`,$('mWa'),'Kopiert – ab damit in die WhatsApp-Gruppe.');});
 
 /* ---------- Musik: eigene Polka, per Web Audio gespielt ---------- */
@@ -518,11 +526,14 @@ async function fbAuth(){let a=LS.get('sk-fb',null);
 let livePushT=null;
 function livePush(){if(!myName)return;clearTimeout(livePushT);livePushT=setTimeout(async()=>{
   if(!await fbAuth()){LIVE.status='err';return;}const e=myEntry();
-  try{const r=await fetch(`${FB.db}/scores/${LIVE.uid}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify({n:e.n,r:e.r,c:e.c,t:Date.now()})});
+  // Feld k (Challenge kurz) ist neu: lehnt der Server es ab, wird ohne k gespeichert, damit die Rangliste weiterläuft.
+  const put=body=>fetch(`${FB.db}/scores/${LIVE.uid}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify(body)});
+  try{const base={n:e.n,r:e.r,c:e.c,t:Date.now()};let r=await put(Object.keys(e.k).length&&!LIVE.noK?{...base,k:e.k}:base);
+    if(!r.ok&&Object.keys(e.k).length&&!LIVE.noK){LIVE.noK=true;r=await put(base);}
     if(r.ok)liveFetch();}catch(x){}},900);}
 async function liveFetch(){
   try{const r=await fetch(`${FB.db}/scores.json`);if(!r.ok)throw 0;const j=(await r.json())||{};
-    LIVE.rows=Object.entries(j).map(([uid,v])=>({uid,n:String((v&&v.n)||'?').slice(0,24),r:cleanRes(v&&v.r,24),c:cleanRes(v&&v.c,50),t:+(v&&v.t)||0}));LIVE.status='ok';LIVE.at=Date.now();}
+    LIVE.rows=Object.entries(j).map(([uid,v])=>({uid,n:String((v&&v.n)||'?').slice(0,24),r:cleanRes(v&&v.r,24),c:cleanRes(v&&v.c,50),k:cleanRes(v&&v.k,50),t:+(v&&v.t)||0}));LIVE.status='ok';LIVE.at=Date.now();}
   catch(e){LIVE.status='err';}
   if($('v-rangliste').classList.contains('on'))renderRank();}
 function liveStatusHTML(){if(LIVE.status==='ok'){const d=new Date(LIVE.at);return `<span class="livedot"></span>Live – alle Ergebnisse werden automatisch geteilt · Stand ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} Uhr`;}
@@ -541,14 +552,14 @@ const syncClean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 // Ein Ergebnis bleibt, wie es zuerst erspielt wurde (nur der erste Versuch zählt).
 function syncMergeStore(local,remote){const out=Object.assign({},local);
   for(const k in remote||{}){const r=remote[k],l=local[k];if(!r||!r.done)continue;
-    if(!l||!l.done||(+r.ts||0)<(+l.ts||0))out[k]={done:true,pts:+r.pts||0,stars:Math.max(0,Math.min(3,+r.stars||0)),ok:+r.ok||0,tot:+r.tot||0,ts:+r.ts||0};}
+    if(!l||!l.done||(+r.ts||0)<(+l.ts||0))out[k]={done:true,pts:+r.pts||0,stars:Math.max(0,Math.min(3,+r.stars||0)),ok:+r.ok||0,nr:+r.nr||0,tot:+r.tot||0,ts:+r.ts||0};}
   return out;}
 function syncPayload(){const strip=S=>{const o={};for(const k in S)if(S[k]&&S[k].done){const{cur,...rest}=S[k];o[k]=rest;}return o;};
-  return{p:JSON.stringify({v:1,n:myName,a:strip(prog),c:strip(chp),l2:LERN}),t:Date.now()};}
+  return{p:JSON.stringify({v:1,n:myName,a:strip(prog),c:strip(chp),k:strip(chk),l2:LERN}),t:Date.now()};}
 async function syncGet(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`);if(!r.ok)throw new Error('net');
   const j=await r.json();if(!j||typeof j.p!=='string')return null;const d=JSON.parse(j.p);return d&&typeof d==='object'?d:null;}
 async function syncPut(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify(syncPayload())});if(!r.ok)throw new Error('net');}
-function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);saveStore('advent');saveStore('challenge');
+function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);chk=syncMergeStore(chk,d.k);chMigrate(chp);chMigrate(chk);saveStore('advent');saveStore('challenge');saveStore('chk');
   for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
   if(!myName&&d.n){myName=String(d.n).slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;}}
 async function syncPull(){if(!SYNC.code)return;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);if(d)syncApply(d);await syncPut(SYNC.code);SYNC.status='ok';}catch(e){SYNC.status='err';}

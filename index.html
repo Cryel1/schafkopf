@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612192000">
-<link rel="stylesheet" href="css/buch.css?v=202612192000">
+<link rel="stylesheet" href="css/style.css?v=202612201900">
+<link rel="stylesheet" href="css/buch.css?v=202612201900">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -76,7 +76,9 @@
 <section class="view" id="v-challenge"><div class="wrap">
   <div class="ptitle"><h2>Challenge · 50 Level</h2><p>Vom ersten Sauspiel bis zum Schlusstest</p></div>
   <div class="panel">
-    <div class="advhead"><p class="mut" style="margin:0;max-width:60ch">Jedes Level hat ein festes Blatt – gleiche Karten und gleich spielende Bots für alle. Nur der erste Versuch zählt, Tipps gibt es keine. Mit jedem gespielten Level wird das nächste frei.</p>
+    <div class="tabs" id="chMode" role="tablist" aria-label="Blatt"><button data-m="l" role="tab">Langes Blatt</button><button data-m="k" role="tab">Kurzes Blatt</button></div>
+    <p class="mut" id="chModeInfo" style="margin:0 0 10px;font-size:14px"></p>
+    <div class="advhead"><p class="mut" style="margin:0;max-width:60ch">Jedes Level hat ein festes Blatt – gleiche Karten und gleich spielende Bots für alle. Nur der erste Versuch zählt, Tipps gibt es keine. Mit jedem gespielten Level wird das nächste frei.<br><span style="font-size:14px">Sterne: 3 ★ ab 80 % guten Entscheidungen, 2 ★ ab 55 % („knapp daneben“ zählt halb). 1 ★ für Sieg, schneiderfrei oder ordentliches Spiel.</span></p>
       <div class="sum"><div><b id="cPts">0</b><span>Punkte</span></div><div><b id="cStar">0</b><span>von 150 Sternen</span></div><div><b id="cLv">0/50</b><span>Level</span></div></div></div>
     <div id="chg"></div>
   </div>
@@ -106,7 +108,7 @@
   <div class="rk2">
     <div class="panel">
       <p class="k" id="liveStat" style="margin:0 0 10px"></p>
-      <div class="tabs" role="tablist"><button class="on" data-tab="a" role="tab">Adventskalender</button><button data-tab="c" role="tab">Challenge</button></div>
+      <div class="tabs" id="rankTabs" role="tablist"><button class="on" data-tab="a" role="tab">Advent</button><button data-tab="c" role="tab">Challenge lang</button><button data-tab="k" role="tab">Challenge kurz</button></div>
       <table class="rt"><thead><tr><th>Platz</th><th>Name</th><th class="hide">Verlauf</th><th style="text-align:right">Sterne</th><th style="text-align:right">Punkte</th></tr></thead><tbody id="rtb"></tbody></table>
       <div class="row" style="margin-top:16px"><button class="btn pri" id="bWa">Stand für WhatsApp kopieren</button></div>
       <div class="msg mut" id="mWa"></div>
@@ -163,14 +165,14 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612192000"></script>
-<script src="js/cards-comic.js?v=202612192000"></script>
-<script src="js/cards-classic.js?v=202612192000"></script>
-<script src="js/lernpfad.js?v=202612192000"></script>
-<script src="js/knowledge.js?v=202612192000"></script>
-<script src="js/sprueche.js?v=202612192000"></script>
-<script src="js/deck-custom.js?v=202612192000"></script>
-<script src="js/app.js?v=202612192000"></script>
-<script src="js/buch.js?v=202612192000"></script>
+<script src="js/engine.js?v=202612201900"></script>
+<script src="js/cards-comic.js?v=202612201900"></script>
+<script src="js/cards-classic.js?v=202612201900"></script>
+<script src="js/lernpfad.js?v=202612201900"></script>
+<script src="js/knowledge.js?v=202612201900"></script>
+<script src="js/sprueche.js?v=202612201900"></script>
+<script src="js/deck-custom.js?v=202612201900"></script>
+<script src="js/app.js?v=202612201900"></script>
+<script src="js/buch.js?v=202612201900"></script>
 </body>
 </html>
