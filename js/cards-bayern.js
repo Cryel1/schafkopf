@@ -115,9 +115,9 @@ function byFigure(c){const s=c>>3,r=c&7;let g='';const P=(x,y,w)=>byPip(s,x,y,w)
       <path d="M${x-24} 84h48" stroke="${trim}" stroke-width="2.4"/><path d="M${x-9} 60C${x-14} 61 ${x-19} 64 ${x-21} 68M${x+9} 60C${x+14} 61 ${x+19} 64 ${x+21} 68" stroke="${trim}" stroke-width="2" fill="none"/>`;
     // Spieß (Partisane) senkrecht rechts
     g+=`<path d="M88 92V26" stroke="#6b4318" stroke-width="2.6"/><path d="M88 12l-4 12h8z" fill="#c9d1d9" stroke="${BY.ink}" stroke-width=".8"/><path d="M82 26c2 0 4-1 6-3 2 2 4 3 6 3" fill="none" stroke="${BY.ink}" stroke-width="1.2"/>`;
-    g+=byArm2(78,66,86,60,s===1||s===3?0:3,trim)+byArm2(44,66,40,80,s===1||s===3?0:3,trim);
+    g+=byArm2(78,66,86,60,s===1||s===3?0:3,trim)+byArm2(44,66,34,74,s===1||s===3?0:3,trim);
     g+=byFace(x,42,s,{smirk:true})+byHat(x,42,'cap',s);
-    g+=P(34,74,26);}
+    g+=`<circle cx="27" cy="62" r="16" fill="#fffdf7" stroke="${BY.goldD}" stroke-width="1"/>`+P(27,62,30);}
   else{// König: Krone, Hermelin-Mantel, Zepter
     const x=64;
     g+=`<path d="M${x-30} 92C${x-34} 70 ${x-26} 58 ${x-12} 56H${x+12}C${x+26} 58 ${x+34} 70 ${x+30} 92z" fill="url(#byBro${[0,1,0,2][s]})" stroke="${BY.ink}" stroke-width="1.2"/>
