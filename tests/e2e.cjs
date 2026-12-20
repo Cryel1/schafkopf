@@ -329,6 +329,28 @@ let BASE;
     ok('Migration: nie weniger Sterne',c[2].stars===3,JSON.stringify(c[2]));
     ok('Migration: 0 bleibt 0 bei schwachem Spiel',c[3].stars===0,JSON.stringify(c[3]));
     await ctx.close();}
+  { // Lernpfad mit kurzem Blatt: Schalter, Texte ohne Achter/Siebener, Spiel mit 6 Karten
+    for(const mobile of [false,true]){const tag=(mobile?'mobil':'desktop')+' Lernpfad kurz';
+    const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
+    await page.goto(BASE+'#lernen');await sleep(200);await page.click('#lpTabs [data-deck="k"]');await sleep(80);
+    ok(`${tag}: Schalter gespeichert`,await page.evaluate(()=>localStorage.getItem('sk-lp-short')==='true'));
+    await page.click('.lpn[data-lp="1"]');await sleep(120);
+    ok(`${tag}: Folie 1 nennt 24 Karten`,/24 Karten/.test(await page.evaluate(()=>document.getElementById('lpQuiz').textContent)));
+    await page.click('#lpLes');await sleep(60);
+    const txt=await page.evaluate(()=>document.getElementById('lpQuiz').textContent);
+    ok(`${tag}: Erklärung kurzes Blatt`,/sechs Karten/.test(txt)&&!/Neuner, Achter/.test(txt),txt.slice(0,200));
+    ok(`${tag}: Karten ohne Achter/Siebener`,await page.evaluate(()=>[...document.querySelectorAll('#lpQuiz .card')].every(x=>(+x.dataset.c&7)<6)));
+    if(mobile)await page.screenshot({path:'/tmp/shot-mobil-lern-kurz.png'});
+    // Spiel-Level direkt starten (Fortschritt freischalten)
+    await page.evaluate(()=>{const L={};for(let i=1;i<=24;i++)L[i]={done:true,stars:3,ts:1};localStorage.setItem('sk-lern2',JSON.stringify(L));});
+    await page.goto(BASE+'#lernen');await page.reload();await sleep(200);
+    const gl=await page.evaluate(()=>{const b=[...document.querySelectorAll('.lpn.game')];return b.length?+b[b.length-1].dataset.lp:0;});
+    await page.click(`.lpn[data-lp="${gl}"]`);await sleep(150);
+    for(let i=0;i<10&&await page.$('#lpLes');i++){await page.click('#lpLes');await sleep(60);}
+    await page.waitForSelector('#g-hand .card',{timeout:5000});
+    ok(`${tag}: Lernspiel mit 6 Karten`,(await page.$$('#g-hand .card')).length===6,String((await page.$$('#g-hand .card')).length));
+    await noOverflow(page,tag,'Lernspiel kurz');
+    await ctx.close();}}
   await browser.close();server.close();
   ok('keine JS-Fehler',!res.errors.length,res.errors.slice(0,5).join(' | '));
   const bad=res.checks.filter(c=>!c.ok);
