@@ -353,9 +353,11 @@ function render(){
   $('g-side').innerHTML=sideHTML();bidbarFit();}
 // Ansage-Leiste: am Handy (Hochformat) unten fest, Tisch wird so flach, dass Tisch + Karten + Leiste ohne Scrollen passen.
 var BB={on:false,h:0};
-function bidbarFit(){const bar=[...document.querySelectorAll('.bidbar')].find(b=>b.getClientRects().length),fixed=!!bar&&getComputedStyle(bar).position==='fixed',land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,R=document.documentElement;
+function bidbarFit(){const eb=[...document.querySelectorAll('.endbar')].find(b=>b.getClientRects().length),ebF=!!eb&&getComputedStyle(eb).position==='fixed';
+  document.body.classList.toggle('ebon',ebF);
+  const bar=[...document.querySelectorAll('.bidbar')].find(b=>b.getClientRects().length),fixed=!!bar&&getComputedStyle(bar).position==='fixed',land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,R=document.documentElement;
   document.body.classList.toggle('bbon',fixed);
-  if(!fixed){R.style.removeProperty('--tblh');document.body.style.paddingBottom='';BB={on:false,h:0};if(land)tableFocus();return;}
+  if(!fixed){R.style.removeProperty('--tblh');document.body.style.paddingBottom=ebF?eb.offsetHeight+'px':'';BB={on:false,h:0};if(land)tableFocus();return;}
   BB.h=Math.max(BB.h,bar.offsetHeight);const g=bar.closest('.game'),hand=g&&g.querySelector('.hand');if(!g||!hand)return;
   document.body.style.paddingBottom=BB.h+'px';
   R.style.setProperty('--tblh',Math.max(150,Math.min(400,innerHeight-BB.h-hand.offsetHeight-12))+'px');
@@ -390,15 +392,16 @@ function endHTML(){const st=G.st,r=result(st);let h;
   else{const tp=teamPts(st,0),me=onPT(st,0),win=me?r.win:!r.win;
   h=`<h3>${win?'Gewonnen!':'Verloren.'}</h3><div class="score">${tp} : ${120-tp}</div><div class="k">${gameName(st.game)} · ${r.schwarz?'Schwarz!':r.schneider?'mit Schneider':'ohne Schneider'}${G.kontra&&G.kontra.k?' · '+KONTRA_TXT[G.kontra.k]:''}</div>${G.mode!=='fixed'?abrechnung(st,G.kontra,0,G.x):''}`;}
   if(G.mode==='fixed'){const s=G.score;h+=`<div class="stars" aria-label="${s.stars} von 3 Sternen">${starsTxt(s.stars)}</div><table class="brk">${s.parts.map(p=>`<tr><td>${p[0]} <span class="mut">${p[1]}</span></td><td>+${p[2]}</td></tr>`).join('')}<tr><td><b>Gesamt</b></td><td><b>${s.pts}</b></td></tr></table>${G.scored?'':'<div class="k">Übung – zählt nicht für die Rangliste.</div>'}`;}
-  if(sprPref&&!G.sprDone)h+=`<button class="btn spbtn" id="bSpruch">Spruch raushauen!</button>`;
-  const dec=G.dec;
+  const dec=G.dec;let eb=sprPref&&!G.sprDone?`<button class="btn spbtn" id="bSpruch">Spruch raushauen!</button>`:'';
   h+=`<div class="k">Auswertung: ${dec.filter(d=>d.r==='ok').length} von ${dec.length} Entscheidungen richtig</div><ul class="dec">${dec.map(d=>`<li><b>Stich ${d.t}:</b> ${esc(cardName(d.c))} ${d.r==='ok'?'<span class="c-ok">✓</span>':`– besser ${esc(cardName(d.best))} <span class="${d.r==='near'?'c-near':'c-bad'}">(${d.r==='near'?'knapp':'✗'})</span>`}${d.wc!==undefined?` <span class="mut">${Math.round(d.wc*100)} %${d.r!=='ok'?' statt '+Math.round(d.wb*100)+' %':''}</span>`:''}${d.r!=='ok'&&d.why?`<br><span class="mut">${d.why}</span>`:''}</li>`).join('')||'<li>Keine echten Entscheidungen in diesem Spiel.</li>'}</ul>`;
   if(G.mode==='lern')h+=`<div class="stars" aria-label="${G.score.stars} von 3 Sternen">${starsTxt(G.score.stars)}</div><div class="k">${G.score.stars?'Level geschafft!':'Um das Level zu schaffen, musst du gewinnen. Probier’s nochmal – nimm ruhig Tipps.'}</div>`;
-  if(G.mode==='lern')h+=`<div class="row">${G.score.stars&&G.key<LP.length?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn ${G.score.stars?'':'pri'}" id="bRetry">Nochmal</button><button class="btn" id="bBack">Zur Karte</button></div>`;
-  else if(G.mode==='training')h+=`<div class="row"><button class="btn pri" id="bNew">Nächstes Spiel</button></div>`;
-  else if(G.kind==='advent')h+=`<div class="row"><button class="btn pri" id="bBack">Zum Kalender</button><button class="btn" id="bRetry">Nochmal üben</button><button class="btn" id="bRank">Rangliste</button></div>`;
-  else h+=`<div class="row">${G.key<50?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn" id="bBack">Zur Übersicht</button><button class="btn" id="bRetry">Nochmal üben</button></div>`;
-  return h;}
+  if(G.mode==='lern')eb+=`<div class="row">${G.score.stars&&G.key<LP.length?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn ${G.score.stars?'':'pri'}" id="bRetry">Nochmal</button><button class="btn" id="bBack">Zur Karte</button></div>`;
+  else if(G.mode==='training')eb+=`<div class="row"><button class="btn pri" id="bNew">Nächstes Spiel</button></div>`;
+  else if(G.kind==='advent')eb+=`<div class="row"><button class="btn pri" id="bBack">Zum Kalender</button><button class="btn" id="bRetry">Nochmal üben</button><button class="btn" id="bRank">Rangliste</button></div>`;
+  else eb+=`<div class="row">${G.key<50?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn" id="bBack">Zur Übersicht</button><button class="btn" id="bRetry">Nochmal üben</button></div>`;
+  return h+`<div class="endbar"><div class="ebsum">${endSum()}</div>${eb}</div>`;}
+function endSum(){const st=G.st,r=result(st);if(r.ramsch){const w=isWin(st,0);return `<b class="${w?'c-ok':'c-bad'}">${r.durch===0?'Durchmarsch!':w?'Davongekommen!':'Verloren'}</b> · ${r.pts[0]} Augen`;}
+  const tp=teamPts(st,0),me=onPT(st,0),win=me?r.win:!r.win;return `<b class="${win?'c-ok':'c-bad'}">${win?'Gewonnen!':'Verloren.'}</b> ${tp} : ${120-tp}${G.mode==='fixed'?' · '+starsTxt(G.score.stars):''}`;}
 $('g-hand').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||!G)return;if(G.hz&&!G.st&&G.hz.partner===0&&G.hz.give==null){const c=+b.dataset.c;if(c===G.hz.t)return;G.hz.give=c;hzStep();return;}if(G.st)userPlay(+b.dataset.c);});
 $('g-side').addEventListener('change',e=>{const k=e.target.dataset.x;if(!k)return;XTRA[k]=e.target.checked;LS.set('sk-extra',XTRA);});
 $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -878,9 +881,9 @@ function renderOnline(){const v=ON.v,room=$('o-room');if(!v||v.phase!=='end')ON.
     <div class="k">${v.game.type==='ramsch'?'Deine Augen (wenig ist gut!)':v.knows?'Augen deiner Partei':'Deine Augen'}: <b style="color:var(--ink)">${v.myPts}</b></div><div class="coach ${ON.err&&v.turn===0?'bad':''}">${ON.err&&v.turn===0?ON.err:v.turn===0?'Du bist dran.':v.turn>0?esc(v.names[v.turn])+' ist dran …':'…'}</div>
     <div class="row"><button class="btn" id="oLast" ${v.last?'':'disabled'}>Letzter Stich</button></div>`;}
   else if(v.phase==='end'&&v.res.ramsch){const r=v.res;side+=`<h3>Ramsch</h3><table class="sb">${[0,1,2,3].map(i=>`<tr><td>${esc(v.names[i])}${r.loser===i?' – verliert':''}${r.durch===i?' – Durchmarsch':''}</td><td>${r.pts[i]} Augen</td></tr>`).join('')}</table>
-    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${sprPref&&!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
+    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div><div class="endbar"><div class="ebsum"><b class="${r.delta>=0?'c-ok':'c-bad'}">Für dich: ${r.delta>0?'+':''}${r.delta}</b></div>${sprPref&&!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}</div>`;}
   else if(v.phase==='end'){const r=v.res;side+=`<h3>${r.win?'Gewonnen!':'Verloren.'}</h3><div class="score">${r.tp} : ${120-r.tp}</div><div class="k">${esc(r.player)}: ${esc(r.g)} · ${r.schwarz?'schwarz':r.schneider?'mit Schneider':'ohne Schneider'}${r.lf?' · '+r.lf+' Laufende':''}${r.k?' · '+KONTRA_TXT[r.k]:''}</div>
-    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${sprPref&&!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
+    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div><div class="endbar"><div class="ebsum"><b class="${r.delta>=0?'c-ok':'c-bad'}">Für dich: ${r.delta>0?'+':''}${r.delta}</b></div>${sprPref&&!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}</div>`;}
   if(v.phase==='end'&&v.isHost)side+=cfgHTML(v);else side+=`<div class="k">${esc(cfgText(v.cfg))}</div>`;
   side+=`<div><div class="k" style="margin-bottom:4px">Stand</div><table class="sb">${v.score.map(s=>`<tr><td>${esc(s.name)}</td><td><b>${s.v>0?'+':''}${s.v}</b></td></tr>`).join('')}</table></div>
     ${v.log.length?`<div class="k">${v.log.slice(0,4).map(esc).join('<br>')}</div>`:''}<div class="row"><button class="btn" id="oLeave">Tisch verlassen</button></div>`;
