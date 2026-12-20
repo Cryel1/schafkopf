@@ -373,3 +373,4 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
 @media (max-height:620px) and (orientation:portrait){.bidbar .bid>.k:not(:last-child){display:none}.bidbar .coach{font-size:13px}}
 .grpsel{margin-bottom:10px}.grpsel:empty{display:none}.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:#fff;font-weight:700}.chip.on{background:var(--gold);border-color:var(--gold2);color:#2a1a10}
 .grprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.grprow .bigcode{font-size:24px;padding:8px 14px;letter-spacing:2px}.grprow .btn{flex:0 1 auto}
+.grpitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.grphd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}.grpnm{font:800 20px/1.2 Vollkorn,serif;color:var(--wood)}.grphd .mut{font-size:14px}
