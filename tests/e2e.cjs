@@ -211,6 +211,22 @@ let BASE;
     const prog=await page.evaluate(()=>[JSON.parse(localStorage.getItem('sk-prog')||'{}'),JSON.parse(localStorage.getItem('sk-ch')||'{}')]);
     ok(`${tag}: Advent-Fortschritt gespeichert`,prog[0][1]&&prog[0][1].done&&prog[0][3].done,JSON.stringify(prog[0]).slice(0,200));
     ok(`${tag}: Challenge-Fortschritt gespeichert`,prog[1][1]&&prog[1][1].done,JSON.stringify(prog[1]).slice(0,200));
+    // Challenge mit kurzem Blatt: eigener Spielstand, 6 Karten, eigene Rangliste
+    await page.goto(`${BASE}#challenge`);await sleep(120);await page.click('#chMode [data-m="k"]');await sleep(80);
+    ok(`${tag}: Challenge kurz: Level 1 offen, Level 2 zu`,await page.evaluate(()=>!document.querySelector('.lvl[data-k="chk"][data-n="1"]').disabled&&document.querySelector('.lvl[data-k="chk"][data-n="2"]').disabled));
+    await page.evaluate(()=>{document.getElementById('g-side').innerHTML='';});
+    await page.click('.lvl[data-k="chk"][data-n="1"]');await sleep(200);
+    ok(`${tag}: Challenge kurz: 6 Karten auf der Hand`,(await page.$$('#g-hand .card')).length===6,String((await page.$$('#g-hand .card')).length));
+    {const end=await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);res.games[`${tag}-chk-1`]=end.replace(/\s+/g,' ').trim();await noOverflow(page,tag,'Challenge kurz Ende');}
+    {const k=await page.evaluate(()=>[JSON.parse(localStorage.getItem('sk-chk')||'{}'),JSON.parse(localStorage.getItem('sk-ch')||'{}')]);
+     ok(`${tag}: Challenge kurz getrennt gespeichert`,k[0][1]&&k[0][1].done&&!k[1][2],JSON.stringify(k[0]).slice(0,200));}
+    await page.goto(`${BASE}#rangliste`);await sleep(150);await page.click('#rankTabs [data-tab="k"]');await sleep(80);
+    ok(`${tag}: Rangliste kurz zeigt eigenen Eintrag`,await page.evaluate(()=>/Tester/.test(document.getElementById('rtb').textContent)&&/1 Level/.test(document.getElementById('rtb').textContent)));
+    await noOverflow(page,tag,'Rangliste kurz');
+    if(mobile)await page.screenshot({path:`/tmp/shot-${tag}-rang-kurz.png`,fullPage:false});
+    await page.goto(`${BASE}#challenge`);await sleep(120);
+    if(mobile)await page.screenshot({path:`/tmp/shot-${tag}-challenge-kurz.png`,fullPage:false});
+    await page.click('#chMode [data-m="l"]');await sleep(60);
     // Training: verschiedene Ansagen
     const pol=['pass','sau','wenz','solo','pass','geier','solo','wenz'];
     for(let i=0;i<pol.length;i++){
@@ -305,6 +321,14 @@ let BASE;
     await h.screenshot({path:'/tmp/shot-online.png'});
     await ctx.close();
   }
+  { // Neue Sternkurve: alte Challenge-Sterne nur nach oben neu gerechnet, Punkte bleiben
+    const {ctx,page}=await newPage(browser,false,{'sk-ch':{1:{done:true,pts:120,stars:1,ok:4,tot:5,ts:1},2:{done:true,pts:50,stars:3,ok:1,tot:5,ts:2},3:{done:true,pts:20,stars:0,ok:0,tot:4,ts:3}}});
+    await page.goto(BASE+'#challenge');await sleep(200);
+    const c=await page.evaluate(()=>JSON.parse(localStorage.getItem('sk-ch')));
+    ok('Migration: 4/5 richtig -> 3 Sterne',c[1].stars===3&&c[1].pts===120,JSON.stringify(c[1]));
+    ok('Migration: nie weniger Sterne',c[2].stars===3,JSON.stringify(c[2]));
+    ok('Migration: 0 bleibt 0 bei schwachem Spiel',c[3].stars===0,JSON.stringify(c[3]));
+    await ctx.close();}
   await browser.close();server.close();
   ok('keine JS-Fehler',!res.errors.length,res.errors.slice(0,5).join(' | '));
   const bad=res.checks.filter(c=>!c.ok);

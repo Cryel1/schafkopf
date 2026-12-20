@@ -76,7 +76,9 @@
 <section class="view" id="v-challenge"><div class="wrap">
   <div class="ptitle"><h2>Challenge · 50 Level</h2><p>Vom ersten Sauspiel bis zum Schlusstest</p></div>
   <div class="panel">
-    <div class="advhead"><p class="mut" style="margin:0;max-width:60ch">Jedes Level hat ein festes Blatt – gleiche Karten und gleich spielende Bots für alle. Nur der erste Versuch zählt, Tipps gibt es keine. Mit jedem gespielten Level wird das nächste frei.</p>
+    <div class="tabs" id="chMode" role="tablist" aria-label="Blatt"><button data-m="l" role="tab">Langes Blatt</button><button data-m="k" role="tab">Kurzes Blatt</button></div>
+    <p class="mut" id="chModeInfo" style="margin:0 0 10px;font-size:14px"></p>
+    <div class="advhead"><p class="mut" style="margin:0;max-width:60ch">Jedes Level hat ein festes Blatt – gleiche Karten und gleich spielende Bots für alle. Nur der erste Versuch zählt, Tipps gibt es keine. Mit jedem gespielten Level wird das nächste frei.<br><span style="font-size:14px">Sterne: 3 ★ ab 80 % guten Entscheidungen, 2 ★ ab 55 % („knapp daneben“ zählt halb). 1 ★ für Sieg, schneiderfrei oder ordentliches Spiel.</span></p>
       <div class="sum"><div><b id="cPts">0</b><span>Punkte</span></div><div><b id="cStar">0</b><span>von 150 Sternen</span></div><div><b id="cLv">0/50</b><span>Level</span></div></div></div>
     <div id="chg"></div>
   </div>
@@ -106,7 +108,7 @@
   <div class="rk2">
     <div class="panel">
       <p class="k" id="liveStat" style="margin:0 0 10px"></p>
-      <div class="tabs" role="tablist"><button class="on" data-tab="a" role="tab">Adventskalender</button><button data-tab="c" role="tab">Challenge</button></div>
+      <div class="tabs" id="rankTabs" role="tablist"><button class="on" data-tab="a" role="tab">Advent</button><button data-tab="c" role="tab">Challenge lang</button><button data-tab="k" role="tab">Challenge kurz</button></div>
       <table class="rt"><thead><tr><th>Platz</th><th>Name</th><th class="hide">Verlauf</th><th style="text-align:right">Sterne</th><th style="text-align:right">Punkte</th></tr></thead><tbody id="rtb"></tbody></table>
       <div class="row" style="margin-top:16px"><button class="btn pri" id="bWa">Stand für WhatsApp kopieren</button></div>
       <div class="msg mut" id="mWa"></div>
