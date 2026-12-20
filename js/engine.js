@@ -210,12 +210,18 @@ const CHALLENGE_PLAN=(()=>{const L=[];const add=(n,k,lo,hi)=>{for(let i=0;i<n;i+
   add(4,'wenz',14,18);add(2,'wenz',12,14);add(3,'geier',13,18);add(1,'geier',12,13);
   add(4,'solo',14,17);add(4,'solo',12,14);add(4,'def-wenz',0,99);add(2,'def-geier',0,99);add(4,'def-solo',0,99);
   add(2,'wenz',12,13);add(2,'solo',12,13);add(1,'geier',12,13);add(1,'solo',11.5,12.5);return L;})();
+// Kurzes Blatt (6 Karten): gleicher Aufbau, Handstärke-Grenzen über die gleiche Häufigkeit (Perzentil) aufs kurze Blatt umgerechnet
+const CHALLENGE_PLAN_K=(()=>{const L=[];const add=(n,k,lo,hi)=>{for(let i=0;i<n;i++)L.push([k,lo,hi]);};
+  add(4,'sau',8.6,11.4);add(4,'sau',6.8,8.7);add(4,'sau-partner',0,99);add(4,'sau-def',0,99);
+  add(4,'wenz',13.2,15.8);add(2,'wenz',11.5,13.4);add(3,'geier',12.6,15.9);add(1,'geier',11.5,12.6);
+  add(4,'solo',12.6,14.7);add(4,'solo',10.7,12.7);add(4,'def-wenz',0,99);add(2,'def-geier',0,99);add(4,'def-solo',0,99);
+  add(2,'wenz',11.5,12.6);add(2,'solo',10.7,11.7);add(1,'geier',11.5,12.6);add(1,'solo',10.2,11.2);return L;})();
 const CH_TITLES={'sau':'Sauspiel als Spieler','sau-partner':'Sauspiel als Mitspieler','sau-def':'Sauspiel als Gegenspieler','wenz':'Wenz als Spieler','geier':'Geier als Spieler','solo':'Solo als Spieler','def-wenz':'Gegen einen Wenz','def-geier':'Gegen einen Geier','def-solo':'Gegen ein Solo'};
-function findGame(salt,key,kind,lo,hi,leader){
+function findGame(salt,key,kind,lo,hi,leader,short){
   for(let k=0;k<8000;k++){
-    const rng=mulberry32(hashStr(salt+':'+key+':'+k)),h=deal(rng);let g=null;
-    if(kind==='sau'){const s=soloScore(h[0],2),cl=callable(h[0]);if(s.tr>=4&&s.sc>=lo&&s.sc<=hi&&cl.length)g={type:'sau',trump:2,called:cl[0],player:0};}
-    else if(kind==='solo'){let b=-1,bs=0;for(let s=0;s<4;s++){const r=soloScore(h[0],s);if(r.tr>=5&&r.sc>bs){bs=r.sc;b=s;}}if(b>=0&&bs>=lo&&bs<=hi)g={type:'solo',trump:b,player:0};}
+    const rng=mulberry32(hashStr(salt+':'+key+':'+k)),h=deal(rng,short);let g=null;
+    if(kind==='sau'){const s=soloScore(h[0],2),cl=callable(h[0]);if(s.tr>=(short?3:4)&&s.sc>=lo&&s.sc<=hi&&cl.length)g={type:'sau',trump:2,called:cl[0],player:0};}
+    else if(kind==='solo'){let b=-1,bs=0;for(let s=0;s<4;s++){const r=soloScore(h[0],s);if(r.tr>=(short?4:5)&&r.sc>bs){bs=r.sc;b=s;}}if(b>=0&&bs>=lo&&bs<=hi)g={type:'solo',trump:b,player:0};}
     else if(kind==='wenz'){const w=wenzScore(h[0]);if(w.u>=2&&w.sc>=lo&&w.sc<=hi)g={type:'wenz',trump:-1,player:0};}
     else if(kind==='geier'){const w=geierScore(h[0]);if(w.u>=2&&w.sc>=lo&&w.sc<=hi)g={type:'geier',trump:-1,player:0};}
     else{const p=1+(hashStr(key)%3),b=botBid(h[p]);
@@ -230,8 +236,10 @@ function adventGame(day,salt){const kind=ADVENT_PLAN[day-1];
   const r=findGame(salt,String(day),kind,lim[0],lim[1],day%4);
   // Kompatibilität: bisheriges Seed-Schema für die Tage 1-4
   return Object.assign(r,{day});}
-function challengeGame(n,salt){const[k,lo,hi]=CHALLENGE_PLAN[n-1];return Object.assign(findGame(salt+'-ch',String(n),k,lo,hi,n%4),{level:n,title:CH_TITLES[k]});}
-if(typeof module!=='undefined'){Object.assign(module.exports,{adventGame,challengeGame,ADVENT_PLAN,CHALLENGE_PLAN,geierScore});}
+function challengeGame(n,salt,short){const[k,lo,hi]=(short?CHALLENGE_PLAN_K:CHALLENGE_PLAN)[n-1];return Object.assign(findGame(salt+(short?'-chk':'-ch'),String(n),k,lo,hi,n%4,short),{level:n,title:CH_TITLES[k],short:!!short});}
+// Sterne in der Challenge: „Knapp daneben“ zählt halb. 3 ★ ab 80 %, 2 ★ ab 55 %, 1 ★ bei Sieg, schneiderfrei oder ordentlichem Spiel (ab 30 %).
+function chStars(ok,near,tot,pass){const q=tot?(ok+0.5*near)/tot:1;return q>=0.8?3:q>=0.55?2:(pass||q>=0.3)?1:0;}
+if(typeof module!=='undefined'){Object.assign(module.exports,{adventGame,challengeGame,ADVENT_PLAN,CHALLENGE_PLAN,CHALLENGE_PLAN_K,geierScore,chStars});}
 
 // ===== Verdeckte Ansage =====
 // Runde 1 ('ann'): jeder sagt der Reihe nach nur „I dad spuin“ oder „weiter“.
