@@ -36,7 +36,7 @@ function byFrame(c,inner){const s=c>>3,t=BY_IDX[c&7],fs=t.length>1?17:23;
   const one=x=>`<text x="${x}" y="25" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="${fs}" text-anchor="middle" fill="${BY.ink}">${t}</text>${byPip(s,x,38,15)}`;
   const corner=one(14)+one(106);
   return `<svg viewBox="0 0 120 180" aria-hidden="true"><rect x="1" y="1" width="118" height="178" rx="8" fill="${BY.paper}" stroke="#b9b2a4" stroke-width="1"/>
-   <rect x="4.5" y="4.5" width="111" height="171" rx="5" fill="none" stroke="${BY.ink}" stroke-width=".8"/>${inner}${corner}<g transform="rotate(180 60 90)">${corner}</g></svg>`;}
+   <clipPath id="byCard"><rect x="4.5" y="4.5" width="111" height="171" rx="5"/></clipPath><g clip-path="url(#byCard)">${inner}</g><rect x="4.5" y="4.5" width="111" height="171" rx="5" fill="none" stroke="${BY.ink}" stroke-width=".8"/>${corner}<g transform="rotate(180 60 90)">${corner}</g></svg>`;}
 const byHalf=(g,k)=>{if(k)g=`<g transform="translate(60 90) scale(${k}) translate(-60 -90)">${g}</g>`;return `<g>${g}</g><g transform="rotate(180 60 90)">${g}</g>`;};
 
 // --- Figuren (Halbfigur oben, gespiegelt unten) ---
@@ -46,7 +46,11 @@ function byFace(x,y,s,o){const h=BY.hair[s];let f='';
   f+=`<path d="M${x-6} ${y-3.4}q2.2-1.4 4 0M${x+2} ${y-3.4}q2.2-1.4 4 0" stroke="${BY.ink}" stroke-width=".9" fill="none"/><circle cx="${x-4}" cy="${y-1}" r="1.1" fill="${BY.ink}"/><circle cx="${x+4}" cy="${y-1}" r="1.1" fill="${BY.ink}"/>`;
   f+=`<path d="M${x} ${y-1}q-1.8 4.2 .4 5" fill="none" stroke="${BY.skinD}" stroke-width="1"/><path d="M${x-3} ${y+8}q3 1.6 6 0" stroke="#a23a2a" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
   f+=`<path d="M${x-9} ${y-4}C${x-8} ${y-12} ${x+8} ${y-12} ${x+9} ${y-4}C${x+4} ${y-8} ${x-4} ${y-8} ${x-9} ${y-4}z" fill="${h}"/>`;
-  if(o.moust)f+=`<path d="M${x-6} ${y+6.4}q3-2.4 6-1q3-1.4 6 1q-3 1.4-6 .4q-3 1-6-.4z" fill="${h}" stroke="${BY.ink}" stroke-width=".5"/>`;
+  if(o.brow==='cool')f+=`<path d="M${x-7} ${y-5.6}l5 1.4M${x+7} ${y-5.6}l-5 1.4" stroke="${BY.ink}" stroke-width="1.5" stroke-linecap="round"/>`;
+  if(o.smirk)f+=`<path d="M${x-3} ${y+8}q3 1.6 6 0" stroke="${BY.skin}" stroke-width="1.6"/><path d="M${x-3} ${y+8.4}q4 .8 6.4-1.6" stroke="#a23a2a" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
+  if(o.stubble)f+=`<path d="M${x-7} ${y+6}C${x-6} ${y+11} ${x-3} ${y+13} ${x} ${y+13}C${x+3} ${y+13} ${x+6} ${y+11} ${x+7} ${y+6}" fill="none" stroke="${BY.hair[s]}" stroke-width="2" stroke-dasharray=".8 1" opacity=".7"/>`;
+  if(o.goatee)f+=`<path d="M${x-2} ${y+10.4}q2 6 4 0z" fill="${BY.hair[s]}" stroke="${BY.ink}" stroke-width=".5"/>`;
+  if(o.moust)f+=`<path d="M${x} ${y+5.6}c-3-1.6-6-1-7.4 1.2-.8 1.2-2.4 1-2.6-.2.4 2.4 2.8 2.8 4.4 1.6 1.6-1 3.6-1.4 5.6-1.6 2 .2 4 .6 5.6 1.6 1.6 1.2 4 .8 4.4-1.6-.2 1.2-1.8 1.4-2.6.2-1.4-2.2-4.4-2.8-7.4-1.2z" fill="${h}" stroke="${BY.ink}" stroke-width=".5"/>`;
   if(o.beard)f+=`<path d="M${x-8.6} ${y+3}C${x-9} ${y+16} ${x-3} ${y+22} ${x} ${y+23}C${x+3} ${y+22} ${x+9} ${y+16} ${x+8.6} ${y+3}q-2 6-8.6 4.4q-6.6 1.6-8.6-4.4z" fill="${h}" stroke="${BY.ink}" stroke-width=".8"/>
      <path d="M${x-3} ${y+8}q3 1.6 6 0" stroke="#a23a2a" stroke-width="1.1" fill="none" stroke-linecap="round"/>`;
   return f;}
@@ -54,7 +58,14 @@ function byHat(x,y,kind,s){const d=BY_DRESS[s];
   if(kind==='crown')return `<path d="M${x-11} ${y-9}l-2.4-13 6.2 7 4.2-11 3 11 3-11 4.2 11 6.2-7-2.4 13z" fill="${BY.gold}" stroke="${BY.goldD}" stroke-width="1"/>
     <rect x="${x-12}" y="${y-12}" width="24" height="4.6" rx="1" fill="${BY.gold}" stroke="${BY.goldD}" stroke-width=".9"/><circle cx="${x}" cy="${y-9.7}" r="1.7" fill="${BY.red}"/><circle cx="${x-7}" cy="${y-9.7}" r="1.2" fill="${BY.blue}"/><circle cx="${x+7}" cy="${y-9.7}" r="1.2" fill="${BY.green}"/>`;
   if(kind==='feather')return `<path d="M${x+4} ${y-14}C${x+12} ${y-30} ${x+24} ${y-30} ${x+30} ${y-34}C${x+26} ${y-22} ${x+16} ${y-16} ${x+7} ${y-12}z" fill="${BY.white}" stroke="${BY.ink}" stroke-width=".8"/>
-    <path d="M${x-15} ${y-7}C${x-13} ${y-20} ${x+13} ${y-22} ${x+15} ${y-7}z" fill="${d[2]}" stroke="${BY.ink}" stroke-width="1"/><path d="M${x-18} ${y-6.4}h36" stroke="${BY.ink}" stroke-width="3" stroke-linecap="round"/><path d="M${x-18} ${y-6.4}h36" stroke="${d[1]}" stroke-width="1.6" stroke-linecap="round"/>`;
+    <path d="M${x+2} ${y-15}C${x+6} ${y-30} ${x+14} ${y-36} ${x+16} ${y-42}C${x+18} ${y-32} ${x+12} ${y-22} ${x+6} ${y-13}z" fill="${d[1]}" stroke="${BY.ink}" stroke-width=".8"/>
+    <path d="M${x+8} ${y-16}q8-6 16-14M${x+6} ${y-17}q4-10 8-18" stroke="${BY.ink}" stroke-width=".5" fill="none" opacity=".6"/>
+    <path d="M${x-15} ${y-7}C${x-13} ${y-20} ${x+13} ${y-22} ${x+15} ${y-7}z" fill="${d[2]}" stroke="${BY.ink}" stroke-width="1"/><path d="M${x-14} ${y-10}h28" stroke="${d[1]}" stroke-width="2.6"/>
+    <path d="M${x-22} ${y-4}Q${x} ${y-12} ${x+22} ${y-6}" stroke="${BY.ink}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${x-22} ${y-4}Q${x} ${y-12} ${x+22} ${y-6}" stroke="${d[2]}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if(kind==='barett')return `<path d="M${x-17} ${y-6}C${x-20} ${y-16} ${x-6} ${y-22} ${x+6} ${y-20}C${x+16} ${y-19} ${x+20} ${y-12} ${x+16} ${y-6}z" fill="${d[0]}" stroke="${BY.ink}" stroke-width="1"/>
+    <path d="M${x-17} ${y-6}C${x-10} ${y-10} ${x+10} ${y-10} ${x+16} ${y-6}" stroke="${d[2]}" stroke-width="2.6" fill="none"/>
+    <path d="M${x-12} ${y-16}C${x-22} ${y-30} ${x-30} ${y-28} ${x-30} ${y-30}C${x-26} ${y-22} ${x-22} ${y-18} ${x-14} ${y-14}z" fill="${BY.white}" stroke="${BY.ink}" stroke-width=".8"/>
+    <path d="M${x-10} ${y-17}C${x-16} ${y-32} ${x-22} ${y-34} ${x-20} ${y-36}C${x-14} ${y-30} ${x-12} ${y-24} ${x-8} ${y-17}z" fill="${d[1]}" stroke="${BY.ink}" stroke-width=".8"/>`;
   return `<path d="M${x-12} ${y-6}C${x-13} ${y-16} ${x+4} ${y-22} ${x+14} ${y-13}L${x+12} ${y-6}z" fill="${d[1]}" stroke="${BY.ink}" stroke-width="1"/><path d="M${x-13} ${y-6}h26" stroke="${BY.ink}" stroke-width="2.4" stroke-linecap="round"/><path d="M${x+12} ${y-14}l6-3" stroke="${BY.ink}" stroke-width="1.6" stroke-linecap="round"/>`;}
 // Oberkörper bis zur Mittellinie (y=90)
 function byTorso(x,top,s,o){const d=BY_DRESS[s];let b='';
@@ -77,18 +88,30 @@ function byFigure(c){const s=c>>3,r=c&7,x=60;let g='';
     g+=byArm(80,64,86,80,s)+byArm(40,64,36,80,s);
     g+=byFace(x,40,s,{beard:true})+byHat(x,40,'crown',s);
     g+=byPip(s,36,62,20);}
-  else if(r===3){// Ober: Farbzeichen oben gehalten
+  else if(r===3){// Ober: Kavalier mit Federhut, Degen und erhobenem Farbzeichen
+    const d=BY_DRESS[s];
     g+=byTorso(x,60,s,{});
-    g+=`<path d="M82 88L98 54" stroke="#8b95a0" stroke-width="2.6" stroke-linecap="round"/><path d="M78 84l9 4" stroke="${BY.goldD}" stroke-width="2.4" stroke-linecap="round"/>`;
-    g+=byArm(40,66,30,50,s)+byArm(80,66,82,84,s);
-    g+=byFace(x,42,s,{moust:true})+byHat(x,42,'feather',s);
-    g+=byPip(s,34,46,22);}
-  else{// Unter: Farbzeichen auf Brusthöhe, Hellebarde
+    // Schärpe quer über die Brust + Goldkette
+    g+=`<path d="M34 64L84 88L80 90L30 70z" fill="${d[2]}" stroke="${BY.ink}" stroke-width=".9"/><path d="M44 62q16 12 32 0" fill="none" stroke="${BY.gold}" stroke-width="1.8" stroke-dasharray="2 1.4"/><circle cx="60" cy="71" r="3" fill="${BY.gold}" stroke="${BY.goldD}" stroke-width=".7"/>`;
+    // Degen: Klinge schräg nach oben rechts, Korb-Griff an der Hand
+    g+=`<path d="M80 86L99 34" stroke="${BY.ink}" stroke-width="3.6" stroke-linecap="round"/><path d="M80 86L99 34" stroke="#d6dde4" stroke-width="2" stroke-linecap="round"/><path d="M82 80L97.6 38" stroke="#fff" stroke-width=".6"/>
+      <path d="M74 80q8-8 14 4" fill="none" stroke="${BY.goldD}" stroke-width="2.4" stroke-linecap="round"/><path d="M73 76l16 7" stroke="${BY.gold}" stroke-width="3" stroke-linecap="round"/><path d="M73 76l16 7" stroke="${BY.goldD}" stroke-width="1" stroke-linecap="round"/>`;
+    g+=byArm(40,66,28,44,s)+byArm(80,66,80,82,s);
+    g+=byFace(x,42,s,{moust:true,goatee:true,brow:'cool'})+byHat(x,42,'feather',s);
+    g+=byPip(s,33,40,22);}
+  else{// Unter: Landsknecht mit Barett, Hellebarde und Rundschild mit Farbzeichen
+    const d=BY_DRESS[s];
     g+=byTorso(x,62,s,{});
-    g+=`<path d="M90 88L88 28" stroke="${BY.ink}" stroke-width="2.2"/><path d="M88 18l-4 9h8z" fill="#aab3bd" stroke="${BY.ink}" stroke-width=".8"/><path d="M88 30c5-1 8 2 8 6-4-2-6-2-8-1z" fill="#aab3bd" stroke="${BY.ink}" stroke-width=".8"/>`;
-    g+=byArm(80,68,88,60,s)+byArm(40,68,34,78,s);
-    g+=byFace(x,44,s,{})+byHat(x,44,'cap',s);
-    g+=byPip(s,36,76,22);}
+    // Schulterpanzer
+    g+=`<path d="M70 62c10-2 18 3 20 12l-8 2c-2-5-6-8-12-8z" fill="#b8c1ca" stroke="${BY.ink}" stroke-width=".9"/><path d="M73 66c6 0 10 3 12 7" stroke="#fff" stroke-width=".7" fill="none"/>`;
+    // Hellebarde mit Quaste
+    g+=`<g transform="translate(-6 8)"><path d="M92 80L90 16" stroke="#6b4318" stroke-width="2.6" stroke-linecap="round"/><path d="M90 6l-4 10h8z" fill="#c9d1d9" stroke="${BY.ink}" stroke-width=".8"/>
+      <path d="M90 18c7-2 12 2 12 9-5-3-8-4-12-3z" fill="#c9d1d9" stroke="${BY.ink}" stroke-width=".8"/><path d="M90 20l-6 3 6 2" fill="#c9d1d9" stroke="${BY.ink}" stroke-width=".8"/>
+      <path d="M90 28c-3 2-4 6-3 10M90 28c3 2 4 6 3 10M90 28v11" stroke="${d[1]}" stroke-width="1.6" stroke-linecap="round"/></g>`;
+    g+=byArm(78,68,85,60,s)+byArm(40,68,38,80,s);
+    // Rundschild mit Farbzeichen
+    g+=`<circle cx="36" cy="76" r="14" fill="${d[2]}" stroke="${BY.ink}" stroke-width="1.2"/><circle cx="36" cy="76" r="11" fill="${BY.paper}" stroke="${BY.goldD}" stroke-width="1.4"/>`+byPip(s,36,76,17);
+    g+=byFace(x,44,s,{brow:'cool',smirk:true,stubble:true})+byHat(x,44,'barett',s);}
   return byFrame(c,`<defs><pattern id="byErm" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><path d="M3 1.4v3M2 2.4h2" stroke="#111" stroke-width=".8"/></pattern></defs>`+
     byHalf(g)+`<path d="M5 90h110" stroke="${BY.ink}" stroke-width="1"/>`);}
 
