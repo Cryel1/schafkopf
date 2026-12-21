@@ -937,5 +937,16 @@ addEventListener('beforeunload',e=>{if(ON.role==='host'&&ON.H&&ON.H.seats.some(x
 
 route();
 /* ---------- App: offline & installierbar ---------- */
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* Versionsanzeige in den Einstellungen (aus ?v= des Skripts) */
+{const m=(document.querySelector('script[src*="app.js"]')||{}).src?.match(/v=(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/);if(m)$('appVer').textContent=`App-Version vom ${+m[3]}.${+m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr`;}
+/* Service Worker + Update: neue Version wird gesucht, sobald die App wieder in den Vordergrund kommt.
+   Übernimmt eine neue Version, lädt die Seite neu – außer mitten im Spiel, dann gibt es einen Hinweis zum Antippen. */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+  const hadSW=!!navigator.serviceWorker.controller;let reloading=false;
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{});});}).catch(()=>{}));
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW||reloading)return;
+    const busy=(G&&!G.ended&&$('v-spiel').classList.contains('on'))||(ON&&ON.v)||!!LQ;
+    if(!busy){reloading=true;location.reload();return;}
+    let el=$('updBar');if(!el){el=document.createElement('button');el.id='updBar';el.className='updbar';el.textContent='Neue Version da – tippen zum Laden';el.addEventListener('click',()=>{reloading=true;location.reload();});document.body.appendChild(el);}});}
 }

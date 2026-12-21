@@ -407,3 +407,4 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
 .mbtn{min-height:44px}
 .tbtns .tl{display:none}#bSet{padding:0 12px}
 @media (min-width:701px) and (max-width:1300px){.nav a{padding:9px 8px}}
+.updbar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:70;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--gold2);background:var(--gold);color:#2a1a00;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.4)}
