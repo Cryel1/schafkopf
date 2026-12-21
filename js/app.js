@@ -5,14 +5,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let prog=LS.get('sk-prog',{}),chp=LS.get('sk-ch',{}),chk=LS.get('sk-chk',{}),chMode=LS.get('sk-chmode','l')==='k'?'k':'l',friends=LS.get('sk-friends',{}),myName=LS.get('sk-name','');
 let rankPoll=null,G=null,timer=null,rankTab='a',HL=LS.get('sk-hl',false);
-$('defs').insertAdjacentHTML('beforeend',figDefs());
+$('defs').insertAdjacentHTML('beforeend',figDefs()+byDefs());
 
-/* ---------- Kartenblätter (klassisch = Standard, Comic, später eigene) ---------- */
-// Das klassische Blatt kommt dazu, sobald die Vorlage feststeht (siehe PLAN.md, Schritt 3).
-const DECKS={comic:{name:'Comic',info:'Eichel, Gras, Herz und Schellen – jede Farbe hat ihr eigenes Gesicht.',card:anyCard},
+/* ---------- Kartenblätter (Bayerisch = Standard, Comic, eigenes) ---------- */
+const DECKS={bayern:{name:'Bayerisch',info:'Das klassische bayerische Blatt – selbst gezeichnet, doppelköpfig, mit Eckzeichen.',card:bayernCard},
+  comic:{name:'Comic',info:'Eichel, Gras, Herz und Schellen – jede Farbe hat ihr eigenes Gesicht.',card:anyCard},
   custom:{name:'Eigenes',info:'Dein eigenes Blatt: Tipp unten auf eine Karte und wähl ein Bild dafür. Karten ohne Bild zeigen die Comic-Karten.',card:c=>customCard(c)}};
-let DECK=LS.get('sk-deck','comic');if(!DECKS[DECK])DECK='comic';
-function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.comic).card(c);}
+let DECK=LS.get('sk-deck','bayern');if(!DECKS[DECK])DECK='bayern';
+function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.bayern).card(c);}
 function cardHTML(c,cls,tag,deck){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${deckCard(c,deck)}</${tag}>`;}
 /* ---------- Routing ---------- */
 const VIEWS=['start','lernen','training','challenge','advent','online','rangliste','regeln','buch','einstellungen','spiel'];

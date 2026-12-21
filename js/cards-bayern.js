@@ -11,7 +11,8 @@ const BY_DRESS=[[BY.red,BY.green,BY.yellow],[BY.green,BY.red,BY.yellow],[BY.red,
 const BY_IDX=['A','10','K','O','U','9','8','7'];
 
 // --- Farbzeichen im alten bayerischen Stil (eigene Symbole) ---
-function byDefs(){return `
+function byDefs(){return `<clipPath id="byCard"><rect x="4.5" y="4.5" width="111" height="171" rx="5"/></clipPath><clipPath id="byTop"><rect x="0" y="0" width="120" height="90"/></clipPath>
+<pattern id="byRaute" width="8" height="12" patternUnits="userSpaceOnUse" patternTransform="translate(60 90)"><rect width="8" height="12" fill="#fff"/><path d="M4 0L8 6L4 12L0 6z" fill="#3a7bd5"/></pattern>
 <pattern id="byErm" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#fff"/><path d="M3 1.4v3M2 2.4h2" stroke="#111" stroke-width=".8"/></pattern>
 ${BY_BASE.map((c,i)=>`<pattern id="byBro${i}" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="${c}"/><path d="M4.5 1.2c1.6 0 2.4 1.4 1.6 2.6-.6.8-1.8.6-1.8-.4M4.5 7.8c-1.6 0-2.4-1.4-1.6-2.6.6-.8 1.8-.6 1.8.4" fill="none" stroke="${i===3?'#b37400':'#f2c94c'}" stroke-width=".7"/><circle cx="0" cy="0" r=".9" fill="${i===3?'#b37400':'#f2c94c'}"/><circle cx="9" cy="9" r=".9" fill="${i===3?'#b37400':'#f2c94c'}"/></pattern>
 <pattern id="bySl${i}" width="5" height="12" patternUnits="userSpaceOnUse"><rect width="5" height="12" fill="${c}"/><rect x="3.2" width="1.8" height="12" fill="${['#fff',BY.yellow,BY.red,BY.red][i]}"/></pattern>`).join('')}
@@ -37,10 +38,10 @@ ${BY_BASE.map((c,i)=>`<pattern id="byBro${i}" width="9" height="9" patternUnits=
 function byPip(s,x,y,w,rot){return `<use href="#bp${s}" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}"${rot?` transform="rotate(${rot} ${x} ${y})"`:''}/>`;}
 // Rahmen + Eckzeichen (oben links und rechts, unten gespiegelt)
 function byFrame(c,inner){const s=c>>3,t=BY_IDX[c&7],fs=t.length>1?14:20;
-  const one=x=>`<text x="${x+(t.length>1?.5:0)}" y="23" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="${fs}" text-anchor="middle" fill="${BY.ink}">${t}</text>${byPip(s,x,35,12)}`;
+  const one=x=>`<text x="${x+(t.length>1?.5:0)}" y="23" font-family="Vollkorn,Georgia,'Times New Roman',serif" font-weight="700" font-size="${fs}" style="font-variant-numeric:lining-nums" text-anchor="middle" fill="${BY.ink}">${t}</text>${byPip(s,x,35,12)}`;
   const corner=one(11)+one(109);
   return `<svg viewBox="0 0 120 180" aria-hidden="true"><rect x="1" y="1" width="118" height="178" rx="8" fill="${BY.paper}" stroke="#b9b2a4" stroke-width="1"/>
-   <path d="M25 9H95M25 171H95M11 47V133M109 47V133" stroke="${BY.ink}" stroke-width=".9" stroke-linecap="round"/><clipPath id="byCard"><rect x="4.5" y="4.5" width="111" height="171" rx="5"/></clipPath><g clip-path="url(#byCard)">${inner}</g>${corner}<g transform="rotate(180 60 90)">${corner}</g></svg>`;}
+   <path d="M25 9H95M25 171H95M11 47V133M109 47V133" stroke="${BY.ink}" stroke-width=".9" stroke-linecap="round"/><g clip-path="url(#byCard)">${inner}</g>${corner}<g transform="rotate(180 60 90)">${corner}</g></svg>`;}
 // Rahmen mit Aussparung für die Eckzeichen (wie beim klassischen Blatt); d = Abstand vom Kartenrand
 function byBorder(d,col,w){const nx=25-d+5.5,ny=49-d+5.5;// Kerbe: Breite/Höhe der Ecke
   const p=`M${d+nx} ${d}H${120-d-nx}V${d+ny-6}q0 6 6 6H${120-d}V${180-d-ny}H${120-d-nx+6}q-6 0-6 6V${180-d}H${d+nx}V${180-d-ny+6}q0-6-6-6H${d}V${d+ny}H${d+nx-6}q6 0 6-6z`;
@@ -134,12 +135,11 @@ function byFigure(c){const s=c>>3,r=c&7;let g='';const P=(x,y,w)=>byPip(s,x,y,w)
     g+=byRuff(x,56,13);
     g+=byFace(x,38,s,{beard:true,moust:true})+byHat(x,38,'crown',s);
     g+=P(34,32,24);}
-  return byFrame(c,`<clipPath id="byTop"><rect x="0" y="0" width="120" height="90"/></clipPath>`+byHalf(`<g clip-path="url(#byTop)">${g}</g>`)+`<path d="M5 90h110" stroke="${BY.ink}" stroke-width="1"/>`);}
+  return byFrame(c,byHalf(`<g clip-path="url(#byTop)">${g}</g>`)+`<path d="M5 90h110" stroke="${BY.ink}" stroke-width="1"/>`);}
 
 // --- Sau: zwei große Farbzeichen, Ranken und in der Mitte das weiß-blaue Rautenwappen mit Löwen-Pranken-Ornament ---
 function byWappen(){// ovales Rautenwappen, punktsymmetrisch
-  return `<pattern id="byRaute" width="8" height="12" patternUnits="userSpaceOnUse" patternTransform="translate(60 90)"><rect width="8" height="12" fill="#fff"/><path d="M4 0L8 6L4 12L0 6z" fill="#3a7bd5"/></pattern>
-    <ellipse cx="60" cy="90" rx="20" ry="22" fill="${BY.gold}" stroke="${BY.goldD}" stroke-width="1.2"/>
+  return `<ellipse cx="60" cy="90" rx="20" ry="22" fill="${BY.gold}" stroke="${BY.goldD}" stroke-width="1.2"/>
     <ellipse cx="60" cy="90" rx="16.4" ry="18.4" fill="url(#byRaute)" stroke="${BY.ink}" stroke-width="1"/>
     ${[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<circle cx="${(60+18.2*Math.cos(a)).toFixed(1)}" cy="${(90+20.2*Math.sin(a)).toFixed(1)}" r="1.3" fill="${BY.red}" stroke="${BY.goldD}" stroke-width=".4"/>`;}).join('')}`;}
 function bySau(c){const s=c>>3;
@@ -159,29 +159,3 @@ function byNumber(c){const s=c>>3,r=c&7,ys=BY_COL[r];let b='';
   return byFrame(c,b);}
 const _byCache={};
 function bayernCard(c){if(_byCache[c])return _byCache[c];const r=c&7;return _byCache[c]=(r===0?bySau(c):r>=2&&r<=4?byFigure(c):byNumber(c));}
-// --- TEST: realistische Wildsau als Mittelbild der Sau (doppelköpfig: oben stehend, unten gespiegelt) ---
-function byBoar(){
-  // Fell-Striche (fest verteilt, damit jede Karte gleich aussieht)
-  let fur='';for(let i=0;i<70;i++){const x=40+((i*37)%56),y=52+((i*23)%26),l=2.4+(i%3);
-    if(((x-68)/30)**2+((y-65)/16)**2>1)continue;fur+=`M${x} ${y}l${(-l*.8).toFixed(1)} ${(l*.5).toFixed(1)}`;}
-  let mane='M44 54';for(let x=46;x<=92;x+=2.6)mane+=`L${x.toFixed(1)} ${(49-Math.sin((x-44)/48*Math.PI)*4-((x*7)%3)).toFixed(1)}L${(x+1.3).toFixed(1)} ${(53-Math.sin((x-44)/48*Math.PI)*3).toFixed(1)}`;
-  return `<defs><radialGradient id="byBoarG" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#7a5636"/><stop offset=".6" stop-color="#4d3320"/><stop offset="1" stop-color="#2b1b10"/></radialGradient>
-    <linearGradient id="byBoarH" x1="0" x2="1"><stop offset="0" stop-color="#3a2616"/><stop offset="1" stop-color="#5a3d26"/></linearGradient></defs>
-   <path d="M18 88c10-3 20-2 30 0s26-3 40-1 16 2 16 2v2H16z" fill="#7fa65a"/><path d="M22 88l2-5 1 5M34 88l1-6 2 6M64 88l2-5 1 5M92 88l1-6 2 6M78 88l-1-4 3 4" stroke="#4d7a33" stroke-width="1" fill="none"/>
-   <path d="M48 76l-2 11h3.4l1.6-9zM56 77l-1 10h3.4l.8-9zM82 76l1 11h3.4l-.6-11zM89 74l2 12h3.4l-1.8-12z" fill="#2f1f13" stroke="#1b120a" stroke-width=".6"/>
-   <path d="M45.6 86.4h4M54.6 86.4h4M82.6 86.4h4M90.6 85.4h4" stroke="#0d0905" stroke-width="1.6"/>
-   <path d="M40 60C46 50 62 46 76 48C88 50 96 57 96 67C96 75 91 80 84 80L50 80C42 78 37 72 37 66z" fill="url(#byBoarG)" stroke="#1b120a" stroke-width=".9"/>
-   <path d="${fur}" stroke="#9b7650" stroke-width=".6" stroke-linecap="round" opacity=".8"/>
-   <path d="${mane}z" fill="#1f140c"/>
-   <path d="M95 62c3-1 4 2 2 4-2 1-1 4 1 4" fill="none" stroke="#2b1b10" stroke-width="1.2" stroke-linecap="round"/>
-   <path d="M50 55C42 55 33 61 25 67L22.4 71C26 73.6 32 74.4 38 74C44 76 49 77 51 73z" fill="url(#byBoarH)" stroke="#1b120a" stroke-width=".9"/>
-   <path d="M30 66l14-6M31 69l12-3M34 72l10-1" stroke="#7a5636" stroke-width=".5"/>
-   <ellipse cx="22.6" cy="70.6" rx="1.8" ry="2.8" fill="#6e4a3a" stroke="#1b120a" stroke-width=".6"/><circle cx="22.4" cy="69.8" r=".5" fill="#1b120a"/><circle cx="22.6" cy="71.6" r=".5" fill="#1b120a"/>
-   <path d="M28.4 72.6C27 69.6 28.4 67 31 66.4" fill="none" stroke="#f3ead2" stroke-width="1.6" stroke-linecap="round"/><path d="M28.4 72.6C27 69.6 28.4 67 31 66.4" fill="none" stroke="#1b120a" stroke-width=".4"/>
-   <path d="M25 72.4q4 1.6 9 .8" stroke="#1b120a" stroke-width=".6" fill="none"/>
-   <circle cx="39" cy="61.4" r="1.3" fill="#120b06"/><circle cx="39.4" cy="61" r=".35" fill="#fff"/>
-   <path d="M45 54l4-8 3 9z" fill="#3a2616" stroke="#1b120a" stroke-width=".7"/><path d="M47 53l2-4 1 4" fill="#6e4a3a"/>`;}
-function bySauReal(c){const s=c>>3;
-  const half=`<clipPath id="byBoTop"><rect x="0" y="0" width="120" height="90"/></clipPath><g clip-path="url(#byBoTop)">${byBoar()}</g>`+byPip(s,60,26,26)+
-    `<path d="M44 30C38 30 34 26 34 22M76 30C82 30 86 26 86 22" fill="none" stroke="${BY.goldD}" stroke-width="1.2"/>`;
-  return byFrame(c,byHalf(half)+`<path d="M16 90h88" stroke="${BY.ink}" stroke-width=".8"/>`);}
