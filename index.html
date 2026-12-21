@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612210130">
-<link rel="stylesheet" href="css/buch.css?v=202612210130">
+<link rel="stylesheet" href="css/style.css?v=202612210200">
+<link rel="stylesheet" href="css/buch.css?v=202612210200">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -37,9 +37,9 @@
   <a class="lpban" href="#lernen"><span class="lpico" aria-hidden="true"><i>1</i><i>2</i><i>3</i></span><span class="lptx"><b>Neu beim Schafkopf? Der Lernpfad</b><span>Von der Stube über Biergarten, Kärwa und Wirtshaus bis ins Festzelt: Schritt für Schritt erklärt, bis du „spielfähig“ bist.</span><em id="lpTileInfo"></em></span><span class="go">Los geht’s →</span></a>
   <div class="tiles">
     <a class="tile" href="#training"><div class="pic tr"><div class="fan" id="fan"></div></div><div class="txt"><h3>Training</h3><p>Freies Spiel gegen drei Bots. Der Trainer erklärt jeden Zug – mit Tipps und dem letzten Stich.</p><p class="mut" style="font-size:14px">Sauspiel, Wenz, Geier, Solo, Ramsch</p><span class="go" style="color:var(--felt2)">Trainieren →</span></div></a>
+    <a class="tile" href="#online"><div class="pic on"><div class="seats"><i style="left:60px;top:-14px"></i><i style="left:-14px;top:34px"></i><i style="right:-14px;top:34px"></i><i style="left:60px;bottom:-14px;background:var(--gold)"></i></div></div><div class="txt"><h3>Online-Tisch</h3><p>Tisch eröffnen, Code in die Gruppe schicken und gemeinsam spielen. Freie Plätze übernehmen die Bots.</p><span class="go" style="color:var(--blue)">Tisch öffnen →</span></div></a>
     <a class="tile" href="#challenge"><div class="pic ch"><div class="nums"><i>1</i><i>2</i><i>3</i><i>4</i><i class="l">… 50</i></div><b>★★★</b></div><div class="txt"><h3>Challenge · 50 Level</h3><p>Feste Blätter vom ersten Sauspiel bis zum Schlusstest. Sammle Sterne und miss dich mit deinen Freunden.</p><p class="mut" style="font-size:14px" id="chTileInfo">Noch nicht begonnen</p><span class="go" style="color:#8a5a00">Zur Challenge →</span></div></a>
     <a class="tile" href="#advent"><div class="pic ad"><div class="gift raute"><span>1</span></div><div class="gift raute"><span>12</span></div><div class="gift raute"><span>24</span></div></div><div class="txt"><h3>Adventskalender</h3><p>24 Türchen, 24 knifflige Blätter – vor allem Wenz, Geier und Soli. Eure Gruppe spielt um den großen Preis.</p><p class="mut" style="font-size:14px" id="adTileInfo"></p><span class="go" style="color:#a3201c">Zum Kalender →</span></div></a>
-    <a class="tile" href="#online"><div class="pic on"><div class="seats"><i style="left:60px;top:-14px"></i><i style="left:-14px;top:34px"></i><i style="right:-14px;top:34px"></i><i style="left:60px;bottom:-14px;background:var(--gold)"></i></div></div><div class="txt"><h3>Online-Tisch</h3><p>Tisch eröffnen, Code in die Gruppe schicken und gemeinsam spielen. Freie Plätze übernehmen die Bots.</p><span class="go" style="color:var(--blue)">Tisch öffnen →</span></div></a>
   </div>
   <a class="lpban bk-ban" href="#buch" style="margin:18px 0 0"><span class="lpico bk-mini" aria-hidden="true">S</span><span class="lptx"><b>Das Schafkopf-Buch</b><span>Geschichte, Wortherkunft und Bräuche zum Nachlesen – wie in einem alten Buch zum Durchblättern.</span></span><span class="go">Aufschlagen →</span></a>
   <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut" style="font-size:14px">Wird nur in deinem Browser gespeichert.</span><a class="setlink" href="#einstellungen">⚙ Einstellungen: Spielhilfe, Sprüche, Wissen, Zusatz-Spiele</a></div>
@@ -92,13 +92,14 @@
 <section class="view" id="v-online"><div class="wrap">
   <div class="ptitle"><h2>Online-Tisch</h2><p>Gemeinsam spielen – jeder an seinem Gerät</p></div>
   <div id="o-lobby">
+    <div class="panel namebar" style="margin-bottom:16px"><label for="oName">Dein Name</label><input id="oName" maxlength="24" placeholder="So sehen dich die anderen am Tisch" autocomplete="nickname"></div>
     <div class="olob">
       <div class="panel"><h3 style="font-size:26px">Tisch eröffnen</h3><p class="mut" style="margin-top:0">Du bekommst einen Tisch-Code. Schick ihn deinen Freunden – freie Plätze spielen Bots. Lass die Seite offen, solange ihr spielt.</p>
         <button class="btn pri" id="oHost">Neuen Tisch eröffnen</button></div>
       <div class="panel"><h3 style="font-size:26px">Am Tisch Platz nehmen</h3><p class="mut" style="margin-top:0">Gib den Code ein, den du bekommen hast.</p>
         <div class="row"><input id="oCode" placeholder="z. B. SAU-4821" autocomplete="off" style="flex:1;text-transform:uppercase"><button class="btn pri" id="oJoin">Beitreten</button></div></div>
     </div>
-    <div class="note" id="oMsg" style="margin-top:16px">Euren Namen nehmen wir von der Startseite. Blatt (lang oder kurz), Ramsch und die Tarife stellt der Gastgeber am Tisch ein.</div>
+    <div class="note" id="oMsg" style="margin-top:16px">Blatt (lang oder kurz), Ramsch und die Tarife stellt der Gastgeber am Tisch ein.</div>
   </div>
   <div id="o-room" hidden></div>
 </div></section>
@@ -150,7 +151,7 @@
   </div>
 </div></section>
 <section class="view" id="v-regeln"><div class="wrap">
-  <div class="ptitle"><h2>Spielregeln &amp; Erklärung</h2><p>Langes Blatt, 32 Karten</p></div>
+  <div class="ptitle"><h2>Spielregeln &amp; Erklärung</h2><p>Langes Blatt mit 32 Karten, kurzes mit 24</p></div>
   <a class="lpban bk-ban" href="#buch"><span class="lpico bk-mini" aria-hidden="true">S</span><span class="lptx"><b>Das Schafkopf-Buch</b><span>Woher kommt der Schafkopf, warum heißt der Eichel-Ober „der Alte“ und was ist ein „Bumbs“? Zum Durchblättern.</span></span><span class="go">Aufschlagen →</span></a>
   <div class="rules">
     <div class="panel"><h3>Karten und Augen</h3><p>Vier Farben – Eichel, Gras, Herz, Schellen – je acht Karten. Jeder bekommt acht.</p><p>Sau 11 · Zehner 10 · König 4 · Ober 3 · Unter 2 · 9, 8, 7 zählen nichts. Insgesamt 120 Augen; der Spieler braucht 61.</p><p>Farb- und Trumpfzwang: Wer die ausgespielte Farbe (oder Trumpf) hat, muss sie zugeben. Sonst darf man stechen oder abwerfen. Welche Karte erlaubt ist, musst du selbst erkennen – erst bei einer falschen Karte meldet sich der Trainer. Wer Hilfe will, schaltet auf der Startseite „Erlaubte Karten hervorheben“ ein.</p></div>
@@ -160,6 +161,9 @@
     <div class="panel"><h3>Geier</h3><p>Wie der Wenz, nur mit den Obern: Nur die vier Ober sind Trumpf, die Unter laufen in ihrer Farbe mit. Einer gegen drei.</p><div class="trow" id="tGeier"></div></div>
     <div class="panel"><h3>Ramsch</h3><p>Sagen alle „weiter“, wird geramscht: Trumpf wie beim Sauspiel, aber jeder spielt für sich. Wer am Ende die meisten Augen hat, verliert. Macht einer alle Stiche (Durchmarsch), gewinnt er allein.</p></div>
     <div class="panel"><h3>Farbsolo</h3><p>Wie beim Sauspiel, nur ist statt Herz die gewählte Farbe Trumpf. Einer gegen drei.</p><p>Schneider: eine Partei mit 30 Augen oder weniger. Schwarz: keinen Stich gemacht.</p></div>
+    <div class="panel"><h3>Kontra und Retour</h3><p>Glaubt ein Gegenspieler, dass die Spieler-Partei verliert, sagt er „Kontra“ – dann zählt das Spiel doppelt. Die Spieler-Partei kann mit „Retour“ antworten, dann zählt es vierfach.</p><p>Kontra und Retour gehen nur, solange du deine erste Karte noch nicht gespielt hast. Beim Ramsch gibt es kein Kontra.</p></div>
+    <div class="panel"><h3>Kurzes Blatt</h3><p>Ohne Siebener und Achter: 24 Karten, jeder bekommt sechs. Es zählt alles wie beim langen Blatt, die Augen bleiben bei 120.</p><p>Davonlaufen geht beim kurzen Blatt schon mit drei Karten der Ruffarbe, und ein Durchmarsch im Ramsch heißt: alle sechs Stiche.</p></div>
+    <div class="panel"><h3>Zusatz-Spiele</h3><p>Standardmäßig aus. Du schaltest sie in den <a href="#einstellungen">Einstellungen</a> ein, am Online-Tisch der Gastgeber. Genau erklärt im Lernpfad unter „Zusatz-Spiele“.</p><ul><li><b>Laufende:</b> die höchsten Trümpfe ohne Lücke. Zählen beim Sauspiel und Solo ab drei, beim Wenz und Geier ab zwei, jeder kostet den Schneider-Zuschlag extra.</li><li><b>Hochzeit:</b> Wer genau einen Trumpf hat, bietet ihn an. Der Erste, der „I mog“ sagt, nimmt ihn und gibt eine Karte zurück. Zählt wie ein Sauspiel.</li><li><b>Bettel:</b> allein, ohne Trumpf, und du darfst keinen Stich machen. Reihenfolge Sau, König, Ober, Unter, Zehner, 9, 8, 7. Über dem Sauspiel, unter Wenz und Solo, Preis wie ein Sauspiel.</li><li><b>Farbwenz und Farbgeier:</b> Unter bzw. Ober sind Trumpf, dazu eine Farbe nach Wahl. Rang und Preis wie ein Solo.</li><li><b>Tout:</b> Solo, Wenz oder Geier, bei dem du alle Stiche machen musst. Zählt doppelt.</li></ul></div>
     <div class="panel"><h3>Wie der Trainer bewertet</h3><p>Hast du echt die Wahl, rechnet der Trainer jede erlaubte Karte gegen 100 mögliche Verteilungen der Karten durch, die du nicht kennst. Für jede Karte siehst du die Gewinnchance und die Augen, die du im Schnitt holst. Die beste Karte ist „richtig“, knapp dahinter ist ein „knapper Fehler“. Im Training gibt es die Auswertung nach jedem Zug, im Adventskalender und in der Challenge erst am Ende.</p></div>
     <div class="panel"><h3>Wertung Adventskalender</h3><ul><li>+10 je richtiger Entscheidung, +4 je knappem Fehler</li><li>+30 für einen Sieg – oder +10, wenn du verlierst, aber schneiderfrei bleibst</li><li>+10, wenn die Gegner Schneider sind</li><li>+ ein Viertel der Augen deiner Partei</li></ul><p>★ ab 40 % richtig, ★★ ab 70 %, ★★★ alles richtig.</p></div>
     <div class="panel"><h3>Wertung Challenge</h3><ul><li>Augen deiner Partei</li><li>+60 für einen Sieg, +20 Gegner Schneider, +20 Gegner schwarz</li><li>+15, wenn du verlierst, aber schneiderfrei bleibst</li><li>bis +30 für richtige Entscheidungen</li></ul><p>★ Sieg oder schneiderfrei, ★★ dazu 70 % richtig, ★★★ dazu alles richtig.</p></div>
@@ -167,15 +171,15 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612210130"></script>
-<script src="js/cards-comic.js?v=202612210130"></script>
-<script src="js/cards-classic.js?v=202612210130"></script>
-<script src="js/cards-bayern.js?v=202612210130"></script>
-<script src="js/lernpfad.js?v=202612210130"></script>
-<script src="js/knowledge.js?v=202612210130"></script>
-<script src="js/sprueche.js?v=202612210130"></script>
-<script src="js/deck-custom.js?v=202612210130"></script>
-<script src="js/app.js?v=202612210130"></script>
-<script src="js/buch.js?v=202612210130"></script>
+<script src="js/engine.js?v=202612210200"></script>
+<script src="js/cards-comic.js?v=202612210200"></script>
+<script src="js/cards-classic.js?v=202612210200"></script>
+<script src="js/cards-bayern.js?v=202612210200"></script>
+<script src="js/lernpfad.js?v=202612210200"></script>
+<script src="js/knowledge.js?v=202612210200"></script>
+<script src="js/sprueche.js?v=202612210200"></script>
+<script src="js/deck-custom.js?v=202612210200"></script>
+<script src="js/app.js?v=202612210200"></script>
+<script src="js/buch.js?v=202612210200"></script>
 </body>
 </html>
