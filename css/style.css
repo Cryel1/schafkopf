@@ -385,3 +385,25 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
 @media (orientation:landscape) and (max-height:520px){.game .endbar{order:-1}.game .endbar .row .btn{flex:1 1 0}}
 @media (max-width:900px) and (orientation:portrait){.endbar{flex-direction:row;flex-wrap:wrap}.endbar .ebsum{flex:1 1 100%}.endbar .spbtn{flex:1 1 30%;white-space:nowrap;font-size:14px;padding:0 6px}.endbar .row{flex:1 1 60%}.endbar>.k{flex:1 1 100%}.endbar>.btn.pri{flex:1 1 60%}}
 .grpitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}.grphd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}.grpnm{font:800 20px/1.2 Vollkorn,serif;color:var(--wood)}.grphd .mut{font-size:14px}
+/* Durchtest 21.12.: kleine Korrekturen */
+.fhint{display:none}
+@media (max-width:900px) and (orientation:portrait){
+  .fhint{display:block;position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.96);z-index:60;max-width:min(86vw,360px);background:var(--cream);color:var(--ink);border-left:5px solid var(--bad,#b3261e);border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .fhint.on{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.lpst .lpn.next{z-index:3}.lpst .lpn .here{top:-12px;z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.lpexit{margin-top:14px}
+.door small{left:6%;right:6%;bottom:5px;border-radius:6px;padding:1px 0;background:rgba(163,32,28,.92);text-shadow:none;line-height:1.3}
+.door.done small{background:none}
+@media (orientation:landscape) and (max-height:520px){
+  .topin{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;padding-top:4px;padding-bottom:4px}
+  .topin .logo{grid-column:1}.topin .tbtns{grid-column:3;grid-row:1}.tbtns .tl{display:none}#bSet{padding:0 10px}
+  .nav{grid-column:2;grid-row:1;margin:0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.nav::-webkit-scrollbar{display:none}
+  .nav a{white-space:nowrap;flex:none;padding:8px 9px;font-size:14px}
+  .game .endbar .row .btn{white-space:normal;line-height:1.15;padding:4px 4px;font-size:13px}}
+/* Einheitliche Umschalter: Lang/Kurz überall wie goldene Knöpfe */
+#chMode button{border-radius:10px;border-color:#cdbfa8;font-weight:600}#chMode button.on{background:var(--gold);border-color:var(--gold2);color:#2a1a00}
+.lptabs .lpdeck .btn{min-width:0}
+/* Kopfzeile: Knöpfe 44 px, am PC alles in einer Zeile */
+.mbtn{min-height:44px}
+.tbtns .tl{display:none}#bSet{padding:0 12px}
+@media (min-width:701px) and (max-width:1300px){.nav a{padding:9px 8px}}
