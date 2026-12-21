@@ -40,7 +40,7 @@ function byFrame(c,inner){const s=c>>3,t=BY_IDX[c&7],fs=t.length>1?17:23;
   const one=x=>`<text x="${x}" y="25" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="${fs}" text-anchor="middle" fill="${BY.ink}">${t}</text>${byPip(s,x,38,15)}`;
   const corner=one(14)+one(106);
   return `<svg viewBox="0 0 120 180" aria-hidden="true"><rect x="1" y="1" width="118" height="178" rx="8" fill="${BY.paper}" stroke="#b9b2a4" stroke-width="1"/>
-   ${byBorder(5.5,'#1b1410',1)}${byBorder(7.6,BY.gold,1.1)}<clipPath id="byCard"><rect x="4.5" y="4.5" width="111" height="171" rx="5"/></clipPath><g clip-path="url(#byCard)">${inner}</g>${corner}<g transform="rotate(180 60 90)">${corner}</g></svg>`;}
+   <rect x="3.6" y="3.6" width="112.8" height="172.8" rx="4" fill="none" stroke="${BY.ink}" stroke-width="1"/><path d="M24 3.6V176.4M96 3.6V176.4" stroke="${BY.ink}" stroke-width=".7"/><clipPath id="byCard"><rect x="4.5" y="4.5" width="111" height="171" rx="5"/></clipPath><g clip-path="url(#byCard)">${inner}</g>${corner}<g transform="rotate(180 60 90)">${corner}</g></svg>`;}
 // Rahmen mit Aussparung für die Eckzeichen (wie beim klassischen Blatt); d = Abstand vom Kartenrand
 function byBorder(d,col,w){const nx=25-d+5.5,ny=49-d+5.5;// Kerbe: Breite/Höhe der Ecke
   const p=`M${d+nx} ${d}H${120-d-nx}V${d+ny-6}q0 6 6 6H${120-d}V${180-d-ny}H${120-d-nx+6}q-6 0-6 6V${180-d}H${d+nx}V${180-d-ny+6}q0-6-6-6H${d}V${d+ny}H${d+nx-6}q6 0 6-6z`;
