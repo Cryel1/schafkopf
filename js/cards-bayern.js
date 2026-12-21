@@ -159,3 +159,22 @@ function byNumber(c){const s=c>>3,r=c&7,ys=BY_COL[r];let b='';
   return byFrame(c,b);}
 const _byCache={};
 function bayernCard(c){if(_byCache[c])return _byCache[c];const r=c&7;return _byCache[c]=(r===0?bySau(c):r>=2&&r<=4?byFigure(c):byNumber(c));}
+// --- TEST: „wilde Sau“ als Mittelbild der Sau (doppelköpfig, Kopf oben, gespiegelt unten) ---
+function byCrazySau(){const k='#e88f9c',kd='#c96473',br='#5a3216';
+  const head=`<g transform="translate(6 3) scale(.9)">
+    <path d="M30 88C26 72 30 60 38 54L33 40 46 50C52 46 68 46 74 50L87 40 82 54C90 60 94 72 90 88C82 96 38 96 30 88z" fill="${k}" stroke="${BY.ink}" stroke-width="1.2"/>
+    <path d="M38 50l-4-16 3 2-1-9 5 6 1-10 5 9 3-11 3 10 4-11 2 11 5-9 1 10 5-6-1 9 3-2-4 16q-22-8-44 0z" fill="${br}" stroke="${BY.ink}" stroke-width="1"/>
+    <path d="M44 36l2 8M52 30l1 9M60 28v10M68 30l-1 9M76 36l-2 8" stroke="#8a5a2b" stroke-width="1"/>
+    <path d="M36 44l-6-10 9 4zM84 44l6-10-9 4z" fill="${kd}" stroke="${BY.ink}" stroke-width="1"/>
+    <circle cx="49" cy="62" r="7.2" fill="#fff" stroke="${BY.ink}" stroke-width="1.1"/><circle cx="72" cy="61" r="5" fill="#fff" stroke="${BY.ink}" stroke-width="1.1"/>
+    <path d="M49 62m-4 0a4 4 0 1 0 4-4a2.6 2.6 0 1 1-2.6 2.6" fill="none" stroke="${BY.ink}" stroke-width="1.2"/><circle cx="73.4" cy="62.4" r="2.2" fill="${BY.ink}"/><circle cx="74.2" cy="61.6" r=".7" fill="#fff"/>
+    <path d="M41 53l14 4M66 55l12-5" stroke="${BY.ink}" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="60" cy="78" rx="14" ry="9" fill="${kd}" stroke="${BY.ink}" stroke-width="1.2"/><ellipse cx="55" cy="78" rx="2.4" ry="3.6" fill="${BY.ink}"/><ellipse cx="65" cy="78" rx="2.4" ry="3.6" fill="${BY.ink}"/>
+    <path d="M60 86a5 5 0 1 0 .1 0" fill="none" stroke="${BY.gold}" stroke-width="2"/>
+    <path d="M44 84c-4-2-6-8-4-12 2 4 4 6 7 7zM76 84c4-2 6-8 4-12-2 4-4 6-7 7z" fill="#fffbe8" stroke="${BY.ink}" stroke-width=".9"/>
+    <path d="M50 88q10 4 20 0" fill="${BY.red}" stroke="${BY.ink}" stroke-width=".9"/>
+  </g>`;
+  return `<clipPath id="byCzTop"><rect x="0" y="0" width="120" height="90"/></clipPath>`+byHalf(`<g clip-path="url(#byCzTop)">${head}</g>`)+`<path d="M26 90h68" stroke="${BY.ink}" stroke-width="1"/>`;}
+function bySauCrazy(c){const s=c>>3;
+  const half=byPip(s,32,22,20)+byPip(s,88,22,20);
+  return byFrame(c,byCrazySau()+byHalf(half));}
