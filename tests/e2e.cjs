@@ -209,7 +209,7 @@ async function knowTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' W
 async function customDeckTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' eigenes Blatt';
   const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
   await page.goto(BASE+'#start');await sleep(200);
-  ok(`${tag}: Standard-Blatt gesetzt`,await page.evaluate(()=>document.querySelector('#deckSel .pri')?.dataset.deck)==='comic');
+  ok(`${tag}: Standard-Blatt gesetzt`,await page.evaluate(()=>document.querySelector('#deckSel .pri')?.dataset.deck)==='bayern');
   await page.click('#deckSel [data-deck="custom"]');
   const png=await page.screenshot({clip:{x:0,y:0,width:200,height:300}});
   await page.setInputFiles('#cuMulti',[1,2,3].map(i=>({name:`bild${i}.png`,mimeType:'image/png',buffer:png})));
