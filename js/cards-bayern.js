@@ -159,22 +159,29 @@ function byNumber(c){const s=c>>3,r=c&7,ys=BY_COL[r];let b='';
   return byFrame(c,b);}
 const _byCache={};
 function bayernCard(c){if(_byCache[c])return _byCache[c];const r=c&7;return _byCache[c]=(r===0?bySau(c):r>=2&&r<=4?byFigure(c):byNumber(c));}
-// --- TEST: „wilde Sau“ als Mittelbild der Sau (doppelköpfig, Kopf oben, gespiegelt unten) ---
-function byCrazySau(){const k='#e88f9c',kd='#c96473',br='#5a3216';
-  const head=`<g transform="translate(6 3) scale(.9)">
-    <path d="M30 88C26 72 30 60 38 54L33 40 46 50C52 46 68 46 74 50L87 40 82 54C90 60 94 72 90 88C82 96 38 96 30 88z" fill="${k}" stroke="${BY.ink}" stroke-width="1.2"/>
-    <path d="M38 50l-4-16 3 2-1-9 5 6 1-10 5 9 3-11 3 10 4-11 2 11 5-9 1 10 5-6-1 9 3-2-4 16q-22-8-44 0z" fill="${br}" stroke="${BY.ink}" stroke-width="1"/>
-    <path d="M44 36l2 8M52 30l1 9M60 28v10M68 30l-1 9M76 36l-2 8" stroke="#8a5a2b" stroke-width="1"/>
-    <path d="M36 44l-6-10 9 4zM84 44l6-10-9 4z" fill="${kd}" stroke="${BY.ink}" stroke-width="1"/>
-    <circle cx="49" cy="62" r="7.2" fill="#fff" stroke="${BY.ink}" stroke-width="1.1"/><circle cx="72" cy="61" r="5" fill="#fff" stroke="${BY.ink}" stroke-width="1.1"/>
-    <path d="M49 62m-4 0a4 4 0 1 0 4-4a2.6 2.6 0 1 1-2.6 2.6" fill="none" stroke="${BY.ink}" stroke-width="1.2"/><circle cx="73.4" cy="62.4" r="2.2" fill="${BY.ink}"/><circle cx="74.2" cy="61.6" r=".7" fill="#fff"/>
-    <path d="M41 53l14 4M66 55l12-5" stroke="${BY.ink}" stroke-width="2" stroke-linecap="round"/>
-    <ellipse cx="60" cy="78" rx="14" ry="9" fill="${kd}" stroke="${BY.ink}" stroke-width="1.2"/><ellipse cx="55" cy="78" rx="2.4" ry="3.6" fill="${BY.ink}"/><ellipse cx="65" cy="78" rx="2.4" ry="3.6" fill="${BY.ink}"/>
-    <path d="M60 86a5 5 0 1 0 .1 0" fill="none" stroke="${BY.gold}" stroke-width="2"/>
-    <path d="M44 84c-4-2-6-8-4-12 2 4 4 6 7 7zM76 84c4-2 6-8 4-12-2 4-4 6-7 7z" fill="#fffbe8" stroke="${BY.ink}" stroke-width=".9"/>
-    <path d="M50 88q10 4 20 0" fill="${BY.red}" stroke="${BY.ink}" stroke-width=".9"/>
-  </g>`;
-  return `<clipPath id="byCzTop"><rect x="0" y="0" width="120" height="90"/></clipPath>`+byHalf(`<g clip-path="url(#byCzTop)">${head}</g>`)+`<path d="M26 90h68" stroke="${BY.ink}" stroke-width="1"/>`;}
-function bySauCrazy(c){const s=c>>3;
-  const half=byPip(s,32,22,20)+byPip(s,88,22,20);
-  return byFrame(c,byCrazySau()+byHalf(half));}
+// --- TEST: realistische Wildsau als Mittelbild der Sau (doppelköpfig: oben stehend, unten gespiegelt) ---
+function byBoar(){
+  // Fell-Striche (fest verteilt, damit jede Karte gleich aussieht)
+  let fur='';for(let i=0;i<70;i++){const x=40+((i*37)%56),y=52+((i*23)%26),l=2.4+(i%3);
+    if(((x-68)/30)**2+((y-65)/16)**2>1)continue;fur+=`M${x} ${y}l${(-l*.8).toFixed(1)} ${(l*.5).toFixed(1)}`;}
+  let mane='M44 54';for(let x=46;x<=92;x+=2.6)mane+=`L${x.toFixed(1)} ${(49-Math.sin((x-44)/48*Math.PI)*4-((x*7)%3)).toFixed(1)}L${(x+1.3).toFixed(1)} ${(53-Math.sin((x-44)/48*Math.PI)*3).toFixed(1)}`;
+  return `<defs><radialGradient id="byBoarG" cx=".45" cy=".35" r=".75"><stop offset="0" stop-color="#7a5636"/><stop offset=".6" stop-color="#4d3320"/><stop offset="1" stop-color="#2b1b10"/></radialGradient>
+    <linearGradient id="byBoarH" x1="0" x2="1"><stop offset="0" stop-color="#3a2616"/><stop offset="1" stop-color="#5a3d26"/></linearGradient></defs>
+   <path d="M18 88c10-3 20-2 30 0s26-3 40-1 16 2 16 2v2H16z" fill="#7fa65a"/><path d="M22 88l2-5 1 5M34 88l1-6 2 6M64 88l2-5 1 5M92 88l1-6 2 6M78 88l-1-4 3 4" stroke="#4d7a33" stroke-width="1" fill="none"/>
+   <path d="M48 76l-2 11h3.4l1.6-9zM56 77l-1 10h3.4l.8-9zM82 76l1 11h3.4l-.6-11zM89 74l2 12h3.4l-1.8-12z" fill="#2f1f13" stroke="#1b120a" stroke-width=".6"/>
+   <path d="M45.6 86.4h4M54.6 86.4h4M82.6 86.4h4M90.6 85.4h4" stroke="#0d0905" stroke-width="1.6"/>
+   <path d="M40 60C46 50 62 46 76 48C88 50 96 57 96 67C96 75 91 80 84 80L50 80C42 78 37 72 37 66z" fill="url(#byBoarG)" stroke="#1b120a" stroke-width=".9"/>
+   <path d="${fur}" stroke="#9b7650" stroke-width=".6" stroke-linecap="round" opacity=".8"/>
+   <path d="${mane}z" fill="#1f140c"/>
+   <path d="M95 62c3-1 4 2 2 4-2 1-1 4 1 4" fill="none" stroke="#2b1b10" stroke-width="1.2" stroke-linecap="round"/>
+   <path d="M50 55C42 55 33 61 25 67L22.4 71C26 73.6 32 74.4 38 74C44 76 49 77 51 73z" fill="url(#byBoarH)" stroke="#1b120a" stroke-width=".9"/>
+   <path d="M30 66l14-6M31 69l12-3M34 72l10-1" stroke="#7a5636" stroke-width=".5"/>
+   <ellipse cx="22.6" cy="70.6" rx="1.8" ry="2.8" fill="#6e4a3a" stroke="#1b120a" stroke-width=".6"/><circle cx="22.4" cy="69.8" r=".5" fill="#1b120a"/><circle cx="22.6" cy="71.6" r=".5" fill="#1b120a"/>
+   <path d="M28.4 72.6C27 69.6 28.4 67 31 66.4" fill="none" stroke="#f3ead2" stroke-width="1.6" stroke-linecap="round"/><path d="M28.4 72.6C27 69.6 28.4 67 31 66.4" fill="none" stroke="#1b120a" stroke-width=".4"/>
+   <path d="M25 72.4q4 1.6 9 .8" stroke="#1b120a" stroke-width=".6" fill="none"/>
+   <circle cx="39" cy="61.4" r="1.3" fill="#120b06"/><circle cx="39.4" cy="61" r=".35" fill="#fff"/>
+   <path d="M45 54l4-8 3 9z" fill="#3a2616" stroke="#1b120a" stroke-width=".7"/><path d="M47 53l2-4 1 4" fill="#6e4a3a"/>`;}
+function bySauReal(c){const s=c>>3;
+  const half=`<clipPath id="byBoTop"><rect x="0" y="0" width="120" height="90"/></clipPath><g clip-path="url(#byBoTop)">${byBoar()}</g>`+byPip(s,60,26,26)+
+    `<path d="M44 30C38 30 34 26 34 22M76 30C82 30 86 26 86 22" fill="none" stroke="${BY.goldD}" stroke-width="1.2"/>`;
+  return byFrame(c,byHalf(half)+`<path d="M16 90h88" stroke="${BY.ink}" stroke-width=".8"/>`);}
