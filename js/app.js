@@ -353,9 +353,11 @@ function render(){
   $('g-side').innerHTML=sideHTML();bidbarFit();}
 // Ansage-Leiste: am Handy (Hochformat) unten fest, Tisch wird so flach, dass Tisch + Karten + Leiste ohne Scrollen passen.
 var BB={on:false,h:0};
-function bidbarFit(){const bar=[...document.querySelectorAll('.bidbar')].find(b=>b.getClientRects().length),fixed=!!bar&&getComputedStyle(bar).position==='fixed',land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,R=document.documentElement;
+function bidbarFit(){const eb=[...document.querySelectorAll('.endbar')].find(b=>b.getClientRects().length),ebF=!!eb&&getComputedStyle(eb).position==='fixed';
+  document.body.classList.toggle('ebon',ebF);
+  const bar=[...document.querySelectorAll('.bidbar')].find(b=>b.getClientRects().length),fixed=!!bar&&getComputedStyle(bar).position==='fixed',land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,R=document.documentElement;
   document.body.classList.toggle('bbon',fixed);
-  if(!fixed){R.style.removeProperty('--tblh');document.body.style.paddingBottom='';BB={on:false,h:0};if(land)tableFocus();return;}
+  if(!fixed){R.style.removeProperty('--tblh');document.body.style.paddingBottom=ebF?eb.offsetHeight+'px':'';BB={on:false,h:0};if(land)tableFocus();return;}
   BB.h=Math.max(BB.h,bar.offsetHeight);const g=bar.closest('.game'),hand=g&&g.querySelector('.hand');if(!g||!hand)return;
   document.body.style.paddingBottom=BB.h+'px';
   R.style.setProperty('--tblh',Math.max(150,Math.min(400,innerHeight-BB.h-hand.offsetHeight-12))+'px');
@@ -390,15 +392,16 @@ function endHTML(){const st=G.st,r=result(st);let h;
   else{const tp=teamPts(st,0),me=onPT(st,0),win=me?r.win:!r.win;
   h=`<h3>${win?'Gewonnen!':'Verloren.'}</h3><div class="score">${tp} : ${120-tp}</div><div class="k">${gameName(st.game)} · ${r.schwarz?'Schwarz!':r.schneider?'mit Schneider':'ohne Schneider'}${G.kontra&&G.kontra.k?' · '+KONTRA_TXT[G.kontra.k]:''}</div>${G.mode!=='fixed'?abrechnung(st,G.kontra,0,G.x):''}`;}
   if(G.mode==='fixed'){const s=G.score;h+=`<div class="stars" aria-label="${s.stars} von 3 Sternen">${starsTxt(s.stars)}</div><table class="brk">${s.parts.map(p=>`<tr><td>${p[0]} <span class="mut">${p[1]}</span></td><td>+${p[2]}</td></tr>`).join('')}<tr><td><b>Gesamt</b></td><td><b>${s.pts}</b></td></tr></table>${G.scored?'':'<div class="k">Übung – zählt nicht für die Rangliste.</div>'}`;}
-  if(sprPref&&!G.sprDone)h+=`<button class="btn spbtn" id="bSpruch">Spruch raushauen!</button>`;
-  const dec=G.dec;
+  const dec=G.dec;let eb=sprPref&&!G.sprDone?`<button class="btn spbtn" id="bSpruch">Spruch raushauen!</button>`:'';
   h+=`<div class="k">Auswertung: ${dec.filter(d=>d.r==='ok').length} von ${dec.length} Entscheidungen richtig</div><ul class="dec">${dec.map(d=>`<li><b>Stich ${d.t}:</b> ${esc(cardName(d.c))} ${d.r==='ok'?'<span class="c-ok">✓</span>':`– besser ${esc(cardName(d.best))} <span class="${d.r==='near'?'c-near':'c-bad'}">(${d.r==='near'?'knapp':'✗'})</span>`}${d.wc!==undefined?` <span class="mut">${Math.round(d.wc*100)} %${d.r!=='ok'?' statt '+Math.round(d.wb*100)+' %':''}</span>`:''}${d.r!=='ok'&&d.why?`<br><span class="mut">${d.why}</span>`:''}</li>`).join('')||'<li>Keine echten Entscheidungen in diesem Spiel.</li>'}</ul>`;
   if(G.mode==='lern')h+=`<div class="stars" aria-label="${G.score.stars} von 3 Sternen">${starsTxt(G.score.stars)}</div><div class="k">${G.score.stars?'Level geschafft!':'Um das Level zu schaffen, musst du gewinnen. Probier’s nochmal – nimm ruhig Tipps.'}</div>`;
-  if(G.mode==='lern')h+=`<div class="row">${G.score.stars&&G.key<LP.length?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn ${G.score.stars?'':'pri'}" id="bRetry">Nochmal</button><button class="btn" id="bBack">Zur Karte</button></div>`;
-  else if(G.mode==='training')h+=`<div class="row"><button class="btn pri" id="bNew">Nächstes Spiel</button></div>`;
-  else if(G.kind==='advent')h+=`<div class="row"><button class="btn pri" id="bBack">Zum Kalender</button><button class="btn" id="bRetry">Nochmal üben</button><button class="btn" id="bRank">Rangliste</button></div>`;
-  else h+=`<div class="row">${G.key<50?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn" id="bBack">Zur Übersicht</button><button class="btn" id="bRetry">Nochmal üben</button></div>`;
-  return h;}
+  if(G.mode==='lern')eb+=`<div class="row">${G.score.stars&&G.key<LP.length?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn ${G.score.stars?'':'pri'}" id="bRetry">Nochmal</button><button class="btn" id="bBack">Zur Karte</button></div>`;
+  else if(G.mode==='training')eb+=`<div class="row"><button class="btn pri" id="bNew">Nächstes Spiel</button></div>`;
+  else if(G.kind==='advent')eb+=`<div class="row"><button class="btn pri" id="bBack">Zum Kalender</button><button class="btn" id="bRetry">Nochmal üben</button><button class="btn" id="bRank">Rangliste</button></div>`;
+  else eb+=`<div class="row">${G.key<50?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn" id="bBack">Zur Übersicht</button><button class="btn" id="bRetry">Nochmal üben</button></div>`;
+  return h+`<div class="endbar"><div class="ebsum">${endSum()}</div>${eb}</div>`;}
+function endSum(){const st=G.st,r=result(st);if(r.ramsch){const w=isWin(st,0);return `<b class="${w?'c-ok':'c-bad'}">${r.durch===0?'Durchmarsch!':w?'Davongekommen!':'Verloren'}</b> · ${r.pts[0]} Augen`;}
+  const tp=teamPts(st,0),me=onPT(st,0),win=me?r.win:!r.win;return `<b class="${win?'c-ok':'c-bad'}">${win?'Gewonnen!':'Verloren.'}</b> ${tp} : ${120-tp}${G.mode==='fixed'?' · '+starsTxt(G.score.stars):''}`;}
 $('g-hand').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||!G)return;if(G.hz&&!G.st&&G.hz.partner===0&&G.hz.give==null){const c=+b.dataset.c;if(c===G.hz.t)return;G.hz.give=c;hzStep();return;}if(G.st)userPlay(+b.dataset.c);});
 $('g-side').addEventListener('change',e=>{const k=e.target.dataset.x;if(!k)return;XTRA[k]=e.target.checked;LS.set('sk-extra',XTRA);});
 $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -424,31 +427,41 @@ const GRP_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',GRP_MAX=3;
 const grpClean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').split('').filter(c=>GRP_ABC.includes(c)).join('').slice(0,6);
 const grpFmt=c=>c.slice(0,3)+'-'+c.slice(3);
 let GRP=(LS.get('sk-grp',[])||[]).map(grpClean).filter(c=>c.length===6).slice(0,GRP_MAX),grpView=LS.get('sk-grpview','');if(!GRP.includes(grpView))grpView='';
-function grpObj(){const o={};for(const c of GRP)o[c]=1;return o;}
+const grpNameClean=s=>String(s||'').replace(/[<>"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
+let GRPN=LS.get('sk-grpn',{})||{},grpEdit='';
+function grpObj(){const o={};for(const c of GRP)o[c]=GRPN[c]||1;return o;}
+// Name: eigener (gesetzt oder aus dem Link) – sonst der Name, den die meisten aus der Gruppe eingetragen haben
+function grpName(c){if(GRPN[c])return GRPN[c];const n={};for(const x of (typeof LIVE!=='undefined'&&LIVE.rows)||[]){const v=x.g&&x.g[c];if(typeof v==='string'&&v)n[v]=(n[v]||0)+1;}
+  const b=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return b||'Gruppe '+grpFmt(c);}
 let grpReady=false;// beim Laden (Einladungslink) noch nicht senden – das macht der Start der Live-Rangliste
-function grpSave(){LS.set('sk-grp',GRP);LS.set('sk-grpview',grpView);if(grpReady)livePush();}
-function grpAdd(c){c=grpClean(c);if(c.length!==6)return 'Der Gruppen-Code hat 6 Zeichen, z. B. ABC-234.';if(GRP.includes(c)){grpView=c;grpSave();return '';}
+function grpSave(){LS.set('sk-grp',GRP);LS.set('sk-grpn',GRPN);LS.set('sk-grpview',grpView);if(grpReady)livePush();}
+function grpAdd(c,nm){c=grpClean(c);nm=grpNameClean(nm);if(c.length!==6)return 'Der Gruppen-Code hat 6 Zeichen, z. B. ABC-234.';if(nm&&!GRPN[c])GRPN[c]=nm;if(GRP.includes(c)){grpView=c;grpSave();return '';}
   if(GRP.length>=GRP_MAX)return `Du bist schon in ${GRP_MAX} Gruppen. Verlass erst eine.`;GRP.push(c);grpView=c;grpSave();return '';}
 function grpNew(){const a=new Uint8Array(6);crypto.getRandomValues(a);return [...a].map(x=>GRP_ABC[x&31]).join('');}
-const grpLink=c=>location.origin+location.pathname+'?gruppe='+c+'#rangliste';
-{const q=new URLSearchParams(location.search).get('gruppe');if(q){grpAdd(q);try{history.replaceState(null,'',location.pathname+'#rangliste');}catch(e){}}}
+const grpLink=c=>{const nm=GRPN[c]||(grpName(c).startsWith('Gruppe ')?'':grpName(c));return location.origin+location.pathname+'?gruppe='+c+(nm?'&n='+encodeURIComponent(nm):'')+'#rangliste';};
+{const q=new URLSearchParams(location.search);if(q.get('gruppe')){grpAdd(q.get('gruppe'),q.get('n'));try{history.replaceState(null,'',location.pathname+'#rangliste');}catch(e){}}}
 let grpMsg='';
 function renderGrp(){
-  $('grpSel').innerHTML=GRP.length?`<button class="chip ${grpView?'':'on'}" data-gv="" aria-pressed="${!grpView}">Alle</button>${GRP.map(c=>`<button class="chip ${grpView===c?'on':''}" data-gv="${c}" aria-pressed="${grpView===c}">Gruppe ${grpFmt(c)}</button>`).join('')}`:'';
+  $('grpSel').innerHTML=GRP.length?`<button class="chip ${grpView?'':'on'}" data-gv="" aria-pressed="${!grpView}">Alle</button>${GRP.map(c=>`<button class="chip ${grpView===c?'on':''}" data-gv="${c}" aria-pressed="${grpView===c}">${esc(grpName(c))}</button>`).join('')}`:'';
   const noName=!myName?'<p class="k" style="margin:8px 0 0">Trag auf der <a href="#start">Startseite</a> deinen Namen ein, damit dich die anderen sehen.</p>':'';
   const fail=typeof LIVE!=='undefined'&&LIVE.extFail?'<p class="k" style="margin:8px 0 0"><b>Gruppen sind gerade nicht verfügbar</b> – die allgemeine Rangliste läuft weiter.</p>':'';
-  $('grpBox').innerHTML=`<p class="mut" style="margin-top:0">Eure eigene Rangliste, z. B. für die Klasse oder den Stammtisch. Gründe eine Gruppe und schick den Link rum – wer ihn öffnet, ist dabei. Kein Konto nötig.</p>
-    ${GRP.map(c=>`<div class="grprow"><b class="bigcode">${grpFmt(c)}</b><button class="btn pri" data-gl="${c}">Einladungslink kopieren</button><button class="btn" data-gx="${c}">Verlassen</button></div>`).join('')}
-    ${GRP.length<GRP_MAX?`<div class="row" style="margin-top:10px"><button class="btn ${GRP.length?'':'pri'}" id="grpNewB">Neue Gruppe gründen</button></div>
-    <div class="row" style="margin-top:10px"><input id="grpIn" placeholder="Code, z. B. ABC-234" aria-label="Gruppen-Code" autocomplete="off" style="flex:1 1 180px"><button class="btn" id="grpJoin">Beitreten</button></div>`:''}
+  $('grpBox').innerHTML=`<p class="mut" style="margin-top:0">Eure eigene Rangliste, z. B. für die Klasse oder den Stammtisch. Gründe eine Gruppe und schick den Link rum – wer ihn öffnet, ist dabei. Kein Konto nötig. Du kannst in bis zu ${GRP_MAX} Gruppen sein.</p>
+    ${GRP.map(c=>`<div class="grpitem"><div class="grphd"><b class="grpnm">${esc(grpName(c))}</b><span class="mut">Code ${grpFmt(c)}</span></div>
+      ${grpEdit===c?`<div class="row"><input id="grpRen" value="${esc(GRPN[c]||(grpName(c).startsWith('Gruppe ')?'':grpName(c)))}" placeholder="z. B. Klasse 7b" maxlength="30" aria-label="Name der Gruppe" style="flex:1 1 160px"><button class="btn pri" data-gs="${c}">Speichern</button></div>`
+      :`<div class="row"><button class="btn pri" data-gl="${c}">Einladungslink kopieren</button><button class="btn" data-ge="${c}">Umbenennen</button><button class="btn" data-gx="${c}">Verlassen</button></div>`}</div>`).join('')}
+    ${GRP.length<GRP_MAX?`<div class="row" style="margin-top:12px"><input id="grpNm" placeholder="Name, z. B. 7b" maxlength="30" aria-label="Name der neuen Gruppe" autocomplete="off" style="flex:1 1 160px"><button class="btn ${GRP.length?'':'pri'}" id="grpNewB">Gruppe gründen</button></div>
+    <div class="row" style="margin-top:10px"><input id="grpIn" placeholder="Code, z. B. ABC-234" aria-label="Gruppen-Code" autocomplete="off" style="flex:1 1 160px"><button class="btn" id="grpJoin">Beitreten</button></div>`:''}
     <div class="msg" id="grpMsg">${esc(grpMsg)}</div>${noName}${fail}`;}
 $('grpSel').addEventListener('click',e=>{const b=e.target.closest('[data-gv]');if(!b)return;grpView=b.dataset.gv;LS.set('sk-grpview',grpView);renderRank();});
 $('grpBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grpMsg='';
-  if(b.id==='grpNewB'){const c=grpNew();grpMsg=grpAdd(c)||`Gruppe ${grpFmt(c)} gegründet. Jetzt den Einladungslink an deine Leute schicken.`;}
-  if(b.id==='grpJoin'){const c=grpClean($('grpIn').value);const m=grpAdd(c);grpMsg=m||`Du bist in Gruppe ${grpFmt(c)}.`;}
-  if(b.dataset.gx){GRP=GRP.filter(c=>c!==b.dataset.gx);if(grpView===b.dataset.gx)grpView='';grpSave();grpMsg='Gruppe verlassen.';}
-  if(b.dataset.gl){const c=b.dataset.gl;copy(`Spiel mit in unserer Schafkopf-Gruppe ${grpFmt(c)}: ${grpLink(c)}`,$('grpMsg'),'Link kopiert – ab damit in die Gruppe.');return;}
+  if(b.id==='grpNewB'){const c=grpNew(),nm=grpNameClean($('grpNm').value);grpMsg=grpAdd(c,nm)||`${nm||'Gruppe '+grpFmt(c)} gegründet. Jetzt den Einladungslink an deine Leute schicken.`;}
+  if(b.id==='grpJoin'){const c=grpClean($('grpIn').value);const m=grpAdd(c);grpMsg=m||`Du bist in ${grpName(c)}.`;}
+  if(b.dataset.gx){const c=b.dataset.gx;GRP=GRP.filter(x=>x!==c);delete GRPN[c];if(grpView===c)grpView='';grpSave();grpMsg='Gruppe verlassen.';}
+  if(b.dataset.ge){grpEdit=b.dataset.ge;renderRank();const i=$('grpRen');if(i)i.focus();return;}
+  if(b.dataset.gs){const c=b.dataset.gs,nm=grpNameClean($('grpRen').value);if(nm)GRPN[c]=nm;else delete GRPN[c];grpEdit='';grpSave();grpMsg=nm?`Heißt jetzt „${nm}“.`:'Name entfernt.';}
+  if(b.dataset.gl){const c=b.dataset.gl;copy(`Spiel mit in unserer Schafkopf-Gruppe „${grpName(c)}“: ${grpLink(c)}`,$('grpMsg'),'Link kopiert – ab damit in die Gruppe.');return;}
   renderRank();});
+$('grpBox').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={grpRen:'[data-gs]',grpNm:'#grpNewB',grpIn:'#grpJoin'}[e.target.id];if(m){const b=$('grpBox').querySelector(m);if(b)b.click();}});
 function makeCode(list){return 'SK2.'+b64e(JSON.stringify({p:list.map(e=>[e.n,e.r,e.t,e.c||{},e.k||{}])}));}
 function cleanRes(r,max){const o={};for(const k in r||{}){const d=+k;if(d>=1&&d<=max&&Array.isArray(r[k]))o[d]=[Math.max(0,Math.min(400,+r[k][0]||0)),Math.max(0,Math.min(3,+r[k][1]||0))];}return o;}
 function parseCode(s){const m=(s||'').trim().match(/SK[12]\.[A-Za-z0-9_-]+/);if(!m)throw 0;const o=JSON.parse(b64d(m[0].slice(4)));
@@ -474,7 +487,7 @@ $('bAdd').addEventListener('click',()=>{try{const es=parseCode($('inCode').value
     LS.set('sk-friends',friends);$('inCode').value='';$('mAdd').textContent=n?`${n} ${n>1?'Einträge':'Eintrag'} übernommen.`:'Nichts Neues in diesem Code.';renderRank();}
   catch(e){$('mAdd').textContent='Das sieht nicht nach einem gültigen Code aus. Er beginnt mit SK2. (oder SK1.)';}});
 $('frl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;delete friends[b.dataset.del];LS.set('sk-friends',friends);renderRank();});
-$('bWa').addEventListener('click',()=>{const list=rows(),ttl=(rankTab==='a'?'🎄 Schafkopf-Adventskalender':rankTab==='k'?'🃏 Schafkopf-Challenge (kurzes Blatt)':'🃏 Schafkopf-Challenge (langes Blatt)')+(grpView?` · Gruppe ${grpFmt(grpView)}`:'');
+$('bWa').addEventListener('click',()=>{const list=rows(),ttl=(rankTab==='a'?'🎄 Schafkopf-Adventskalender':rankTab==='k'?'🃏 Schafkopf-Challenge (kurzes Blatt)':'🃏 Schafkopf-Challenge (langes Blatt)')+(grpView?` · ${grpName(grpView)}`:'');
   copy(`${ttl} – aktueller Stand\n`+list.map((e,i)=>`${i+1}. ${e.n} – ${e.p} Punkte (${e.s} ★)`).join('\n')+`\n\nGruppen-Code zum Einfügen:\n${makeCode(allEntries())}`,$('mWa'),'Kopiert – ab damit in die WhatsApp-Gruppe.');});
 
 /* ---------- Musik: eigene Polka, per Web Audio gespielt ---------- */
@@ -576,7 +589,7 @@ function livePush(){if(!myName)return;clearTimeout(livePushT);livePushT=setTimeo
     let r=await put(hasExt&&!LIVE.extFail?{...base,...ext}:base);
     if(!r.ok&&hasExt&&!LIVE.extFail){r=await put(base);if(r.ok)LIVE.extFail=true;}
     if(r.ok)liveFetch();}catch(x){}},900);}
-function grpParse(g){const o={};if(g&&typeof g==='object')for(const k in g){const c=grpClean(k);if(c.length===6)o[c]=1;}return o;}
+function grpParse(g){const o={};if(g&&typeof g==='object')for(const k in g){const c=grpClean(k);if(c.length===6)o[c]=typeof g[k]==='string'?grpNameClean(g[k])||1:1;}return o;}
 async function liveFetch(){
   try{const r=await fetch(`${FB.db}/scores.json`);if(!r.ok)throw 0;const j=(await r.json())||{};
     LIVE.rows=Object.entries(j).map(([uid,v])=>({uid,n:String((v&&v.n)||'?').slice(0,24),r:cleanRes(v&&v.r,24),c:cleanRes(v&&v.c,50),k:cleanRes(v&&v.k,50),g:grpParse(v&&v.g),t:+(v&&v.t)||0}));LIVE.status='ok';LIVE.at=Date.now();}
@@ -601,12 +614,13 @@ function syncMergeStore(local,remote){const out=Object.assign({},local);
     if(!l||!l.done||(+r.ts||0)<(+l.ts||0))out[k]={done:true,pts:+r.pts||0,stars:Math.max(0,Math.min(3,+r.stars||0)),ok:+r.ok||0,nr:+r.nr||0,tot:+r.tot||0,ts:+r.ts||0};}
   return out;}
 function syncPayload(){const strip=S=>{const o={};for(const k in S)if(S[k]&&S[k].done){const{cur,...rest}=S[k];o[k]=rest;}return o;};
-  return{p:JSON.stringify({v:1,n:myName,a:strip(prog),c:strip(chp),k:strip(chk),g:GRP,l2:LERN}),t:Date.now()};}
+  return{p:JSON.stringify({v:1,n:myName,a:strip(prog),c:strip(chp),k:strip(chk),g:GRP,gn:GRPN,l2:LERN}),t:Date.now()};}
 async function syncGet(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`);if(!r.ok)throw new Error('net');
   const j=await r.json();if(!j||typeof j.p!=='string')return null;const d=JSON.parse(j.p);return d&&typeof d==='object'?d:null;}
 async function syncPut(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify(syncPayload())});if(!r.ok)throw new Error('net');}
 function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);chk=syncMergeStore(chk,d.k);chMigrate(chp);chMigrate(chk);saveStore('advent');saveStore('challenge');saveStore('chk');
   if(Array.isArray(d.g)){for(const c0 of d.g){const c=grpClean(c0);if(c.length===6&&!GRP.includes(c)&&GRP.length<GRP_MAX)GRP.push(c);}LS.set('sk-grp',GRP);}
+  if(d.gn&&typeof d.gn==='object'){for(const c in d.gn){const nm=grpNameClean(d.gn[c]);if(GRP.includes(c)&&nm&&!GRPN[c])GRPN[c]=nm;}LS.set('sk-grpn',GRPN);}
   for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
   if(!myName&&d.n){myName=String(d.n).slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;}}
 async function syncPull(){if(!SYNC.code)return;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);if(d)syncApply(d);await syncPut(SYNC.code);SYNC.status='ok';}catch(e){SYNC.status='err';}
@@ -878,9 +892,9 @@ function renderOnline(){const v=ON.v,room=$('o-room');if(!v||v.phase!=='end')ON.
     <div class="k">${v.game.type==='ramsch'?'Deine Augen (wenig ist gut!)':v.knows?'Augen deiner Partei':'Deine Augen'}: <b style="color:var(--ink)">${v.myPts}</b></div><div class="coach ${ON.err&&v.turn===0?'bad':''}">${ON.err&&v.turn===0?ON.err:v.turn===0?'Du bist dran.':v.turn>0?esc(v.names[v.turn])+' ist dran …':'…'}</div>
     <div class="row"><button class="btn" id="oLast" ${v.last?'':'disabled'}>Letzter Stich</button></div>`;}
   else if(v.phase==='end'&&v.res.ramsch){const r=v.res;side+=`<h3>Ramsch</h3><table class="sb">${[0,1,2,3].map(i=>`<tr><td>${esc(v.names[i])}${r.loser===i?' – verliert':''}${r.durch===i?' – Durchmarsch':''}</td><td>${r.pts[i]} Augen</td></tr>`).join('')}</table>
-    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${sprPref&&!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
+    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div><div class="endbar"><div class="ebsum"><b class="${r.delta>=0?'c-ok':'c-bad'}">Für dich: ${r.delta>0?'+':''}${r.delta}</b></div>${sprPref&&!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}</div>`;}
   else if(v.phase==='end'){const r=v.res;side+=`<h3>${r.win?'Gewonnen!':'Verloren.'}</h3><div class="score">${r.tp} : ${120-r.tp}</div><div class="k">${esc(r.player)}: ${esc(r.g)} · ${r.schwarz?'schwarz':r.schneider?'mit Schneider':'ohne Schneider'}${r.lf?' · '+r.lf+' Laufende':''}${r.k?' · '+KONTRA_TXT[r.k]:''}</div>
-    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div>${sprPref&&!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}`;}
+    <div class="coach ${r.delta>=0?'good':'bad'}">Für dich: <b>${r.delta>0?'+':''}${r.delta}</b></div><div class="endbar"><div class="ebsum"><b class="${r.delta>=0?'c-ok':'c-bad'}">Für dich: ${r.delta>0?'+':''}${r.delta}</b></div>${sprPref&&!v.sprUsed?`<button class="btn spbtn" id="oSpruch">Spruch raushauen!</button>`:''}${v.isHost?'<button class="btn pri" id="oStart">Nächstes Spiel</button>':'<div class="k">Der Gastgeber startet das nächste Spiel.</div>'}</div>`;}
   if(v.phase==='end'&&v.isHost)side+=cfgHTML(v);else side+=`<div class="k">${esc(cfgText(v.cfg))}</div>`;
   side+=`<div><div class="k" style="margin-bottom:4px">Stand</div><table class="sb">${v.score.map(s=>`<tr><td>${esc(s.name)}</td><td><b>${s.v>0?'+':''}${s.v}</b></td></tr>`).join('')}</table></div>
     ${v.log.length?`<div class="k">${v.log.slice(0,4).map(esc).join('<br>')}</div>`:''}<div class="row"><button class="btn" id="oLeave">Tisch verlassen</button></div>`;
