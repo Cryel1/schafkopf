@@ -40,7 +40,11 @@ function byFrame(c,inner){const s=c>>3,t=BY_IDX[c&7],fs=t.length>1?17:23;
   const one=x=>`<text x="${x}" y="25" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="${fs}" text-anchor="middle" fill="${BY.ink}">${t}</text>${byPip(s,x,38,15)}`;
   const corner=one(14)+one(106);
   return `<svg viewBox="0 0 120 180" aria-hidden="true"><rect x="1" y="1" width="118" height="178" rx="8" fill="${BY.paper}" stroke="#b9b2a4" stroke-width="1"/>
-   <clipPath id="byCard"><rect x="4.5" y="4.5" width="111" height="171" rx="5"/></clipPath><g clip-path="url(#byCard)">${inner}</g><rect x="4.5" y="4.5" width="111" height="171" rx="5" fill="none" stroke="${BY.ink}" stroke-width=".8"/>${corner}<g transform="rotate(180 60 90)">${corner}</g></svg>`;}
+   ${byBorder(5.5,'#1b1410',1)}${byBorder(7.6,BY.gold,1.1)}<clipPath id="byCard"><rect x="4.5" y="4.5" width="111" height="171" rx="5"/></clipPath><g clip-path="url(#byCard)">${inner}</g>${corner}<g transform="rotate(180 60 90)">${corner}</g></svg>`;}
+// Rahmen mit Aussparung für die Eckzeichen (wie beim klassischen Blatt); d = Abstand vom Kartenrand
+function byBorder(d,col,w){const nx=25-d+5.5,ny=49-d+5.5;// Kerbe: Breite/Höhe der Ecke
+  const p=`M${d+nx} ${d}H${120-d-nx}V${d+ny-6}q0 6 6 6H${120-d}V${180-d-ny}H${120-d-nx+6}q-6 0-6 6V${180-d}H${d+nx}V${180-d-ny+6}q0-6-6-6H${d}V${d+ny}H${d+nx-6}q6 0 6-6z`;
+  return `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round"/>`;}
 const byHalf=(g,k)=>{if(k)g=`<g transform="translate(60 90) scale(${k}) translate(-60 -90)">${g}</g>`;return `<g>${g}</g><g transform="rotate(180 60 90)">${g}</g>`;};
 
 // --- Figuren (Halbfigur oben, gespiegelt unten) ---
