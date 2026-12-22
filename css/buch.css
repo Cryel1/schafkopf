@@ -135,3 +135,9 @@
 #v-buch .bk-tab .bk-suit{width:20px;height:20px;display:inline-block;margin-right:4px}
 .bk-tab td{white-space:nowrap}
 .bk-time li{margin-bottom:8px}
+
+/* Sprüche */
+.bk-spr details{border-bottom:1px solid rgba(140,100,50,.3)}
+.bk-spr summary{min-height:44px;box-sizing:border-box;padding:9px 0;cursor:pointer;font:600 17px/1.35 Vollkorn,serif;color:#4a2a12}
+.bk-spr summary:focus-visible{outline:3px solid var(--gold2);outline-offset:1px}
+.bk-spr p{margin:0 0 12px 18px;font-size:16px}
