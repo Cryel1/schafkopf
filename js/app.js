@@ -11,9 +11,11 @@ $('defs').insertAdjacentHTML('beforeend',figDefs()+byDefs());
 /* ---------- Kartenblätter (Bayerisch = Standard, Comic, eigenes) ---------- */
 const DECKS={bayern:{name:'Bayerisch',info:'Das klassische bayerische Blatt – selbst gezeichnet, doppelköpfig, mit Eckzeichen.',card:bayernCard},
   comic:{name:'Comic',info:'Eichel, Gras, Herz und Schellen – jede Farbe hat ihr eigenes Gesicht.',card:anyCard},
-  custom:{name:'Eigenes',info:'Dein eigenes Blatt: Tipp unten auf eine Karte und wähl ein Bild dafür. Karten ohne Bild zeigen die Comic-Karten.',card:c=>customCard(c)}};
+  custom:{name:'Eigenes',info:'Dein eigenes Blatt: Tipp unten auf eine Karte und wähl ein Bild dafür. Karten ohne Bild zeigen das bayerische Blatt.',card:c=>customCard(c)}};
 let DECK=LS.get('sk-deck','bayern');if(!DECKS[DECK])DECK='bayern';
 function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.bayern).card(c);}
+// Für das Buch & Co.: aktuelles Blatt und passendes Farbzeichen (Comic: #p0–3, sonst bayerisch #bp0–3)
+window.SK_DECK={card:c=>deckCard(c),name:()=>DECK,sym:i=>DECK==='comic'?{id:'p'+i,col:SUITCOL[i]}:{id:'bp'+i,col:''}};
 function cardHTML(c,cls,tag,deck){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${deckCard(c,deck)}</${tag}>`;}
 /* ---------- Routing ---------- */
 const VIEWS=['start','lernen','training','challenge','advent','online','rangliste','regeln','buch','einstellungen','spiel'];
