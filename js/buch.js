@@ -4,8 +4,9 @@
 (function(){
 const BQ=Object.assign({},typeof KQ!=='undefined'?KQ:{});
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-const suit=i=>`<svg class="bk-suit" viewBox="0 0 24 24" aria-hidden="true"><use href="#p${i}"/></svg>`;
-const card=(c,cap)=>`<figure class="bk-fig"><div class="card s${c>>3} bk-card" aria-hidden="true">${typeof anyCard==='function'?anyCard(c):''}</div>${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+const D=()=>window.SK_DECK;
+const suit=i=>{const y=D()?D().sym(i):{id:'bp'+i,col:''};return `<svg class="bk-suit" viewBox="0 0 24 24" aria-hidden="true"${y.col?` style="color:${y.col}"`:''}><use href="#${y.id}"/></svg>`;};
+const card=(c,cap)=>`<figure class="bk-fig"><div class="card s${c>>3} bk-card" aria-hidden="true">${D()?D().card(c):(typeof bayernCard==='function'?bayernCard(c):'')}</div>${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
 const cards=(list)=>`<div class="bk-cards">${list.map(x=>card(x[0],x[1])).join('')}</div>`;
 const box=(t,x)=>`<aside class="bk-box"><b>${t}</b>${x}</aside>`;
 const rauten='<div class="bk-rauten" aria-hidden="true"></div>';
@@ -68,7 +69,7 @@ const PAGES=[
   <table class="bk-tab"><tr><td>${suit(0)} Eichel</td><td>= Kreuz</td></tr><tr><td>${suit(1)} Gras</td><td>= Pik</td></tr><tr><td>${suit(2)} Herz</td><td>= Herz</td></tr><tr><td>${suit(3)} Schellen</td><td>= Karo</td></tr></table>
   <p class="bk-small">Das älteste erhaltene gedruckte Kartenspiel stammt von etwa 1450.</p>`},
  {ch:2,h:'Die Sau ist eigentlich ein Zweier',q:['dtblatt','pagat','bayblatt'],x:`
-  ${card(24,'Die Schellen-Sau mit dem Wildschwein')}
+  ${card(24,'Die Schellen-Sau')}
   <p class="bk-drop">Die höchste Karte heißt eigentlich <b>Daus</b>. Das Wort kommt vom französischen <i>deux</i> oder lateinischen <i>duo</i> – also <b>zwei</b>! Die Einser sind schon im 16. Jahrhundert aus den deutschen Karten verschwunden. Darum sind auf der Sau zwei Farbzeichen.</p>
   <p>Und warum „<b>Sau</b>“? Früher waren auf diesen Karten <b>Wildschweine</b> abgebildet. Heute hat meist nur noch die Schellen-Sau eins.</p>
   <p>Auf den alten bayerischen Karten gab es kleine Bilder: Wildschwein mit Jagdhund (Schellen), der Weingott Bacchus (Eichel), meist Amor (Herz) und Einhorn, Hirsch und Adler (Gras). Heute sitzt auf der Gras-Sau eine Vase.</p>`},
@@ -76,7 +77,7 @@ const PAGES=[
   <p class="bk-drop">Das bayerische Blatt hat eine lange Familiengeschichte. Sein Urahn ist das <b>Augsburger Bild</b> von etwa 1500. Damals spielte der Gras-Ober noch Dudelsack wie ein Hofnarr.</p>
   <p>Nach dem Dreißigjährigen Krieg, Mitte des 17. Jahrhunderts, schrumpfte das Blatt von 48 auf 36 Karten. Gras-Ober und Gras-Unter spielen seitdem <b>Trommel und Pfeife</b> – das Erkennungszeichen des bayerischen Blatts.</p>
   <p>Ende des 17. Jahrhunderts, während der <b>Türkenkriege</b>, tauschten Gras- und Eichel-König ihre Kronen gegen <b>Turbane</b>. Nach 1810 bekam der Eichel-König seine Krone zurück – der Gras-König behielt seinen Turban.</p>
-  ${box('Doppelköpfig','Um 1854 entstand der „Münchner Typ“. Nach dem Zweiten Weltkrieg setzten sich die doppelköpfigen Karten durch – wie bei den Comic-Karten in diesem Trainer.')}`},
+  ${box('Doppelköpfig','Um 1854 entstand der „Münchner Typ“. Nach dem Zweiten Weltkrieg setzten sich die doppelköpfigen Karten durch – so wie die Karten in diesem Trainer.')}`},
  {ch:2,h:'Ober und Unter',q:['dtblatt','unter'],x:`
   ${cards([[3,'Ober'],[4,'Unter']])}
   <p class="bk-drop">Statt Dame und Bube hat das deutsche Blatt <b>Ober</b> und <b>Unter</b>. Der Ober stammt vermutlich vom <b>Ritter</b> aus dem Tarot-Kartenspiel ab.</p>
@@ -94,7 +95,7 @@ const PAGES=[
   <p>Zusammen mit den Untern heißen sie <b>die Herren</b>. Und die Eichel-Sau ist – passend zum Alten – <b>die Alte</b>.</p>`},
  {ch:3,h:'Bums!',q:['skschule','bwb','bayblatt'],x:`
   ${card(24,'„Da Bumbs“')}
-  <p class="bk-drop">„<b>Bumbs</b>“ (auch <i>Bums</i> oder <i>Bumps</i>) ist ein Spitzname für die <b>Schellen-Sau</b>. So steht es sogar im offiziellen Regelwerk der Schafkopfschule. Anderswo heißt sie „Bumpel“.</p>
+  <p class="bk-drop">Der „<b>Bumbs</b>“ (auch <i>Bums</i> oder <i>Bumps</i>) ist ein Spitzname für die <b>Schellen-Sau</b>. So steht es sogar im offiziellen Regelwerk der Schafkopfschule. Anderswo heißt sie „Bumpel“.</p>
   <p>Das <i>Bayerische Wörterbuch</i> kennt dazu den Spruch: <i>„Bumps, da liegt sie drunt'n!“</i> – wenn einer die Schellen-Sau ausspielt.</p>
   <p>In manchen Gegenden heißt <b>bumsen</b> am Tisch aber auch: den Spielwert <b>verdoppeln</b>. Sonst sagt man dazu <b>Stoß</b>, <b>Kontra</b> oder <b>Spritzn</b>. Wer zurückverdoppelt, gibt <b>Retour</b> – kurz „Re“.</p>`},
  {ch:3,h:'Wenz und Geier',q:['unter','scharw','pagat'],x:`
