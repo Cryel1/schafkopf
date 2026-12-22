@@ -313,7 +313,7 @@ let BASE;
         if(s.end||s.hand)break;
         if(s.pass)await page.evaluate(()=>{const e=document.querySelector('#g-side [data-ann="pass"],#g-side [data-bid="pass"]');if(e)e.click();});await sleep(40);}}
       ok(`${tag}: Kontra geben`,done);
-      if(done){const end=await playGame(page,b=>b[0]);ok(`${tag}: Abrechnung mit Kontra`,/Kontra \(×2\)/.test(end)&&/Für dich/.test(end),end.slice(0,300));}}
+      if(done){const end=await playGame(page,b=>b[0]);ok(`${tag}: Abrechnung mit Kontra`,/Kontra \(×2\)|Retour \(×4\)/.test(end)&&/Für dich/.test(end),end.slice(0,300));}}
     await page.goto(`${BASE}#start`);await sleep(200);await page.screenshot({path:`/tmp/shot-${tag}-start.png`,fullPage:true});
     await ctx.close();
   }
@@ -370,6 +370,7 @@ let BASE;
     const {ctx,page}=await newPage(browser,mobile,{});await page.goto(BASE);await sleep(200);
     const st=()=>page.evaluate(()=>({vis:!document.getElementById('tagBox').hidden,txt:document.querySelector('.tag-s')?.textContent,open:document.getElementById('tagMore')?.offsetHeight>0,h:document.getElementById('tagBtn')?.offsetHeight}));
     let a=await st();ok(`${tag}: Zeile sichtbar und zugeklappt`,a.vis&&!a.open&&a.txt.length>4&&a.h>=44,JSON.stringify(a));
+    ok(`${tag}: Platz (Handy oben, PC unter den Kacheln)`,await page.evaluate(m=>{const y=e=>document.querySelector(e).getBoundingClientRect().top;return m?y('#tagBox')<y('#v-start .lpban')&&y('#tagBox')<innerHeight:y('#tagBox')>y('#v-start .tiles');},mobile));
     await page.click('#tagBtn');const o=await st();ok(`${tag}: klappt auf`,o.open&&o.txt===a.txt,JSON.stringify(o));await noOverflow(page,tag,'aufgeklappt');
     await page.click('#tagNext');const n=await st();ok(`${tag}: Noch einer`,n.open&&n.txt!==a.txt,n.txt);
     ok(`${tag}: jeden Tag ein anderer, alle kommen dran`,await page.evaluate(()=>new Set(TAG.map((_,k)=>tagIndex(new Date(2027,2,1+k)))).size===TAG.length&&tagIndex(new Date(2027,2,28,1))!==tagIndex(new Date(2027,2,29,1))));

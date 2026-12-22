@@ -411,6 +411,7 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
 
 /* Spruch des Tages */
 .tag{margin:18px 0 0;border-radius:12px;background:rgba(251,247,239,.1);border:1px solid rgba(233,169,28,.4);color:#f6ead6}
+.tag.top{margin:0 0 18px}
 .tag[hidden],.tag-m[hidden]{display:none}
 .tag-l{display:flex;align-items:center;gap:4px 12px;width:100%;min-height:48px;padding:8px 16px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:12px}
 .tag-l:focus-visible{outline:3px solid var(--gold);outline-offset:2px}

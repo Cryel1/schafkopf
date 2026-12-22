@@ -538,6 +538,9 @@ function renderTag(){const b=$('tagBox');b.hidden=!tagPref;if(!tagPref)return;
   const x=TAG[(tagIndex(new Date())+tagShift*TAG_STEP)%TAG.length];
   b.innerHTML=`<button class="tag-l" id="tagBtn" aria-expanded="${tagOpen}" aria-controls="tagMore"><span class="tag-k">${tagShift?'Noch ein Spruch':'Spruch des Tages'}</span><span class="tag-s">„${esc(x.s)}“</span><span class="tag-v" aria-hidden="true"></span></button>
   <div class="tag-m" id="tagMore" ${tagOpen?'':'hidden'}>${x.h?`<p class="tag-h">Hochdeutsch: ${esc(x.h)}</p>`:''}<p><b>${esc(x.m)}</b> ${esc(x.w)}</p><p class="tag-q">Quelle: ${tagSrc(x.q)}</p><div class="tag-b"><button class="btn" id="tagNext">Noch einer</button><a href="#buch" id="tagAll">Alle Sprüche im Buch</a></div></div>`;}
+/* Schmale Bildschirme: direkt unter die Begrüßung, sonst wäre die Zeile erst nach allen Kacheln zu sehen. */
+{const narrow=matchMedia('(max-width:1000px)'),place=()=>{const v=$('v-start');if(narrow.matches)v.querySelector('.ptitle').after($('tagBox'));else v.querySelector('.tiles').after($('tagBox'));$('tagBox').classList.toggle('top',narrow.matches);};
+ place();narrow.addEventListener('change',place);}
 $('tagBox').addEventListener('click',e=>{
   if(e.target.closest('#tagBtn')){tagOpen=!tagOpen;renderTag();$('tagBtn').focus({preventScroll:true});}
   else if(e.target.closest('#tagNext')){tagShift=(tagShift+1)%TAG.length;renderTag();$('tagNext').focus({preventScroll:true});}
