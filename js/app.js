@@ -24,7 +24,7 @@ function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))
   const nv=v==='spiel'?(G.mode==='training'?'training':G.kind==='chk'?'challenge':G.kind):v;
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));$('bSet').classList.toggle('on',v==='einstellungen');
   {const nav=document.querySelector('.nav'),a=nav&&nav.querySelector('a.on');if(a&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=a.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-a.offsetWidth)/2;}
-  if(v==='start')renderStart();if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();if(v==='einstellungen')renderSettings();window.scrollTo(0,0);TF=null;BB.on=false;bidbarFit();}
+  if(v==='start'){renderStart();tagOpen=false;tagShift=0;renderTag();}if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();if(v==='einstellungen')renderSettings();window.scrollTo(0,0);TF=null;BB.on=false;bidbarFit();}
 addEventListener('hashchange',route);
 /* Tipp auf „Lernpfad“ oben, während ein Level offen ist: zurück zur Karte */
 document.querySelector('.nav a[data-v="lernen"]').addEventListener('click',()=>{if(location.hash==='#lernen'&&LQ){LQ=null;renderLern();window.scrollTo(0,0);}});
@@ -532,9 +532,20 @@ $('voiceOpt').checked=voicePref;$('voiceOpt').addEventListener('change',e=>{voic
 let friendsPref=LS.get('sk-spr-friends',false)===true,sprPref=LS.get('sk-spr',true)!==false;
 $('sprOpt').checked=sprPref;$('sprOpt').addEventListener('change',e=>{sprPref=e.target.checked;LS.set('sk-spr',sprPref);setDeps();});
 $('friendsOpt').checked=friendsPref;$('friendsOpt').addEventListener('change',e=>{friendsPref=e.target.checked;LS.set('sk-spr-friends',friendsPref);if(G&&G.spr)G.spr=null;});
+/* Spruch des Tages: eine Zeile auf der Startseite, antippen klappt Bedeutung und Herkunft auf. */
+let tagPref=LS.get('sk-tag',true)!==false,tagOpen=false,tagShift=0;
+function renderTag(){const b=$('tagBox');b.hidden=!tagPref;if(!tagPref)return;
+  const x=TAG[(tagIndex(new Date())+tagShift*TAG_STEP)%TAG.length];
+  b.innerHTML=`<button class="tag-l" id="tagBtn" aria-expanded="${tagOpen}" aria-controls="tagMore"><span class="tag-k">${tagShift?'Noch ein Spruch':'Spruch des Tages'}</span><span class="tag-s">„${esc(x.s)}“</span><span class="tag-v" aria-hidden="true"></span></button>
+  <div class="tag-m" id="tagMore" ${tagOpen?'':'hidden'}>${x.h?`<p class="tag-h">Hochdeutsch: ${esc(x.h)}</p>`:''}<p><b>${esc(x.m)}</b> ${esc(x.w)}</p><p class="tag-q">Quelle: ${tagSrc(x.q)}</p><div class="tag-b"><button class="btn" id="tagNext">Noch einer</button><a href="#buch" id="tagAll">Alle Sprüche im Buch</a></div></div>`;}
+$('tagBox').addEventListener('click',e=>{
+  if(e.target.closest('#tagBtn')){tagOpen=!tagOpen;renderTag();$('tagBtn').focus({preventScroll:true});}
+  else if(e.target.closest('#tagNext')){tagShift=(tagShift+1)%TAG.length;renderTag();$('tagNext').focus({preventScroll:true});}
+  else if(e.target.closest('#tagAll'))BUCH.sprueche();});
+$('tagOpt').checked=tagPref;$('tagOpt').addEventListener('change',e=>{tagPref=e.target.checked;LS.set('sk-tag',tagPref);});
 /* Einstellungs-Seite: alle Schalter an einem Ort (gleicher Speicher wie die Schnell-Schalter in Lernpfad und Training). */
 function setDeps(){['voiceOpt','friendsOpt'].forEach(id=>{$(id).disabled=!sprPref;$(id).closest('.setrow').classList.toggle('off',!sprPref);});}
-function renderSettings(){$('hlOpt').checked=HL;$('sprOpt').checked=sprPref;$('voiceOpt').checked=voicePref;$('friendsOpt').checked=friendsPref;setDeps();
+function renderSettings(){$('hlOpt').checked=HL;$('sprOpt').checked=sprPref;$('voiceOpt').checked=voicePref;$('friendsOpt').checked=friendsPref;$('tagOpt').checked=tagPref;setDeps();
   $('knowOpts').innerHTML=knowOptsHTML();$('setXtra').innerHTML=Object.keys(X_NAMES).map(k=>`<label class="kopt"><input type="checkbox" data-x="${k}" ${XTRA[k]?'checked':''}> ${X_NAMES[k]}</label>`).join('');}
 $('setXtra').addEventListener('change',e=>{const k=e.target.dataset.x;if(!k)return;XTRA[k]=e.target.checked;LS.set('sk-extra',XTRA);});
 /* Beste Gerätestimme: natürliche/neuronale deutsche Stimmen zuerst, österreichisch (näher am Bairischen) leicht bevorzugt. */

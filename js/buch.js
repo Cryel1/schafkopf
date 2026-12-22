@@ -12,8 +12,8 @@ const rauten='<div class="bk-rauten" aria-hidden="true"></div>';
 
 // ---------- Inhalt ----------
 // ch: Kapitel-Nr. (Startseite eines Kapitels hat ct = Kapiteltitel)
-const CH=['Woher kommt der Schafkopf?','Warum heißt er „Schafkopf“?','Das Blatt','Die Sprache am Tisch','Bräuche und Wirtshaus','Schafkopf heute'];
-const ROM=['I','II','III','IV','V','VI'];
+const CH=['Woher kommt der Schafkopf?','Warum heißt er „Schafkopf“?','Das Blatt','Die Sprache am Tisch','Bräuche und Wirtshaus','Schafkopf heute','Sprüche zum Nachlesen'];
+const ROM=['I','II','III','IV','V','VI','VII'];
 const PAGES=[
  {k:'exlibris'},
  {k:'toc'},
@@ -151,6 +151,12 @@ const PAGES=[
  {k:'quellen'},
  {k:'ende'}
 ];
+// ---------- VII Sprüche (aus spruchtag.js, auch „Spruch des Tages“ auf der Startseite) ----------
+{const PER=9,out=[];let first=true;
+ Object.keys(TAG_G).forEach(g=>{const l=TAG.filter(x=>x.g===g),n=Math.ceil(l.length/PER);
+  for(let i=0;i<n;i++){out.push({ch:6,ct:first?1:0,h:TAG_G[g]+(n>1?` (${i+1}/${n})`:''),q:[...new Set(l.slice(i*PER,i*PER+PER).flatMap(x=>x.q.map(k=>k.split(':')[0])))],
+   x:`${first?'<p class="bk-small bk-hint">Tippe auf einen Spruch, dann klappt die Erklärung auf.</p>':''}<div class="bk-spr">${l.slice(i*PER,i*PER+PER).map(x=>`<details><summary>${esc(x.s)}</summary><p>${x.h?`<i>Hochdeutsch: ${esc(x.h)}</i><br>`:''}<b>${esc(x.m)}</b> ${esc(x.w)}</p></details>`).join('')}</div>`});first=false;}});
+ PAGES.splice(PAGES.findIndex(p=>p.k==='quellen'),0,...out);}
 if(PAGES.length%2)PAGES.push({k:'leer'});
 
 // ---------- kleine Zeichnungen ----------
@@ -222,7 +228,7 @@ function init(){if(inited)return;inited=true;
   v.addEventListener('click',e=>{const t=e.target.closest('[data-bk],[data-bk-go]');if(!t)return;
     if(t.dataset.bkGo!==undefined){go(+t.dataset.bkGo);return;}
     const a=t.dataset.bk;if(a==='prev')step(-1);if(a==='next'||a==='open')step(1);if(a==='toc')go(1);});
-  v.addEventListener('click',e=>{if(e.target.closest('button,a'))return;const pg=e.target.closest('.bk-pg');if(!pg||busy)return;
+  v.addEventListener('click',e=>{if(e.target.closest('button,a,summary'))return;const pg=e.target.closest('.bk-pg');if(!pg||busy)return;
     if(pg.classList.contains('bk-cover'))step(1);});
   let sx=null,sy=0;const bk=$('bkBook');
   bk.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;},{passive:true});
@@ -232,5 +238,5 @@ function init(){if(inited)return;inited=true;
 function show(){if(location.hash!=='#buch')return;init();draw();}
 addEventListener('hashchange',show);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show);else show();
-window.BUCH={go,step,pages:()=>PAGES.length,cur:()=>cur};
+window.BUCH={sprueche:()=>{cur=startOf(6);save();},go,step,pages:()=>PAGES.length,cur:()=>cur};
 })();

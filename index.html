@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612210900">
-<link rel="stylesheet" href="css/buch.css?v=202612210900">
+<link rel="stylesheet" href="css/style.css?v=202612222100">
+<link rel="stylesheet" href="css/buch.css?v=202612222100">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -41,6 +41,7 @@
     <a class="tile" href="#challenge"><div class="pic ch"><div class="nums"><i>1</i><i>2</i><i>3</i><i>4</i><i class="l">… 50</i></div><b>★★★</b></div><div class="txt"><h3>Challenge · 50 Level</h3><p>Feste Blätter vom ersten Sauspiel bis zum Schlusstest. Sammle Sterne und miss dich mit deinen Freunden.</p><p class="mut" style="font-size:14px" id="chTileInfo">Noch nicht begonnen</p><span class="go" style="color:#8a5a00">Zur Challenge →</span></div></a>
     <a class="tile" href="#advent"><div class="pic ad"><div class="gift raute"><span>1</span></div><div class="gift raute"><span>12</span></div><div class="gift raute"><span>24</span></div></div><div class="txt"><h3>Adventskalender</h3><p>24 Türchen, 24 knifflige Blätter – vor allem Wenz, Geier und Soli. Eure Gruppe spielt um den großen Preis.</p><p class="mut" style="font-size:14px" id="adTileInfo"></p><span class="go" style="color:#a3201c">Zum Kalender →</span></div></a>
   </div>
+  <div class="tag" id="tagBox" hidden></div>
   <a class="lpban bk-ban" href="#buch" style="margin:18px 0 0"><span class="lpico bk-mini" aria-hidden="true">S</span><span class="lptx"><b>Das Schafkopf-Buch</b><span>Geschichte, Wortherkunft und Bräuche zum Nachlesen – wie in einem alten Buch zum Durchblättern.</span></span><span class="go">Aufschlagen →</span></a>
   <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut" style="font-size:14px">Wird nur in deinem Browser gespeichert.</span><a class="setlink" href="#einstellungen">⚙ Einstellungen: Spielhilfe, Sprüche, Wissen, Zusatz-Spiele</a></div>
   <div class="panel" style="margin-top:18px"><h2 style="margin-top:0">Auf anderem Gerät weiterspielen</h2><div id="syncBox"></div></div>
@@ -145,7 +146,8 @@
     <div class="panel"><h3>Sprüche</h3>
       <label class="setrow"><input type="checkbox" id="sprOpt"><span><b>Spruch am Spielende</b><small>Nach dem letzten Stich einen von drei Wirtshaus-Sprüchen raushauen. Aus: kein Spruch-Knopf.</small></span></label>
       <label class="setrow sub"><input type="checkbox" id="voiceOpt"><span><b>Sprüche vorlesen</b><small>Bairische Stimme „Rudolf“ (KI, ElevenLabs).</small></span></label>
-      <label class="setrow sub"><input type="checkbox" id="friendsOpt"><span><b>Freunde-Sprüche</b><small>Die persönlichen Sprüche zum Comic-Blatt kommen mit in die Auswahl.</small></span></label></div>
+      <label class="setrow sub"><input type="checkbox" id="friendsOpt"><span><b>Freunde-Sprüche</b><small>Die persönlichen Sprüche zum Comic-Blatt kommen mit in die Auswahl.</small></span></label>
+      <label class="setrow"><input type="checkbox" id="tagOpt"><span><b>Spruch des Tages</b><small>Eine kleine Zeile auf der Startseite. Antippen zeigt Bedeutung und Herkunft.</small></span></label></div>
     <div class="panel"><h3>Wissen nebenbei</h3><p class="mut" style="margin:0 0 6px">Kleine Kärtchen beim Spielen: woher Schafkopf kommt, warum der Eichel-Ober „der Alte“ heißt oder wie man Trümpfe mitzählt.</p><div id="knowOpts" class="row"></div></div>
     <div class="panel"><h3>Zusatz-Spiele im Training</h3><p class="mut" style="margin:0 0 6px">Gilt ab dem nächsten Geben. Erklärt im Lernpfad unter „Zusatz-Spiele“. Am Online-Tisch stellt sie der Gastgeber ein.</p><div class="xgrid" id="setXtra"></div></div>
   </div>
@@ -172,15 +174,16 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612210900"></script>
-<script src="js/cards-comic.js?v=202612210900"></script>
-<script src="js/cards-classic.js?v=202612210900"></script>
-<script src="js/cards-bayern.js?v=202612210900"></script>
-<script src="js/lernpfad.js?v=202612210900"></script>
-<script src="js/knowledge.js?v=202612210900"></script>
-<script src="js/sprueche.js?v=202612210900"></script>
-<script src="js/deck-custom.js?v=202612210900"></script>
-<script src="js/app.js?v=202612210900"></script>
-<script src="js/buch.js?v=202612210900"></script>
+<script src="js/engine.js?v=202612222100"></script>
+<script src="js/cards-comic.js?v=202612222100"></script>
+<script src="js/cards-classic.js?v=202612222100"></script>
+<script src="js/cards-bayern.js?v=202612222100"></script>
+<script src="js/lernpfad.js?v=202612222100"></script>
+<script src="js/knowledge.js?v=202612222100"></script>
+<script src="js/sprueche.js?v=202612222100"></script>
+<script src="js/spruchtag.js?v=202612222100"></script>
+<script src="js/deck-custom.js?v=202612222100"></script>
+<script src="js/app.js?v=202612222100"></script>
+<script src="js/buch.js?v=202612222100"></script>
 </body>
 </html>
