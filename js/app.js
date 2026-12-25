@@ -111,7 +111,10 @@ $('cuLoad').addEventListener('change',async e=>{const f=e.target.files[0];e.targ
 renderDeckViews();
 $('deckSel').addEventListener('click',e=>{const b=e.target.closest('[data-deck]');if(!b)return;DECK=b.dataset.deck;LS.set('sk-deck',DECK);renderDeckViews();if(G)render();if(ON.v)renderOnline();});
 function renderStart(){{const T=lpTotals();$('lpTileInfo').textContent=T.d?`${T.d} von ${LP.length} Level · ${T.s} ★`:'';}const c=totals(resOf(chp)),ck=totals(resOf(chk));$('chTileInfo').textContent=c.d||ck.d?[c.d?`Lang: ${c.d}/50 · ${c.s} ★`:'',ck.d?`Kurz: ${ck.d}/50 · ${ck.s} ★`:''].filter(Boolean).join(' · '):'Noch nicht begonnen';
-  const D=dailyGet(dayNo(today())),sr=dailyStreak();$('dgTileDay').textContent=today().getDate();$('dgTileInfo').textContent=(D?`Heute geschafft ${starsTxt(D.s)}`:'Heute noch offen')+(sr>1?` · ${sr} Tage in Folge`:'');}
+  // Tagesaufgabe ganz oben: Ziel lesen, antippen, losspielen
+  const n=dayNo(today()),D=dailyGet(n),sr=dailyStreak(),z=dailyGoal(dailyGame(n)),V=(DAILY[n]&&DAILY[n].v)||0;
+  $('dgBan').innerHTML=`<a class="dgl" href="#aufgabe"><span class="dgcal raute" aria-hidden="true"><span>${today().getDate()}</span></span><span class="dgx"><small>Tagesaufgabe${n>0?' · '+DAILY_NAMES[dayWd(n)]:''}${sr>1?` · ${sr} Tage in Folge`:''}</small><b>${D?`Heute geschafft <span class="stars">${starsTxt(D.s)}</span>`:z.z}</b></span></a>${D?'<a class="btn" href="#aufgabe">Ansehen</a>':`<button class="btn pri" data-sday="${n}">${dailyCur(n)?'Weiterspielen':V?'Nochmal probieren':'Jetzt spielen'}</button>`}`;}
+$('dgBan').addEventListener('click',e=>{const b=e.target.closest('[data-sday]');if(b)startDaily(+b.dataset.sday);});
 
 /* ---------- Lernpfad ---------- */
 let LERN=LS.get('sk-lern2',{});let LQ=null;if(location.search.includes('lptest')){window.__LQ=()=>LQ;window.__G=()=>G;}
@@ -314,6 +317,10 @@ function newTraining(){clearTimeout(timer);dealer=(dealer+1)%4;const seed=(Date.
   G={mode:'training',seed,hands:deal(mulberry32(seed),LS.get('sk-short',false)),leader:(dealer+1)%4,st:null,dec:[],fb:null,bidding:true,ended:false};G.x=xOn(XTRA)?Object.assign({},XTRA):null;G.au=auNew(G.leader,[0]);if(G.x){G.au.x=G.x;G.au.maxRank=G.x.tout?2.5:2;}toutSel=false;auBotsTraining();}
 let XTRA=Object.assign({bettel:false,fwenz:false,fgeier:false,tout:false,hochzeit:false,lauf:false},LS.get('sk-extra',{})),toutSel=false;
 function xtraHTML(id,X){const on=Object.keys(X_NAMES).filter(k=>X[k]).length;return `<details class="xtra"${on?' open':''}><summary>Zusatz-Spiele (${on?on+' an':'aus'})</summary><div class="xgrid" id="${id}">${Object.keys(X_NAMES).map(k=>`<label class="kopt"><input type="checkbox" data-x="${k}" ${X[k]?'checked':''}> ${X_NAMES[k]}</label>`).join('')}</div><div class="k xmsg" role="status">Häkchen setzen, dann stehen die Spiele bei der Ansage mit zur Auswahl. Erklärt sind sie im Lernpfad unter „Zusatz-Spiele“.</div></details>`;}
+// Blatt aus dem Ansage-Trainer spielen: die übrigen Karten werden zufällig verteilt. Ohne Spiel g geht es mit der Ansage los.
+window.SK_PLAY=(h,g)=>{newTraining();clearTimeout(timer);const n=h.length,r=shuffle([...Array(32).keys()].filter(c=>!h.includes(c)&&(n>6||(c&7)<6)),mulberry32(G.seed));G.hands=[h.slice(),r.slice(0,n),r.slice(n,2*n),r.slice(2*n,3*n)];
+  if(g){G.st=newState(G.hands,Object.assign({},g),G.leader);G.bidding=false;G.kontra={k:0,by:[]};G.knowUsed=[];G.fb=`Dein Blatt aus dem Ansage-Trainer: Du spielst ${gameName(g)}. Viel Erfolg!`;G.fbc='info';}
+  bidSel='';location.hash='#training';if(g){render();step();}else{render();auBotsTraining();}};
 function auBotsTraining(){clearTimeout(timer);const A=G.au;if(!A||A.ph==='done'||A.turn===0)return;
   timer=setTimeout(()=>{const s=A.turn,rnd=location.search.includes('testramsch');
     if(A.ph==='ann')auAnn(A,s,!rnd&&!!botBid(G.hands[s],A.x));else auDecl(A,s,rnd?null:auBot(A,s,G.hands[s]));
@@ -560,10 +567,14 @@ function abrechnung(st,K,me,X){const g=st.game,r=result(st),T=tarif(),base=gameB
   let amt=parts.reduce((a,p)=>a+p[1],0);const tf=g.tout?2:1,f=K?2**K.k:1;const tot=amt*tf*f,pt=onPT(st,me),mine=!soloType(g)?(pt===r.win?tot:-tot):(me===g.player?(r.win?3*tot:-3*tot):(r.win?-tot:tot));
   return `<table class="brk">${parts.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td></tr>`).join('')}${tf>1?`<tr><td>Tout (×2)</td><td>${amt*2}</td></tr>`:''}${f>1?`<tr><td>${KONTRA_TXT[K.k]} (×${f})</td><td>${tot}</td></tr>`:''}<tr><td><b>Für dich${soloType(g)&&me===g.player?` (3 × ${tot})`:''}</b></td><td><b class="${mine>=0?'c-ok':'c-bad'}">${mine>0?'+':''}${mine}</b></td></tr></table><div class="k">Tarif wie am Online-Tisch eingestellt (Sauspiel ${T.sau}, Solo ${T.solo}, Schneider/Schwarz +${T.sch}).</div>`;}
 /* Geführtes Spiel (Lernpfad): vor jeder eigenen Karte steht am Tisch, worauf es ankommt */
+// Vorschlag, den die Bewertung danach auch als richtig zählt (gleiche Durchrechnung wie in userPlay)
+function guideCard(st,L){const n=st.played.length;if(G.gc&&G.gc.st===st&&G.gc.n===n)return G.gc;let b=botChoice(st);
+  if(L.length>1){const ev=evaluate(st,100,(G.seed+n)>>>0),r=rate(ev,b.c);if(r&&r!=='ok')b={c:ev[0].c,why:'Durchgerechnet bringt diese Karte hier am meisten.'};}
+  return G.gc={st,n,c:b.c,why:b.why};}
 function guideTxt(st){const g=st.game,sh=G.show;if(G.ended)return'';
   if(sh&&!sh.peek){const t={cards:sh.cards,winner:sh.w};return `${sh.w===0?'Du bekommst den Stich.':esc(BOTN[sh.w])+' bekommt den Stich.'} ${esc(lpStichWhy(t,g))}`;}
   if(st.turn!==0||G.busy)return st.trick.length?`${esc(BOTN[st.trick[0].s])} ${st.trick[0].s?'spielt':'spielst'} ${cat(st.trick[0].c,g)===4?'Trumpf':SN[cat(st.trick[0].c,g)]} aus. Schau, was die anderen dazugeben.`.replace('Du spielst','Du spielst'):'Gleich geht’s weiter.';
-  const L=legal(st,0),b=botChoice(st);let a;
+  const L=legal(st,0),b=guideCard(st,L);let a;
   if(!st.trick.length)a='Du spielst aus.';else{const lc=cat(st.trick[0].c,g),n=lc===4?'Trumpf':SN[lc],has=st.hands[0].some(c=>cat(c,g)===lc);a=`${n} ist gefragt, ${has?(lc===4?'du musst Trumpf zugeben.':'du musst bedienen.'):'du hast keinen'+(lc===4?' ':' ')+n+' und bist frei.'}`;if(!has&&lc!==4)a=`${n} ist gefragt. Das hast du nicht, also bist du frei.`;if(!has&&lc===4)a='Trumpf ist gefragt. Du hast keinen, also bist du frei.';}
   return L.length===1?`${a} Nur <b>${esc(cardName(L[0]))}</b> geht.`:`${a} ${b.why} <b>Vorschlag: ${esc(cardName(b.c))}</b>`;}
 function headLabel(){if(G.mode==='tag')return `Tagesaufgabe · ${dayTxt(G.key)}`;if(G.mode==='training'&&G.re)return 'Freies Training · Wiederholung';if(G.mode==='training')return 'Freies Training';if(G.mode==='lern')return `Lernpfad · Level ${G.key} · ${G.title}`;if(G.kind==='advent')return `Türchen ${G.key}${G.scored?'':' · Übung ohne Wertung'}`;return `Level ${G.key}${G.kind==='chk'?' kurz':''} · ${G.title}${G.scored?'':' · Übung ohne Wertung'}`;}
@@ -773,7 +784,7 @@ function renderTag(){const b=$('tagBox');b.hidden=!tagPref;if(!tagPref)return;
   b.innerHTML=`<button class="tag-l" id="tagBtn" aria-expanded="${tagOpen}" aria-controls="tagMore"><span class="tag-k">${tagShift?'Noch ein Spruch':'Spruch des Tages'}</span><span class="tag-s">„${esc(x.s)}“</span><span class="tag-v" aria-hidden="true"></span></button>
   <div class="tag-m" id="tagMore" ${tagOpen?'':'hidden'}>${x.h?`<p class="tag-h">Hochdeutsch: ${esc(x.h)}</p>`:''}<p><b>${esc(x.m)}</b> ${esc(x.w)}</p><p class="tag-q">Quelle: ${tagSrc(x.q)}</p><div class="tag-b"><button class="btn" id="tagNext">Noch einer</button><a href="#buch" id="tagAll">Alle Sprüche im Buch</a></div></div>`;}
 /* Schmale Bildschirme: direkt unter die Begrüßung, sonst wäre die Zeile erst nach allen Kacheln zu sehen. */
-{const narrow=matchMedia('(max-width:1000px)'),place=()=>{const v=$('v-start');if(narrow.matches)v.querySelector('.ptitle').after($('tagBox'));else v.querySelector('.tiles').after($('tagBox'));$('tagBox').classList.toggle('top',narrow.matches);};
+{const narrow=matchMedia('(max-width:1000px)'),place=()=>{const v=$('v-start');if(narrow.matches)$('dgBan').after($('tagBox'));else v.querySelector('.tiles').after($('tagBox'));$('tagBox').classList.toggle('top',narrow.matches);};
  place();narrow.addEventListener('change',place);}
 $('tagBox').addEventListener('click',e=>{
   if(e.target.closest('#tagBtn')){tagOpen=!tagOpen;renderTag();$('tagBtn').focus({preventScroll:true});}
