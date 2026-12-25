@@ -27,6 +27,8 @@ function choose(v){A.pick=v;A.sau='';A.R=null;paint();const a=A;analyse(a.h,R=>{
 function bidBtns(){const cl=callable(A.h),b=(k,t,dis)=>`<button class="btn" data-ub="${k}" ${dis?'disabled':''}>${t}</button>`,ico=s=>{const y=window.SK_DECK.sym(s);return `<svg class="sico" viewBox="0 0 24 24" aria-hidden="true"${y.col?` style="color:${y.col}"`:''}><use href="#${y.id}"/></svg>`;};
   if(A.sau){const so=A.sau==='solo';return `<div class="k">${so?'Welche Farbe ist Trumpf?':'Welche Sau rufst du?'}</div><div class="ubb">${(so?[0,1,2,3]:cl).map(s=>b(`g-${so?'solo':'sau'}-${s}`,ico(s)+SN[s]+(so?'':'-Sau'))).join('')}</div><button class="btn" data-ub="back">‹ Andere Spielart</button>`;}
   return `<div class="k">Was sagst du an?</div><div class="ubb">${b('weiter','Weiter')}${b('sau','Sauspiel ›',!cl.length)}${b('g-wenz','Wenz')}${b('g-geier','Geier')}${b('solo','Solo ›')}</div>`;}
+// Womit „Dieses Blatt spielen“ startet: die eigene Ansage, wenn sie taugt, sonst das beste Spiel, sonst die normale Ansage
+const playG=()=>{const b=best(A.R);return A.pick&&A.j!=='bad'?A.pick:b?b.g:null;};
 function resHTML(){const R=A.R,b=best(R),p=A.pick,J={ok:['good','c-ok','✓ Passt!'],near:['ok','c-near','Knapp daneben.'],bad:['bad','c-bad','✗ Lieber nicht.']}[A.j];
   const rec=b?`Am meisten bringt <b>${gameName(b.g)}</b>: Das gewinnst du in etwa ${Math.round(b.w*100)} von 100 Fällen.`:'Mit diesem Blatt gewinnst du kein Spiel öfter, als du es verlierst. <b>„Weiter“</b> ist vernünftig.';
   // je Spielart nur das Beste zeigen
@@ -39,7 +41,7 @@ function ansHTML(){let h=`<div class="row ubt"><button class="btn ${A.own?'':'pr
   if(A.own&&!A.done){h+=`<p class="mut" style="margin:0">Tipp die ${N} Karten an, die du auf der Hand hast. <b>${A.h.length} von ${N}</b></p><div class="ubgrid ${short?'k':''}">${[0,1,2,3].map(s=>[0,1,2,3,4,5,6,7].filter(r=>!short||r<6).map(r=>{const c=s*8+r,on=A.h.includes(c);return card(c,on?'on':'',`data-uc="${c}" aria-pressed="${on}"`);}).join('')).join('')}</div>
     <div class="row"><button class="btn pri" data-ub="calc" ${A.h.length===N?'':'disabled'}>Was soll ich spielen?</button><button class="btn" data-ub="clr" ${A.h.length?'':'disabled'}>Leeren</button></div>`;return h;}
   h+=`<div class="ubhand">${A.h.map(c=>card(c)).join('')}</div>`;
-  if(A.R)h+=resHTML()+`<div class="row"><button class="btn pri" data-ub="${A.own?'edit':'rnd'}">${A.own?'Anderes Blatt eingeben':'Nächstes Blatt'}</button></div>`;
+  if(A.R)h+=resHTML()+`<div class="row"><button class="btn" data-ub="play">${playG()?`Dieses Blatt spielen (${gameName(playG())})`:'Dieses Blatt spielen'}</button><button class="btn pri" data-ub="${A.own?'edit':'rnd'}">${A.own?'Anderes Blatt eingeben':'Nächstes Blatt'}</button></div>`;
   else if(A.pick!==undefined||A.own)h+='<div class="coach" role="status">Ich rechne kurz …</div>';else h+=bidBtns();
   if(!A.own&&S.an)h+=`<p class="k">Bisher ${S.aok} von ${S.an} Ansagen gut getroffen.</p>`;return h;}
 
@@ -66,6 +68,7 @@ function click(e){const uc=e.target.closest('[data-uc]');if(uc){const c=+uc.data
   else if(k==='calc'){A.done=true;A.h=sortHand(A.h,SAUG);choose(null);return;}
   else if(k==='sau'||k==='solo')A.sau=k;else if(k==='back')A.sau='';else if(k==='weiter'){choose(null);return;}
   else if(k.startsWith('g-')){const[,t,s]=k.split('-');choose(t==='sau'?{type:'sau',trump:2,called:+s,player:0}:t==='solo'?{type:'solo',trump:+s,player:0}:{type:t,trump:-1,player:0});return;}
+  else if(k==='play'){window.SK_PLAY(A.h,playG());return;}
   else if(k==='zgo'){zStart();return;}
   else if(k==='zsh'){const t=`Ich habe beim Schafkopf-Trainer in ${ZT} Sekunden ${Z.ok} ${Z.ok===1?'Stich':'Stiche'} richtig gezählt. Schaffst du mehr?`,u=location.origin+location.pathname+'#lernen',m=el.querySelector('#ubMsg');
     if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({text:t,url:u}).catch(()=>{});else navigator.clipboard.writeText(t+' '+u).then(()=>{m.textContent='Kopiert. Jetzt in die Gruppe einfügen.';},()=>{m.textContent='Kopieren ging nicht.';});return;}
