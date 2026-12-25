@@ -18,26 +18,26 @@ function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.bayern).card(c);}
 window.SK_DECK={card:c=>deckCard(c),name:()=>DECK,sym:i=>DECK==='comic'?{id:'p'+i,col:SUITCOL[i]}:{id:'bp'+i,col:''}};
 function cardHTML(c,cls,tag,deck){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${deckCard(c,deck)}</${tag}>`;}
 /* ---------- Routing ---------- */
-const VIEWS=['start','lernen','training','challenge','advent','aufgabe','punkte','statistik','online','rangliste','regeln','buch','einstellungen','datenschutz','spiel'];
+const VIEWS=['start','lernen','training','challenge','advent','aufgabe','punkte','statistik','online','rangliste','regeln','buch','schueler','einstellungen','datenschutz','spiel'];
 function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))v='start';
   if(v==='training'){if(!G||G.mode!=='training')newTraining();v='spiel';}
   if(v==='spiel'&&!G)v='start';
   document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   const nv=v==='spiel'?(G.mode==='training'?'training':G.kind==='chk'?'challenge':G.kind):v;
-  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));$('bMore').classList.toggle('on',['rangliste','statistik','punkte','regeln','buch'].includes(nv));$('bSet').classList.toggle('on',v==='einstellungen');
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));$('bMore').classList.toggle('on',['rangliste','statistik','punkte','regeln','buch','schueler'].includes(nv));$('bSet').classList.toggle('on',v==='einstellungen');
   {const nav=document.querySelector('.nav'),a=nav&&nav.querySelector('a.on');if(a&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=a.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-a.offsetWidth)/2;}
-  if(v==='start'){renderStart();tagOpen=false;tagShift=0;renderTag();}if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='aufgabe')renderDaily();if(v==='statistik')renderStats();if(v==='punkte'&&window.PZ)PZ.render();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();if(v==='einstellungen')renderSettings();window.scrollTo(0,0);TF=null;BB.on=false;bidbarFit();}
+  if(v==='start'){renderStart();tagOpen=false;tagShift=0;renderTag();}if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='aufgabe')renderDaily();if(v==='statistik')renderStats();if(v==='punkte'&&window.PZ)PZ.render();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();if(v==='einstellungen')renderSettings();if(v==='schueler')window.SCHULE.render();window.scrollTo(0,0);TF=null;BB.on=false;bidbarFit();}
 addEventListener('hashchange',route);
 /* Menü-Blatt: alle Seiten auf einen Blick. Öffnet sich über „Mehr“ oben und über ☰ am Spieltisch. */
 const MENU=[['Spielen',[['training','🃏','Training'],['aufgabe','📅','Tagesaufgabe'],['challenge','⭐','Challenge'],['online','👥','Online-Tisch']]],
-  ['Lernen',[['lernen','🎓','Lernpfad'],['regeln','📋','Regeln'],['buch','📖','Buch']]],
+  ['Lernen',[['lernen','🎓','Lernpfad'],['regeln','📋','Regeln'],['buch','📖','Buch'],['schueler','🎒','Für Schüler']]],
   ['Rundherum',[['rangliste','🏆','Rangliste'],['statistik','📊','Statistik'],['punkte','✎','Punkteschreiber'],['einstellungen','⚙','Einstellungen'],['datenschutz','🔒','Datenschutz']]]];
 let menuFrom=null;
 function menuOpen(b){const m=$('menu');menuFrom=b||null;const v=(document.querySelector('.view.on')||{id:''}).id.slice(2),cur=v==='spiel'&&G?(G.mode==='training'?'training':G.kind==='chk'?'challenge':G.kind):v;
   m.innerHTML=`<div class="mnbox" role="dialog" aria-modal="true" aria-label="Menü"><div class="mnhd"><a class="btn" href="#start">⌂ Startseite</a><button class="btn" data-mx>✕ Schließen</button></div>${MENU.map(([t,l])=>`<div class="k">${t}</div><div class="mngrid">${l.map(([h,i,n])=>`<a href="#${h}" class="${h===cur?'on':''}"><i aria-hidden="true">${i}</i>${n}</a>`).join('')}</div>`).join('')}</div>`;
   m.hidden=false;document.body.classList.add('mnon');m.querySelector('[data-mx]').focus({preventScroll:true});}
 function menuClose(){const m=$('menu');if(m.hidden)return;m.hidden=true;document.body.classList.remove('mnon');if(menuFrom&&menuFrom.isConnected)menuFrom.focus({preventScroll:true});}
-$('menu').addEventListener('click',e=>{const a=e.target.closest('a');if(a||e.target.id==='menu'||e.target.closest('[data-mx]')){menuClose();if(a){DW.open=false;window.scrollTo(0,0);}}});
+$('menu').addEventListener('click',e=>{const a=e.target.closest('a');if(a||e.target.id==='menu'||e.target.closest('[data-mx]')){menuClose();if(a){if(a.hash==='#schueler'){window.SCHULE.home();if(location.hash===a.hash)window.SCHULE.render();}DW.open=false;window.scrollTo(0,0);}}});
 addEventListener('keydown',e=>{if(e.key==='Escape')menuClose();});addEventListener('hashchange',menuClose);
 $('bMore').addEventListener('click',e=>menuOpen(e.currentTarget));
 /* Tipp auf „Lernpfad“ oben, während ein Level offen ist: zurück zur Karte */
@@ -812,6 +812,11 @@ $('btOpts').addEventListener('click',e=>{const b=e.target.closest('[data-bt]');i
 function renderSettings(){renderBots();$('hlOpt').checked=HL;$('trnOpt').checked=TRN;$('sprOpt').checked=sprPref;$('voiceOpt').checked=voicePref;$('friendsOpt').checked=friendsPref;$('tagOpt').checked=tagPref;setDeps();renderSize();renderSpeed();
   $('knowOpts').innerHTML=knowOptsHTML();$('setXtra').innerHTML=Object.keys(X_NAMES).map(k=>`<label class="kopt"><input type="checkbox" data-x="${k}" ${XTRA[k]?'checked':''}> ${X_NAMES[k]}</label>`).join('');}
 $('setXtra').addEventListener('change',e=>{const k=e.target.dataset.x;if(!k)return;XTRA[k]=e.target.checked;LS.set('sk-extra',XTRA);xtraNow();});
+/* Brücke für den Bereich „Für Schüler“ (js/schule.js): Einstellungen lesen und setzen, Lernstand abfragen */
+window.SK_SET={get:()=>({hl:HL,trn:TRN,bot:botLv,speed,know:Object.assign({},KNOWP),deck:DECK,friends:friendsPref}),
+  set(o){if('hl' in o){HL=!!o.hl;LS.set('sk-hl',HL);}if('trn' in o){TRN=!!o.trn;LS.set('sk-trn',TRN);}if(BOT_LEVELS[o.bot]){botLv=o.bot;LS.set('sk-bot',botLv);}if(SPEED[o.speed]){speed=o.speed;LS.set('sk-speed',speed);}
+    if(o.know){KNOWP=Object.assign({g:false,s:false,m:false},o.know);LS.set('sk-know',KNOWP);}if('friends' in o){friendsPref=!!o.friends;LS.set('sk-spr-friends',friendsPref);}if(DECKS[o.deck]&&o.deck!==DECK){DECK=o.deck;LS.set('sk-deck',DECK);renderDeckViews();}renderSettings();},
+  stand:()=>({lern:lpDone(LP_FINAL),done:lpTotals().d,final:LP_FINAL,wins:Object.values(STATS.n).reduce((a,x)=>a+x[1],0)})};
 /* Beste Gerätestimme: natürliche/neuronale deutsche Stimmen zuerst, österreichisch (näher am Bairischen) leicht bevorzugt. */
 let bestVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices().filter(v=>/^de\b|^de[-_]/i.test(v.lang));if(!vs.length)return;
