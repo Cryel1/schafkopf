@@ -27,10 +27,20 @@ Adventskalender, Challenge und gespeicherte Spielstände unverändert funktionie
 - [x] **7. Anfänger-Lernpfad** als Level-Karte, von null bis „spielfähig“. Umbau 18.12. nach Jasons Feedback: 24 Level, 6 Stationen (Stube→Festzelt), Erklärfolien, Stich per Karte, erst ausgegraut spielen, dann ohne.
 - [x] **8. Installierbare App (PWA):** Manifest, Service Worker, offline spielbar.
 
+## 26.12.2026: Neue Funktionen
+
+- Ansage in zwei Schritten (`bidButtons`, `bidSel`), Runde wiederholen (`replayFrom`, nur Training), Trümpfe-Übersicht (`goneHTML`),
+  Tagesaufgabe (`#aufgabe`, `dailyGame` in engine.js: `DAILY_KINDS` und Salz `sk-tag` nicht ändern, sonst wechseln die Blätter),
+  Statistik (`#statistik`), Punkteschreiber (`#punkte`, `js/punkte.js`), Reaktionen am Online-Tisch (`REAKT`), Bot-Stärken (`botPlayLv`).
+- Adventskalender: aus Menü und Startseite genommen, Ansicht `#advent`, Blätter und Ergebnisse (`sk-prog`) bleiben. Für nächstes Jahr:
+  `YEAR`/`SALT` prüfen (SALT gilt auch für Challenge und Lernpfad, dort nicht ändern) und die Links in index.html wieder einblenden.
+
 ## Testen
 
 ```
-node tests/e2e.cjs .            # Playwright muss installiert sein
+node tests/e2e.cjs .            # Playwright muss installiert sein, ca. 7 Min
+node tests/handy.cjs .          # Handy-Ansichten, ca. 2 Min
+node tests/neu.cjs              # Funktionen vom 26.12., ca. 30 s
 ```
 
 Der Test spielt Training (alle Spielarten), Adventskalender 1–3, Challenge 1 und eine

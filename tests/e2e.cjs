@@ -12,6 +12,7 @@ const server=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')
 const FAST=`(()=>{const st=window.setTimeout.bind(window);window.setTimeout=(f,d,...a)=>st(f,Math.min(d||0,2000)/8,...a);})();`;
 const res={errors:[],checks:[],games:{}};
 const ok=(name,cond,info)=>{res.checks.push({name,ok:!!cond,info});if(!cond)console.log('FEHLER:',name,info||'');};
+const bidSel=v=>v.endsWith('*')?`[data-bsel="${v.slice(0,-1)}"]`:`[data-bid="${v}"]`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function newPage(browser,mobile,store){
   const ctx=await browser.newContext(mobile?{...devices['iPhone 12']}:{viewport:{width:1280,height:850}});
@@ -27,7 +28,7 @@ async function noOverflow(page,tag,where){const o=await page.evaluate(()=>docume
 async function playGame(page,bidPolicy,maxSteps=600){
   for(let i=0;i<maxSteps;i++){
     const s=await page.evaluate(()=>{const side=document.getElementById('g-side');
-      const bids=[...side.querySelectorAll('[data-bid]')].map(b=>b.dataset.bid);
+      const bids=[...side.querySelectorAll('[data-bsel]:not([data-bsel=""]):not([disabled])')].map(b=>b.dataset.bsel+'*').concat([...side.querySelectorAll('[data-bid]')].map(b=>b.dataset.bid));
       const ann=[...side.querySelectorAll('[data-ann]')].map(b=>b.dataset.ann);
       const ok=[...document.querySelectorAll('#g-hand .card.ok')].map(b=>b.dataset.c);
       const ended=/Auswertung: \d+ von \d+/.test(side.innerText);
@@ -35,12 +36,12 @@ async function playGame(page,bidPolicy,maxSteps=600){
     if(s.ended)return s.side;
     const clk=sel=>page.evaluate(sel=>{const e=document.querySelector(sel);if(e)e.click();},sel);
     if(s.ann.length){await clk(`#g-side [data-ann="${bidPolicy(s.ann,'ann')}"]`);await sleep(30);continue;}
-    if(s.bids.length){await clk(`#g-side [data-bid="${bidPolicy(s.bids,'bid')}"]`);await sleep(30);continue;}
+    if(s.bids.length){await clk('#g-side '+bidSel(bidPolicy(s.bids,'bid')));await sleep(30);continue;}
     if(s.ok.length){await clk(`#g-hand .card[data-c="${s.ok[0]}"]`);await sleep(20);continue;}
     await sleep(40);}
   throw new Error('Spiel endet nicht');}
 async function views(page,tag){
-  for(const v of ['start','training','challenge','advent','online','rangliste','regeln','buch']){
+  for(const v of ['start','training','challenge','advent','aufgabe','punkte','statistik','online','rangliste','regeln','buch']){
     await page.goto(`${BASE}#${v}`);await sleep(150);
     ok(`${tag}: Ansicht ${v} sichtbar`,await page.evaluate(v=>document.getElementById('v-'+(v==='training'?'spiel':v))?.classList.contains('on')||document.getElementById('v-'+v)?.classList.contains('on'),v));
     await noOverflow(page,tag,v);}}
@@ -193,13 +194,13 @@ async function knowTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' W
     await page.goto(`${BASE}#training`);await sleep(150);await page.evaluate(()=>{const b=document.getElementById('bNew');if(b)b.click();});await sleep(100);
     for(let j=0;j<600;j++){
       const s=await page.evaluate(()=>{const side=document.getElementById('g-side'),k=side.querySelector('.know b');
-        return {k:k?k.textContent:'',ann:[...side.querySelectorAll('[data-ann]')].map(b=>b.dataset.ann),bids:[...side.querySelectorAll('[data-bid]')].map(b=>b.dataset.bid),
+        return {k:k?k.textContent:'',ann:[...side.querySelectorAll('[data-ann]')].map(b=>b.dataset.ann),bids:[...side.querySelectorAll('[data-bsel]:not([data-bsel=""]):not([disabled])')].map(b=>b.dataset.bsel+'*').concat([...side.querySelectorAll('[data-bid]')].map(b=>b.dataset.bid)),
           ok:[...document.querySelectorAll('#g-hand .card.ok')].map(b=>b.dataset.c),ended:/Auswertung: \d+ von \d+/.test(side.innerText)};});
       if(s.k)seen.add(s.k);
       if(s.k&&!closed&&j>20){await page.evaluate(()=>document.getElementById('bKnowX').click());closed=await page.evaluate(()=>!document.querySelector('.know'));}
       if(s.ended){if(i===0)await page.screenshot({path:`/tmp/shot-${tag.replace(' ','-')}.png`,fullPage:true});break;}
       const clk=sel=>page.evaluate(sel=>{const e=document.querySelector(sel);if(e)e.click();},sel);
-      if(s.ann.length){await clk('#g-side [data-ann="play"]');}else if(s.bids.length){await clk(`#g-side [data-bid="${s.bids.find(b=>b.startsWith('sau'))||s.bids.find(b=>b!=='pass')}"]`);}
+      if(s.ann.length){await clk('#g-side [data-ann="play"]');}else if(s.bids.length){await clk('#g-side '+bidSel(s.bids.find(b=>b.startsWith('sau'))||s.bids.find(b=>b!=='pass')));}
       else if(s.ok.length)await clk(`#g-hand .card[data-c="${s.ok[0]}"]`);
       await sleep(25);}
     await noOverflow(page,tag,'Spielende');}
@@ -267,7 +268,7 @@ let BASE;
     for(let i=0;i<pol.length;i++){
       await page.goto(`${BASE}#training`);await sleep(150);
       {await page.evaluate(()=>{const b=document.getElementById('bNew');if(b)b.click();});await sleep(100);}
-      await page.waitForSelector('#g-side [data-bid],#g-side [data-ann]',{timeout:8000});
+      await page.waitForSelector('#g-side [data-bid],#g-side [data-bsel],#g-side [data-ann]',{timeout:8000});
       const end=await playGame(page,(b,k)=>{if(k==='ann')return b.includes(pol[i]==='pass'?'pass':'play')?(pol[i]==='pass'?'pass':'play'):b[0];const m=b.find(x=>x.startsWith(pol[i]));return m||(b.includes('pass')?'pass':b[0]);});
       ok(`${tag}: Training ${pol[i]} durchgespielt`,end.length>0);
       if(i===0)ok(`${tag}: Wissenskarten standardmäßig aus`,await page.evaluate(()=>!document.querySelector('.know')&&![...document.querySelectorAll('[data-know]')].some(x=>x.checked)));
@@ -289,7 +290,7 @@ let BASE;
     // Freunde-Schalter: Spiele, bis der letzte Stich dir gehört, dann muss ein Freunde-Spruch dabei sein
     {await page.evaluate(()=>{const c=document.getElementById('friendsOpt');c.checked=true;c.dispatchEvent(new Event('change'));});
      let seen=null;for(let i=0;i<30&&!seen;i++){await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
-       await page.waitForSelector('#g-side [data-bid],#g-side [data-ann]',{timeout:8000});await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);
+       await page.waitForSelector('#g-side [data-bid],#g-side [data-bsel],#g-side [data-ann]',{timeout:8000});await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);
        await page.evaluate(()=>document.getElementById('bSpruch').click());await sleep(60);
        const t=await page.evaluate(()=>document.getElementById('sprWahl').innerText);if(/Jason|Linus|Nützel|Weggeradtket/.test(t))seen=t;await page.evaluate(()=>document.querySelector('#sprWahl .sw-no').click());}
      ok(`${tag}: mit Schalter Freunde-Spruch in der Auswahl`,seen&&/Jason|Linus|Nützel|Weggeradtket/.test(seen),seen);
@@ -302,7 +303,7 @@ let BASE;
      await page.click('#sprOpt');
      ok(`${tag}: Spruch aus -> Vorlesen/Freunde ausgegraut`,await page.evaluate(()=>document.getElementById('voiceOpt').disabled&&document.getElementById('friendsOpt').disabled));
      await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
-     await page.waitForSelector('#g-side [data-bid],#g-side [data-ann]',{timeout:8000});await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);
+     await page.waitForSelector('#g-side [data-bid],#g-side [data-bsel],#g-side [data-ann]',{timeout:8000});await playGame(page,(b)=>b.includes('pass')?'pass':b[0]);
      ok(`${tag}: Spruch aus -> kein Spruch-Knopf`,await page.evaluate(()=>!document.getElementById('bSpruch')));
      await page.goto(`${BASE}#einstellungen`);await sleep(100);await page.click('#sprOpt');
      ok(`${tag}: Spruch wieder an gespeichert`,await page.evaluate(()=>JSON.parse(localStorage.getItem('sk-spr'))===true));}
@@ -340,10 +341,10 @@ let BASE;
     let done=false;
     for(let i=0;i<900&&!done;i++){
       for(const p of [h,g]){
-        const s=await p.evaluate(()=>{const r=document.getElementById('o-room');return{bids:[...r.querySelectorAll('[data-bid]')].map(b=>b.dataset.bid),ann:[...r.querySelectorAll('[data-ann]')].map(b=>b.dataset.ann),ok:[...r.querySelectorAll('#o-hand .card.ok')].map(b=>b.dataset.c),end:!!r.querySelector('#oStart')&&/Gewonnen|Verloren|weiter|Ramsch/i.test(r.innerText)&&!r.querySelectorAll('#o-hand .card').length,txt:r.innerText};});
+        const s=await p.evaluate(()=>{const r=document.getElementById('o-room');return{bids:[...r.querySelectorAll('[data-bsel]:not([data-bsel=""]):not([disabled])')].map(b=>b.dataset.bsel+'*').concat([...r.querySelectorAll('[data-bid]')].map(b=>b.dataset.bid)),ann:[...r.querySelectorAll('[data-ann]')].map(b=>b.dataset.ann),ok:[...r.querySelectorAll('#o-hand .card.ok')].map(b=>b.dataset.c),end:!!r.querySelector('#oStart')&&/Gewonnen|Verloren|weiter|Ramsch/i.test(r.innerText)&&!r.querySelectorAll('#o-hand .card').length,txt:r.innerText};});
         if(s.end){done=true;res.games.online=s.txt.replace(/\s+/g,' ').slice(0,300);break;}
         if(s.ann.length){await p.click(`#o-room [data-ann="${s.ann.includes('play')&&p===h?'play':'pass'}"]`);continue;}
-        if(s.bids.length){await p.click(`#o-room [data-bid="${p===h?(s.bids.find(b=>b.startsWith('sau'))||(s.bids.includes('pass')?'pass':s.bids[0])):(s.bids.includes('pass')?'pass':s.bids[0])}"]`);continue;}
+        if(s.bids.length){await p.click('#o-room '+bidSel(p===h?(s.bids.find(b=>b.startsWith('sau'))||(s.bids.includes('pass')?'pass':s.bids[0])):(s.bids.includes('pass')?'pass':s.bids[0])));continue;}
         if(s.ok.length)await p.click(`#o-hand .card[data-c="${s.ok[0]}"]`);
       }
       await sleep(30);}
