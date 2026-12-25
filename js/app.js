@@ -362,15 +362,41 @@ function render(){
   $('g-side').innerHTML=sideHTML();bidbarFit();}
 // Ansage-Leiste: am Handy (Hochformat) unten fest, Tisch wird so flach, dass Tisch + Karten + Leiste ohne Scrollen passen.
 var BB={on:false,h:0};
-function bidbarFit(){const eb=[...document.querySelectorAll('.endbar')].find(b=>b.getClientRects().length),ebF=!!eb&&getComputedStyle(eb).position==='fixed';
+function bidbarFit(){handFit();sideFit();const eb=[...document.querySelectorAll('.endbar')].find(b=>b.getClientRects().length),ebF=!!eb&&getComputedStyle(eb).position==='fixed';
   document.body.classList.toggle('ebon',ebF);
   const bar=[...document.querySelectorAll('.bidbar')].find(b=>b.getClientRects().length),fixed=!!bar&&getComputedStyle(bar).position==='fixed',land=matchMedia('(orientation:landscape) and (max-height:520px)').matches,R=document.documentElement;
   document.body.classList.toggle('bbon',fixed);
   if(!fixed){R.style.removeProperty('--tblh');document.body.style.paddingBottom=ebF?eb.offsetHeight+'px':'';BB={on:false,h:0};if(land)tableFocus();return;}
   BB.h=Math.max(BB.h,bar.offsetHeight);const g=bar.closest('.game'),hand=g&&g.querySelector('.hand');if(!g||!hand)return;
+  const minT=BB.h>innerHeight*.4?110:150;handFit(innerHeight-BB.h-minT-12);// Tisch mind. 110–150 px: bei hoher Ansage-Leiste werden die Karten etwas kleiner
   document.body.style.paddingBottom=BB.h+'px';
-  R.style.setProperty('--tblh',Math.max(150,Math.min(400,innerHeight-BB.h-hand.offsetHeight-12))+'px');
+  R.style.setProperty('--tblh',Math.max(minT,Math.min(400,innerHeight-BB.h-hand.offsetHeight-12))+'px');
   if(!BB.on){BB.on=true;requestAnimationFrame(()=>{const t=g.getBoundingClientRect().top+scrollY-6;window.scrollTo({top:Math.max(0,t)});});}}
+// Handkarten am Handy. Hochformat: zwei Reihen ohne Überlappung (maxH = Platz für die Hand). Querformat: großer Fächer, unten angeschnitten.
+const LANDQ='(orientation:landscape) and (max-height:520px)',TWOQ='(orientation:portrait) and (max-width:620px)';
+function handFit(maxH){const hand=[...document.querySelectorAll('.game .hand')].find(h=>h.getClientRects().length);if(!hand)return;
+  const c=[...hand.children],n=c.length,S=hand.style,g=hand.closest('.game');
+  if(matchMedia(TWOQ).matches){const cols=n>8?5:n>4?Math.ceil(n/2):Math.max(n,1),rows=n>4?2:1,W=hand.clientWidth,q=Math.floor((W-5*Math.max(3,cols-1))/Math.max(4,cols));
+    const w=maxH?Math.max(48,Math.min(q,Math.floor(((maxH-14-5*(rows-1))/rows)/1.5))):q;
+    S.setProperty('--hw',w+'px');S.setProperty('--hp',Math.max(0,Math.floor((W-cols*w-5*(cols-1))/2)-1)+'px');}
+  else if(matchMedia(LANDQ).matches){const H=innerHeight,span=g.clientWidth-250,w=Math.round(Math.min(140,H*.37,span/3.6)),hh=Math.round(w*.98),free=H-hh-46;
+    S.setProperty('--hw',w+'px');S.setProperty('--hs',Math.min((span-w)/Math.max(1,n-1),w*.62).toFixed(1)+'px');
+    g.style.setProperty('--gh',H+'px');g.style.setProperty('--hh',hh+'px');g.style.setProperty('--sw',Math.round(Math.min(96,free*.44))+'px');g.style.setProperty('--sy',Math.round(46+free*.42)+'px');
+    c.forEach((e,i)=>e.style.setProperty('--t',i-(n-1)/2));}}
+// Querformat: Tisch füllt den Bildschirm. Knöpfe liegen auf dem Tisch, alles andere (Erklärung, Auswertung, Einstellungen) in einer Klappe rechts.
+const DW={open:false,end:false};
+function sideFit(){const side=[...document.querySelectorAll('.game .side')].find(x=>x.getClientRects().length);if(!side||!matchMedia(LANDQ).matches)return;
+  let d=side.querySelector('.drawer');
+  if(!d){d=document.createElement('div');d.className='drawer';const end=!!side.querySelector('.endbar'),row=side.querySelector('#bLast,#oLast');if(row)row.parentElement.classList.add('tact');
+    [...side.childNodes].forEach(x=>{if(x.nodeType!==1||!x.matches('.bidbar,.kbtn,.tact'))d.append(x);});
+    const X=document.createElement('button');X.className='btn dwx';X.dataset.dw='0';X.textContent='✕ Schließen';d.prepend(X);side.append(d);const tb=side.querySelector('.bidbar .bbtip');if(tb)side.append(tb);
+    const b=document.createElement('button');b.dataset.dw='1';const co=d.querySelector('.coach'),v=co&&co.querySelector('.c-ok,.c-near,.c-bad'),k=side.id==='g-side'&&!end&&!side.querySelector('.bidbar');
+    b.className='btn dwb'+(k&&v?(v.matches('.c-ok')?' good':v.matches('.c-near')?' ok':' bad'):'');
+    b.innerHTML=end?'Ergebnis':d.querySelector('.know')?'Wissenskarte':k&&v?`${v.matches('.c-ok')?'✓ Gut':v.matches('.c-near')?'Knapp':'✗ Kostet'}<small>Warum?</small>`:k&&G&&G.tip?'Tipp<small>Warum?</small>':k?'Erklärung':'Mehr';side.append(b);
+    if(end&&!DW.end)DW.open=true;if(!end&&DW.end)DW.open=false;DW.end=end;}
+  side.classList.toggle('dwopen',DW.open);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dw]');if(b)DW.open=b.dataset.dw==='1';else if(DW.open&&e.target.closest('.game .tbl'))DW.open=false;else return;sideFit();});
+addEventListener('hashchange',()=>{DW.open=DW.end=false;});
 // Querformat am Handy: einmal pro Spielansicht direkt an den Tisch scrollen (Kopfleiste bleibt oben erreichbar).
 var TF=null;function tableFocus(){const g=[...document.querySelectorAll('.game')].find(x=>x.getClientRects().length);if(!g||TF===g)return;TF=g;requestAnimationFrame(()=>window.scrollTo({top:g.getBoundingClientRect().top+scrollY}));}
 addEventListener('resize',()=>{BB.h=0;TF=null;BB.on=false;bidbarFit();});

@@ -423,3 +423,51 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
 .tag-h{font-style:italic;color:#e9dcc4}.tag-q{font-size:13px;color:#d9c9ad}.tag-m a{color:#f0c65a}
 .tag-b{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}.tag-b a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:560px){.tag-l{flex-wrap:wrap;position:relative;padding-right:40px}.tag-k{width:100%;font-size:14px}.tag-v{position:absolute;right:14px;top:calc(50% - 7px)}}
+/* Größere Handkarten am Handy (25.12.): hochkant zwei Reihen, quer Vollbild-Tisch mit Fächer. Maße kommen aus handFit() in app.js */
+.drawer{display:contents}.dwx,.dwb{display:none}
+@media (orientation:portrait) and (max-width:620px){
+  .game .hand{flex-wrap:wrap;gap:5px;min-height:0;padding:10px var(--hp,0px) 4px}
+  .game .hand .card,.game .hand .card:first-child{width:var(--hw,22vw);margin-left:0;flex:none}
+  .game .tbl{height:clamp(300px,calc(100vh - 75vw - 110px),400px)}
+  .game .seat.s2{flex-direction:row;gap:6px}.game .seat.s2 .badge em{display:inline;margin-left:6px}
+  .bbon .game .seat.s0{right:auto;left:50%;transform:translateX(-50%);bottom:10px}.bbon .game .seat.s0 .badge em{display:inline;margin-left:6px}
+  .bbon .game .hand{padding-top:8px}
+  .bbon .game .badge em.r{max-width:76px;overflow:hidden;text-overflow:ellipsis}.bbon .game .seat.s2 .badge em.r{max-width:84px;display:inline-block;vertical-align:bottom}
+  .game .side:not(:has(.endbar))>.coach{order:-1}
+}
+@media (orientation:landscape) and (max-height:520px){
+  #v-spiel .wrap,#v-online .wrap:has(.game){padding:0;max-width:none}
+  .game{display:block;position:relative;height:var(--gh,100vh);overflow:hidden}
+  .game .tbl{height:var(--gh,100vh);min-height:0;border-radius:0}
+  .game .hand{position:absolute;left:0;right:0;bottom:0;height:var(--hh);padding:0;z-index:3;pointer-events:none}
+  .game .hand .card,.game .hand .card:first-child{pointer-events:auto;position:absolute;margin:0;width:var(--hw);left:calc(50% + var(--t)*var(--hs) - var(--hw)/2);top:calc(var(--t)*var(--t)*1.6px);rotate:calc(var(--t)*1.7deg);box-shadow:-3px 1px 7px rgba(0,0,0,.45)}
+  .game .hand .card.hl{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34d}
+  .game .seat.s1,.game .seat.s3{top:50px;transform:none}.game .seat.s1{left:14px}.game .seat.s3{right:14px}.game .seat.s2{top:10px}
+  .game .seat.s0{left:14px;right:auto;bottom:118px}.game .seat.s0 .badge em{display:inline;margin-left:6px}
+  .game .gname{left:14px;top:12px;bottom:auto;max-width:calc(50% - 110px);line-height:1.2;border-radius:12px}
+  .game .seat.s1 .badge,.game .seat.s3 .badge{max-width:104px;white-space:normal;line-height:1.25}.game .seat.s2 .badge em.r{max-width:130px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+  .game .slot{width:var(--sw);top:var(--sy)}
+  .game .slot.q0{transform:translate(-50%,-24%);z-index:3}.game .slot.q1{transform:translate(-118%,-46%) rotate(-7deg)}.game .slot.q2{transform:translate(-56%,-56%) rotate(2deg);z-index:1}.game .slot.q3{transform:translate(14%,-46%) rotate(8deg);z-index:2}
+  .game .side{display:block;position:static;background:none;box-shadow:none;padding:0;max-height:none;overflow:visible}
+  .game .side>.tact{display:contents}
+  .game .side>.tact .btn,.game .side>.kbtn,.game .side>.dwb{display:block;position:absolute;z-index:6;width:100px;min-height:44px;padding:2px 4px;font-size:14px;line-height:1.15;box-shadow:0 3px 9px rgba(0,0,0,.4)}
+  .game .side>.tact .btn:disabled{opacity:1;color:#8b7f70;background:#d9d2c4}
+  .game #bTip{left:12px;bottom:62px}.game #bLast,.game #oLast{left:12px;bottom:10px}.game .tact #bNew,.game .tact #bBack{right:12px;bottom:10px}
+  .game .side>.dwb{right:12px;bottom:62px}.dwb small{display:block;font-size:12px;font-weight:600}
+  .dwb.good{border:2px solid var(--good)}.dwb.ok{border:2px solid var(--ok)}.dwb.bad{border:2px solid var(--bad)}
+  .game .side>.kbtn{right:12px;bottom:114px}
+  .game .side>.bidbar{position:absolute;z-index:7;left:50%;top:48px;transform:translateX(-50%);width:min(560px,calc(100% - 236px));max-height:calc(100% - 48px - 74px);overflow:auto;gap:6px;background:var(--cream);border-radius:14px;padding:10px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+  .game .bidbar .row.sau,.game .bidbar .row.solo{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .game .side>.bidbar>*{flex-shrink:0}.game .side>.bidbar:has([data-bid]){top:6px;max-height:calc(100% - var(--hh) + 2px)}
+  .game .side>.bidbar .bid{flex-direction:row;flex-wrap:wrap}.game .bidbar .bid>*{flex:1 1 100%}.game .bidbar .bid>.btn[data-bid=pass]{flex:1 1 90px}.game .bidbar .bid>.row.sau{flex:4 1 60%}.game .bidbar:has([data-bid]) .bid>.k:not(:last-child){display:none}
+  .game .side>.bbtip{display:block;position:absolute;z-index:6;left:12px;bottom:10px;width:100px;min-height:44px;padding:2px 4px;font-size:14px;line-height:1.15}
+  .game .bidbar .row{gap:6px}.game .bidbar .bid{gap:6px}.game .bidbar .coach{padding:5px 10px}
+  .game .drawer{display:none;position:absolute;z-index:20;right:0;top:0;bottom:0;width:min(400px,62%);background:var(--cream);box-shadow:-8px 0 24px rgba(0,0,0,.5);border-radius:16px 0 0 16px;padding:12px 14px;overflow:auto;flex-direction:column;gap:8px}
+  .game .drawer>*{flex-shrink:0}.game .dwopen .drawer{display:flex}
+  .game .drawer .dwx{display:block;align-self:flex-end;min-height:44px;order:-2;font-size:14px;position:sticky;top:0;z-index:2}
+  .fhint{display:block;position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.96);z-index:60;max-width:min(60vw,420px);background:var(--cream);color:var(--ink);border-left:5px solid var(--bad,#b3261e);border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .fhint.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+@media (orientation:portrait) and (max-width:620px) and (min-height:700px){.game .slot{width:72px}.game .slot.q1{transform:translate(-142%,-50%)}.game .slot.q2{transform:translate(-50%,-100%)}.game .slot.q3{transform:translate(42%,-50%)}}
+@media (orientation:portrait) and (max-width:620px){.bidbar{max-height:min(64vh,max(270px,calc(100vh - 360px)))}.bidbar>*{flex-shrink:0}}
+@media (orientation:portrait) and (max-width:620px) and (max-height:620px){.bidbar .bid{flex-direction:row;flex-wrap:wrap}.bidbar .bid>*{flex:1 1 100%}.bidbar .bid>.btn[data-bid=pass]{flex:1 1 76px}.bidbar .bid>.row.sau{flex:4 1 60%}.bidbar .bid .row.sau .btn{font-size:13px;padding:0}}

@@ -37,11 +37,11 @@ ${BY_BASE.map((c,i)=>`<pattern id="byBro${i}" width="9" height="9" patternUnits=
 
 function byPip(s,x,y,w,rot){return `<use href="#bp${s}" x="${x-w/2}" y="${y-w/2}" width="${w}" height="${w}"${rot?` transform="rotate(${rot} ${x} ${y})"`:''}/>`;}
 // Rahmen + Eckzeichen (oben links und rechts, unten gespiegelt)
-function byFrame(c,inner){const s=c>>3,t=BY_IDX[c&7],fs=t.length>1?14:20;
-  const one=x=>`<text x="${x+(t.length>1?.5:0)}" y="23" font-family="Vollkorn,Georgia,'Times New Roman',serif" font-weight="700" font-size="${fs}" style="font-variant-numeric:lining-nums" text-anchor="middle" fill="${BY.ink}">${t}</text>${byPip(s,x,35,12)}`;
+function byFrame(c,inner){const s=c>>3,t=BY_IDX[c&7],fs=t.length>1?18:25;
+  const one=x=>`<text x="${x+(t.length>1?.5:0)}" y="25" font-family="Vollkorn,Georgia,'Times New Roman',serif" font-weight="700" font-size="${fs}" style="font-variant-numeric:lining-nums" text-anchor="middle" fill="${BY.ink}">${t}</text>${byPip(s,x,38,14.5)}`;
   const corner=one(11)+one(109);
   return `<svg viewBox="0 0 120 180" aria-hidden="true"><rect x="1" y="1" width="118" height="178" rx="8" fill="${BY.paper}" stroke="#b9b2a4" stroke-width="1"/>
-   <path d="M25 9H95M25 171H95M11 47V133M109 47V133" stroke="${BY.ink}" stroke-width=".9" stroke-linecap="round"/><g clip-path="url(#byCard)">${inner}</g>${corner}<g transform="rotate(180 60 90)">${corner}</g></svg>`;}
+   <path d="M25 9H95M25 171H95M11 50V130M109 50V130" stroke="${BY.ink}" stroke-width=".9" stroke-linecap="round"/><g clip-path="url(#byCard)">${inner}</g>${corner}<g transform="rotate(180 60 90)">${corner}</g></svg>`;}
 // Rahmen mit Aussparung für die Eckzeichen (wie beim klassischen Blatt); d = Abstand vom Kartenrand
 function byBorder(d,col,w){const nx=25-d+5.5,ny=49-d+5.5;// Kerbe: Breite/Höhe der Ecke
   const p=`M${d+nx} ${d}H${120-d-nx}V${d+ny-6}q0 6 6 6H${120-d}V${180-d-ny}H${120-d-nx+6}q-6 0-6 6V${180-d}H${d+nx}V${180-d-ny+6}q0-6-6-6H${d}V${d+ny}H${d+nx-6}q6 0 6-6z`;
