@@ -5,6 +5,8 @@
 const http=require('http'),fs=require('fs'),path=require('path');
 const {chromium,devices}=require('playwright');
 const ROOT=path.resolve(process.argv[2]||'.'),OUT=process.argv[3];
+// Optional nur ein Teil, damit vier Teile gleichzeitig laufen können: pc | handy | lernen | rest
+const PART=process.argv[4]||'',on=x=>!PART||PART===x;
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp'};
 const server=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';
   const f=path.join(ROOT,p);if(!f.startsWith(ROOT)||!fs.existsSync(f)){r.writeHead(404);r.end();return;}
@@ -230,7 +232,7 @@ let BASE;
 (async()=>{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));BASE=`http://127.0.0.1:${server.address().port}/`;
   const browser=await chromium.launch();
-  for(const mobile of [false,true]){
+  for(const mobile of [false,true].filter(m=>on(m?'handy':'pc'))){
     const {ctx,page,tag}=await newPage(browser,mobile,{'sk-name':'Tester','sk-hl':true});
     await page.goto(BASE);await sleep(300);
     await views(page,tag);
@@ -318,10 +320,9 @@ let BASE;
     await page.goto(`${BASE}#start`);await sleep(200);await page.screenshot({path:`/tmp/shot-${tag}-start.png`,fullPage:true});
     await ctx.close();
   }
-  await syncTest(browser);
-  await groupTest(browser);
-  await pwaTest(browser);
-  await lernTest(browser,false);await lernTest(browser,true);
+  if(on('rest')){await syncTest(browser);await groupTest(browser);await pwaTest(browser);}
+  if(on('lernen')){await lernTest(browser,false);await lernTest(browser,true);}
+  if(on('rest')){
   await xLernTest(browser,false);await xLernTest(browser,true);
   await knowTest(browser,false);await knowTest(browser,true);
   await customDeckTest(browser,false);await customDeckTest(browser,true);
@@ -401,13 +402,14 @@ let BASE;
     // Spiel-Level direkt starten (Fortschritt freischalten)
     await page.evaluate(()=>{const L={};for(let i=1;i<=24;i++)L[i]={done:true,stars:3,ts:1};localStorage.setItem('sk-lern2',JSON.stringify(L));});
     await page.goto(BASE+'#lernen');await page.reload();await sleep(200);
-    const gl=await page.evaluate(()=>{const b=[...document.querySelectorAll('.lpn.game')];return b.length?+b[b.length-1].dataset.lp:0;});
+    ok('Lernpfad: Schilder nicht aufgebläht',await page.evaluate(()=>[...document.querySelectorAll('.lpn .tt')].every(e=>e.offsetHeight<80)));const gl=await page.evaluate(()=>{const b=[...document.querySelectorAll('.lpn.spiel')];return b.length?+b[b.length-1].dataset.lp:0;});
     await page.click(`.lpn[data-lp="${gl}"]`);await sleep(150);
     for(let i=0;i<10&&await page.$('#lpLes');i++){await page.click('#lpLes');await sleep(60);}
     await page.waitForSelector('#g-hand .card',{timeout:5000});
     ok(`${tag}: Lernspiel mit 6 Karten`,(await page.$$('#g-hand .card')).length===6,String((await page.$$('#g-hand .card')).length));
     await noOverflow(page,tag,'Lernspiel kurz');
     await ctx.close();}}
+  }
   await browser.close();server.close();
   ok('keine JS-Fehler',!res.errors.length,res.errors.slice(0,5).join(' | '));
   const bad=res.checks.filter(c=>!c.ok);

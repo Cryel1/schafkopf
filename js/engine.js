@@ -326,10 +326,14 @@ if(typeof module!=='undefined')Object.assign(module.exports,{botPlayLv,BOT_LEVEL
 // ===== Tagesaufgabe: jeden Tag ein Blatt mit Ziel, für alle gleich =====
 // Ziel: 'win' gewinnen, 'schn' mit Schneider gewinnen. Das Blatt ist so gewählt, dass schon ein mittlerer Bot das Ziel schafft.
 const DAILY_KINDS=['sau','wenz','def-solo','solo','sau-partner','geier','sau-def','solo','def-wenz','sau','solo','wenz','sau-def','geier'];
+// Ab dem 26.12.2026 hat jeder Wochentag sein Spiel (0 = Sonntag). Stehen mehrere da, wechseln sie Woche für Woche. Sonntag: mit Schneider gewinnen.
+const DAILY_WEEK=[['sau','solo','wenz'],['solo'],['sau'],['wenz'],['def-solo','def-wenz'],['geier'],['sau-partner','sau-def']];
+const DAILY_NAMES=['Schneider-Sonntag','Solo','Sauspiel','Wenz','Dagegenhalten','Geier','Partner oder Gegner'];
+const dayWd=n=>(((n+5)%7)+7)%7;
 function dayNo(d){return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,25))/864e5);}
 function dailySim(a){const st=newState(a.hands,a.game,a.leader);while(st.tricks.length<st.nt)play(st,botPlay(st));return st;}
-function dailyGame(n){const kind=DAILY_KINDS[((n%14)+14)%14],schn=((n%5)+5)%5===3&&!kind.startsWith('def');
+function dailyGame(n){const wd=dayWd(n),W=DAILY_WEEK[wd],kind=n<1?DAILY_KINDS[((n%14)+14)%14]:W[Math.floor((n+5)/7)%W.length],schn=n>0&&wd===0;
   const lim={sau:[8,12],solo:[12,16],wenz:[12.5,17],geier:[12.5,17]}[kind]||[0,99];let a;
   for(let k=0;k<400;k++){a=findGame('sk-tag',n+'/'+k,kind,lim[0],lim[1],(((n+k)%4)+4)%4);const st=dailySim(a),r=result(st),w=isWin(st,0);if(w&&(!schn||r.schneider))return Object.assign(a,{n,goal:schn?'schn':'win'});}
   return Object.assign(a,{n,goal:'win'});}
-if(typeof module!=='undefined')Object.assign(module.exports,{dailyGame,dailySim,dayNo,DAILY_KINDS});
+if(typeof module!=='undefined')Object.assign(module.exports,{dailyGame,dailySim,dayNo,dayWd,DAILY_KINDS,DAILY_WEEK,DAILY_NAMES});
