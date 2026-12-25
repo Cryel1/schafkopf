@@ -309,7 +309,7 @@ let BASE;
     // Kontra: so lange neue Spiele, bis du als Gegner dran bist
     {let done=false;for(let i=0;i<14&&!done;i++){await page.goto(`${BASE}#training`);await sleep(100);await page.evaluate(()=>document.getElementById('bNew').click());await sleep(80);
       for(let j=0;j<200;j++){const s=await page.evaluate(()=>({ann:!!document.querySelector('#g-side [data-ann="play"]'),pass:!!document.querySelector('#g-side [data-bid="pass"],#g-side [data-ann="pass"]'),k:!!document.getElementById('bKontra'),hand:document.querySelectorAll('#g-hand .card.ok').length,end:/Auswertung/.test(document.getElementById('g-side').innerText)}));
-        if(s.k){await page.evaluate(()=>document.getElementById('bKontra').click());await sleep(50);done=await page.evaluate(()=>/Du: Kontra!/.test(document.getElementById('g-side').innerText)&&/Kontra/.test(document.getElementById('g-tbl').innerText));break;}
+        if(s.k){await page.evaluate(()=>document.getElementById('bKontra').click());await sleep(50);done=await page.evaluate(()=>/Du: Kontra!/.test(document.getElementById('g-side').textContent)&&/Kontra/.test(document.getElementById('g-tbl').innerText));break;}
         if(s.end||s.hand)break;
         if(s.pass)await page.evaluate(()=>{const e=document.querySelector('#g-side [data-ann="pass"],#g-side [data-bid="pass"]');if(e)e.click();});await sleep(40);}}
       ok(`${tag}: Kontra geben`,done);
