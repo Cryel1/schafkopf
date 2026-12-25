@@ -162,7 +162,12 @@ const LPQ={
     return{q:`Jemand spielt ${SN[s]}-Solo. Ist diese Karte Trumpf?`,cards:[c],opts:[{t:'Ja, Trumpf'},{t:'Nein'}],ok:[isTrump(c,g)?0:1],why:`Beim ${SN[s]}-Solo sind alle Ober, alle Unter und alle ${SN[s]}-Karten Trumpf.${s!==2?' Herz ist dann eine normale Farbe.':''}`};},
 };
 function lpQuestions(n,salt){if(typeof n==='string')return lpXQuestions(n,salt);const L=LP[n-1],rng=mulberry32(hashStr(salt+':lern2:'+n));const out=[];
-  for(let i=0;i<L.n;i++)out.push(LPQ[L.qs[i%L.qs.length]](rng));return lpShuffle(out,rng);}
+  // Keine Aufgabe zweimal: dieselben Karten zählen als Wiederholung, auch in anderer Reihenfolge oder mit anderer Frage zur selben Karte.
+  const seen=new Set();for(let i=0;i<L.n;i++){let q,k;for(let t=0;t<60;t++){q=LPQ[L.qs[i%L.qs.length]](rng);k=lpKey(q);if(!seen.has(k))break;}seen.add(k);out.push(q);}
+  // Ja/Nein-Level: nicht nur eine Sorte Antwort
+  if(L.qs.length===1&&out.every(q=>q.opts.length===2&&q.opts[0].t&&q.ok[0]===out[0].ok[0]))for(let t=0;t<200;t++){const q=LPQ[L.qs[0]](rng);if(q.ok[0]!==out[0].ok[0]&&!seen.has(lpKey(q))){out[out.length-1]=q;break;}}
+  return lpShuffle(out,rng);}
+function lpKey(q){const c=q.cards||q.hand||(q.trick&&q.trick.map(x=>x.c))||(q.opts[0].c!==undefined&&q.opts.map(o=>o.c));return !c?q.q+(/^Ramsch ist aus/.test(q.q)?q.opts.map(o=>o.t).join():''):(q.trick&&!q.hand?c.concat(q.opts.map(o=>o.c||0)):c.slice()).sort((a,b)=>a-b).join();}
 function lpGame(n,salt){const L=LP[n-1],k=L.game,lim=(LP_SHORT?{sau:[9.5,12.2],'sau-partner':[0,99],wenz:[14,16],solo:[13.2,15]}:{sau:[11,14],'sau-partner':[0,99],wenz:[15,20],solo:[15,18]})[k];
   return Object.assign(findGame(salt+(LP_SHORT?'-lern2k':'-lern2'),String(n),k,lim[0],lim[1],k==='sau-partner'?1:0,LP_SHORT),{title:L.t});}
 function lpStars(n,wrong){const L=typeof n==='string'?LPX.find(x=>x.id===n):LP[n-1],tot=L.n,ok=tot-wrong;if(ok<Math.ceil(tot*2/3))return 0;return wrong===0?3:wrong<=(L.k==='boss'?2:1)?2:1;}
@@ -299,6 +304,6 @@ Object.assign(LPQ,{
     {q:'Wann sagt man Tout an?',opts:[{t:'Gleich bei der Ansage'},{t:'Nach dem dritten Stich'},{t:'Wenn man merkt, dass es gut läuft'}],ok:[0],why:'Tout sagt man gleich mit dem Spiel an – nicht erst später.'}]);},
 });
 function lpXQuestions(id,salt){const L=lpX(id),rng=mulberry32(hashStr(salt+':lernx:'+id));const out=[],seen=new Set();
-  for(let i=0,tries=0;out.length<L.n&&tries<60;tries++){const q=LPQ[L.qs[i%L.qs.length]](rng);if(seen.has(q.q+JSON.stringify(q.cards||q.hand||q.trick||q.opts)))continue;seen.add(q.q+JSON.stringify(q.cards||q.hand||q.trick||q.opts));
+  for(let i=0,tries=0;out.length<L.n&&tries<200;tries++){const q=LPQ[L.qs[i%L.qs.length]](rng);if(seen.has(lpKey(q)))continue;seen.add(lpKey(q));
     if(q.opts.length===3&&q.opts.every(o=>o.t)){const right=q.opts[q.ok[0]],o=lpShuffle(q.opts,rng);q.opts=o;q.ok=[o.indexOf(right)];}out.push(q);i++;}
   return lpShuffle(out,rng);}

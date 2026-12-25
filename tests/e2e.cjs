@@ -401,7 +401,7 @@ let BASE;
     // Spiel-Level direkt starten (Fortschritt freischalten)
     await page.evaluate(()=>{const L={};for(let i=1;i<=24;i++)L[i]={done:true,stars:3,ts:1};localStorage.setItem('sk-lern2',JSON.stringify(L));});
     await page.goto(BASE+'#lernen');await page.reload();await sleep(200);
-    const gl=await page.evaluate(()=>{const b=[...document.querySelectorAll('.lpn.game')];return b.length?+b[b.length-1].dataset.lp:0;});
+    ok('Lernpfad: Schilder nicht aufgebläht',await page.evaluate(()=>[...document.querySelectorAll('.lpn .tt')].every(e=>e.offsetHeight<80)));const gl=await page.evaluate(()=>{const b=[...document.querySelectorAll('.lpn.spiel')];return b.length?+b[b.length-1].dataset.lp:0;});
     await page.click(`.lpn[data-lp="${gl}"]`);await sleep(150);
     for(let i=0;i<10&&await page.$('#lpLes');i++){await page.click('#lpLes');await sleep(60);}
     await page.waitForSelector('#g-hand .card',{timeout:5000});

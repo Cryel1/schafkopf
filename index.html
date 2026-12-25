@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612260030">
-<link rel="stylesheet" href="css/buch.css?v=202612260030">
+<link rel="stylesheet" href="css/style.css?v=202612260110">
+<link rel="stylesheet" href="css/buch.css?v=202612260110">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -79,6 +79,7 @@
 <section class="view" id="v-aufgabe"><div class="wrap">
   <div class="ptitle"><h2>Tagesaufgabe</h2><p>Jeden Tag ein neues Blatt, für alle gleich</p></div>
   <div class="panel" id="dgBox"></div>
+  <div class="panel" style="margin-top:16px"><h3 style="font-size:22px">Wochenplan</h3><ul class="dgweek" id="dgWeek"></ul><p class="k" style="margin:8px 0 0">Jeder Wochentag hat sein Spiel, die Karten sind jedes Mal neu. Am Donnerstag hältst du gegen ein Solo oder einen Wenz, am Samstag bist du beim Sauspiel der Partner oder der Gegner, und am Sonntag musst du mit Schneider gewinnen.</p></div>
   <div class="panel" style="margin-top:16px"><h3 style="font-size:22px">Letzte Tage</h3><div class="dgold" id="dgOld"></div><p class="k" style="margin:8px 0 0">Verpasste Aufgaben kannst du eine Woche lang nachholen. Für die Tage in Folge zählen sie nicht.</p></div>
 </div></section>
 
@@ -163,7 +164,8 @@
     <div class="panel"><h3>Spieltempo</h3><p class="mut" style="margin:0 0 8px">Wie schnell die anderen spielen und wie lange der fertige Stich liegen bleibt. Am Online-Tisch gilt das Tempo des Gastgebers.</p><div id="spOpts" class="csopts sp3" role="group" aria-label="Spieltempo"></div></div>
     <div class="panel"><h3>Stärke der Bots</h3><p class="mut" style="margin:0 0 8px">Gilt fürs Training. Am Online-Tisch stellt sie der Gastgeber ein. Challenge, Tagesaufgabe und Lernpfad bleiben für alle gleich.</p><div id="btOpts" class="csopts sp3" role="group" aria-label="Stärke der Bots"></div><p class="k" id="btInfo" style="margin:8px 0 0"></p></div>
     <div class="panel"><h3>Spielhilfe</h3>
-      <label class="setrow"><input type="checkbox" id="hlOpt"><span><b>Erlaubte Karten hervorheben</b><small>Karten, die du nicht spielen darfst, werden ausgegraut.</small></span></label></div>
+      <label class="setrow"><input type="checkbox" id="hlOpt"><span><b>Erlaubte Karten hervorheben</b><small>Karten, die du nicht spielen darfst, werden ausgegraut.</small></span></label>
+      <label class="setrow"><input type="checkbox" id="trnOpt"><span><b>Trumpfzahl bei der Ansage</b><small>Zeigt, wie viele Trümpfe du bei jedem Spiel hättest.</small></span></label></div>
     <div class="panel"><h3>Sprüche</h3>
       <label class="setrow"><input type="checkbox" id="sprOpt"><span><b>Spruch am Spielende</b><small>Nach dem letzten Stich einen von drei Wirtshaus-Sprüchen raushauen. Aus: kein Spruch-Knopf.</small></span></label>
       <label class="setrow sub"><input type="checkbox" id="voiceOpt"><span><b>Sprüche vorlesen</b><small>Bairische Stimme „Rudolf“ (KI, ElevenLabs).</small></span></label>
@@ -196,17 +198,17 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612260030"></script>
-<script src="js/cards-comic.js?v=202612260030"></script>
-<script src="js/cards-classic.js?v=202612260030"></script>
-<script src="js/cards-bayern.js?v=202612260030"></script>
-<script src="js/lernpfad.js?v=202612260030"></script>
-<script src="js/knowledge.js?v=202612260030"></script>
-<script src="js/sprueche.js?v=202612260030"></script>
-<script src="js/spruchtag.js?v=202612260030"></script>
-<script src="js/deck-custom.js?v=202612260030"></script>
-<script src="js/punkte.js?v=202612260030"></script>
-<script src="js/app.js?v=202612260030"></script>
-<script src="js/buch.js?v=202612260030"></script>
+<script src="js/engine.js?v=202612260110"></script>
+<script src="js/cards-comic.js?v=202612260110"></script>
+<script src="js/cards-classic.js?v=202612260110"></script>
+<script src="js/cards-bayern.js?v=202612260110"></script>
+<script src="js/lernpfad.js?v=202612260110"></script>
+<script src="js/knowledge.js?v=202612260110"></script>
+<script src="js/sprueche.js?v=202612260110"></script>
+<script src="js/spruchtag.js?v=202612260110"></script>
+<script src="js/deck-custom.js?v=202612260110"></script>
+<script src="js/punkte.js?v=202612260110"></script>
+<script src="js/app.js?v=202612260110"></script>
+<script src="js/buch.js?v=202612260110"></script>
 </body>
 </html>

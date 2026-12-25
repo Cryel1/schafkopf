@@ -5,7 +5,7 @@ const IS_PREVIEW=/claude|anthropic/i.test(location.hostname)||location.protocol=
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 let prog=LS.get('sk-prog',{}),chp=LS.get('sk-ch',{}),chk=LS.get('sk-chk',{}),chMode=LS.get('sk-chmode','l')==='k'?'k':'l',friends=LS.get('sk-friends',{}),myName=LS.get('sk-name','');
-let rankPoll=null,G=null,timer=null,rankTab='c',HL=LS.get('sk-hl',false);
+let rankPoll=null,G=null,timer=null,rankTab='c',HL=LS.get('sk-hl',false),TRN=LS.get('sk-trn',false);
 $('defs').insertAdjacentHTML('beforeend',figDefs()+byDefs());
 
 /* ---------- Kartenblätter (Bayerisch = Standard, Comic, eigenes) ---------- */
@@ -42,7 +42,7 @@ $('tGeier').innerHTML=[3,11,19,27].map(c=>cardHTML(c,'','div')).join('');}
 $('gal').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;$('zoom').innerHTML=cardHTML(+b.dataset.c);$('zoom').classList.add('on');});
 $('zoom').addEventListener('click',()=>$('zoom').classList.remove('on'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.remove('on');});
-$('hlOpt').checked=HL;$('hlOpt').addEventListener('change',e=>{HL=e.target.checked;LS.set('sk-hl',HL);});
+$('hlOpt').checked=HL;$('hlOpt').addEventListener('change',e=>{HL=e.target.checked;LS.set('sk-hl',HL);});$('trnOpt').addEventListener('change',e=>{TRN=e.target.checked;LS.set('sk-trn',TRN);});
 /* ---------- Wissen nebenbei (Standard: aus) ---------- */
 let KNOWP=Object.assign({g:false,s:false,m:false},LS.get('sk-know',{}));const knowSeen=new Set(LS.get('sk-know-seen',[]));
 $('knowOpts').innerHTML=Object.keys(KNOW_TOPICS).map(t=>`<label class="kopt"><input type="checkbox" data-know="${t}" ${KNOWP[t]?'checked':''}> ${KNOW_TOPICS[t]}</label>`).join('');/* gleiche Schalter auch im Lernpfad */
@@ -126,7 +126,7 @@ function lpMapHTML(){const next=lpNext();let h='';const STEP=150,FOOT=200,HEAD=6
     h+=D.deco.map(e=>`<div class="lpdeco ${e[1]>50?'rt':''}" style="${e[1]>50?'right:'+(100-e[1]-8)+'%':'left:'+e[1]+'%'};top:${Math.round(e[2]*(H-FOOT))}px">${lpArt(e[0],e[3])}</div>`).join('');
     h+=`<svg class="lproad" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" class="r1"/><path d="${d}" class="r2"/><path d="${d}" class="r3"/></svg>`;
     pts.forEach(({n,x,y})=>{const L=LP[n-1],p=LERN[n],open=lpOpen(n),boss=L.k==='boss';
-      h+=`<button class="lpn ${boss?'boss':''} ${L.game?'game':''} ${p&&p.done?'done':''} ${n===next?'next':''}" style="left:${x}%;top:${y}px" data-lp="${n}" ${open?'':'disabled'} aria-label="Level ${n}: ${esc(L.t)}${n===next?' – du bist hier':''}">${n===next?'<span class="here">Du bist hier</span>':''}<span class="dot"><span>${open?(boss?'★':n):'🔒'}</span></span><span class="st">${p&&p.done?starsTxt(p.stars):''}</span><span class="tt">${boss?'':n+' · '}${esc(L.t)}${L.game?' 🂡':''}</span></button>`;});
+      h+=`<button class="lpn ${boss?'boss':''} ${L.game?'spiel':''} ${p&&p.done?'done':''} ${n===next?'next':''}" style="left:${x}%;top:${y}px" data-lp="${n}" ${open?'':'disabled'} aria-label="Level ${n}: ${esc(L.t)}${n===next?' – du bist hier':''}">${n===next?'<span class="here">Du bist hier</span>':''}<span class="dot"><span>${open?(boss?'★':n):'🔒'}</span></span><span class="st">${p&&p.done?starsTxt(p.stars):''}</span><span class="tt">${boss?'':n+' · '}${esc(L.t)}${L.game?'&nbsp;🂡':''}</span></button>`;});
     h+=`<div class="lpsign"><i></i><i></i><div class="bd"><div class="k">Station ${ci+1}</div><h3>${esc(c.ort)}</h3><p>${esc(c.t)} – ${esc(c.d)}</p></div></div></section>`;}
   return `<div class="lpgoal"><b>Ziel: Spielfähig!</b><span>Ganz oben wartet deine Urkunde.</span></div>`+h;}
 function lpXHTML(){return `<div class="lpxhead"><h3>Zusatz-Spiele</h3><p>Weitere Spiele und Regeln zum Lernen – frei wählbar, in jeder Reihenfolge. Dein Lernweg bleibt, wie er ist. Im Training und am Online-Tisch sind die Zusatz-Spiele nur an, wenn du sie einschaltest.</p></div><div class="lpxgrid">${LPX.map(L=>{const p=LERN[L.id];return `<button class="lpxt ${p&&p.done?'done':''}" data-lpx="${L.id}"><span class="ic" aria-hidden="true">${L.ic}</span><b>${esc(L.t)}</b><span class="d">${esc(L.d)}</span><span class="st">${p&&p.done?starsTxt(p.stars):'<i>neu</i>'}</span></button>`;}).join('')}</div>`;}
@@ -202,10 +202,11 @@ function dailyGoal(a){const g=a.game,n=esc(gameName(g)),P=BOTN[g.player],S=a.goa
   const t=me?`Du spielst <b>${n}</b>.`:m?`${P} spielt <b>${n}</b>, und die Sau hast du. Ihr gehört zusammen.`:`${P} spielt <b>${n}</b>. Du hältst dagegen.`;
   return{t,z:S?'Gewinne mit Schneider: Die anderen dürfen höchstens 30 Augen bekommen.':g.type==='sau'&&(me||m)?'Gewinne das Spiel: Ihr braucht 61 Augen.':me?'Gewinne das Spiel: Du brauchst 61 Augen.':'Bring das Spiel zu Fall: Ihr Gegenspieler braucht 60 Augen.'};}
 function renderDaily(){const n=dayNo(today()),a=dailyGame(n),z=dailyGoal(a),D=dailyGet(n),sr=dailyStreak(),V=(DAILY[n]&&DAILY[n].v)||0,cu=!!dailyCur(n);
-  $('dgBox').innerHTML=`<div class="advhead"><div><div class="k">${dayDate(n).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div><h3 class="dgt">${z.z}</h3><p class="mut" style="margin:0">${z.t} ${a.leader===0?'Du kommst':BOTN[a.leader]+' kommt'} raus.</p></div><div class="sum"><div><b>${sr}</b><span>${sr===1?'Tag':'Tage'} in Folge</span></div><div><b>${Object.keys(DAILY).filter(k=>dailyGet(k)).length}</b><span>geschafft</span></div></div></div>
+  $('dgBox').innerHTML=`<div class="advhead"><div><div class="k">${dayDate(n).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}${n>0?` · <b>${DAILY_NAMES[dayWd(n)]}</b>`:''}</div><h3 class="dgt">${z.z}</h3><p class="mut" style="margin:0">${z.t} ${a.leader===0?'Du kommst':BOTN[a.leader]+' kommt'} raus.</p></div><div class="sum"><div><b>${sr}</b><span>${sr===1?'Tag':'Tage'} in Folge</span></div><div><b>${Object.keys(DAILY).filter(k=>dailyGet(k)).length}</b><span>geschafft</span></div></div></div>
     <div class="dghand" aria-label="Dein Blatt">${sortHand(a.hands[0],a.game).map(c=>cardHTML(c,'','div')).join('')}</div>
     <div class="row dgact"><button class="btn pri" data-day="${n}">${cu?'Weiterspielen':D?'Nochmal spielen':V?'Nochmal probieren':'Aufgabe spielen'}</button>${D?`<span class="dgok">Geschafft <span class="stars">${starsTxt(D.s)}</span></span><button class="btn" data-dshare="${n}">Ergebnis teilen</button>`:''}</div><div class="msg mut" id="dgMsg" role="status"></div>
-    <p class="k">Du darfst es so oft versuchen, wie du magst. Drei Sterne gibt es beim ersten Versuch ohne Tipp. Ein weiterer Versuch oder ein Tipp kostet je einen Stern. Morgen kommt eine neue Aufgabe.</p>`;
+    <p class="k">Du darfst es so oft versuchen, wie du magst. Drei Sterne gibt es beim ersten Versuch ohne Tipp. Ein weiterer Versuch oder ein Tipp kostet je einen Stern. Morgen kommt eine neue Aufgabe: ${DAILY_NAMES[dayWd(n+1)]}.</p>`;
+  $('dgWeek').innerHTML=[1,2,3,4,5,6,0].map(w=>`<li class="${n>0&&dayWd(n)===w?'heut':''}"><b>${['So','Mo','Di','Mi','Do','Fr','Sa'][w]}</b><span>${DAILY_NAMES[w]}</span></li>`).join('');
   $('dgOld').innerHTML=[6,5,4,3,2,1,0].map(i=>n-i).filter(k=>k>=0).map(k=>{const d=dailyGet(k);return `<button class="dgd ${d?'done':''} ${k===n?'heut':''}" data-day="${k}"><b>${k===n?'Heute':dayDate(k).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})}</b><span>${d?starsTxt(d.s):'offen'}</span></button>`;}).join('');}
 async function dailyShare(n,el){const D=dailyGet(n),sr=n===dayNo(today())?dailyStreak():0,t=`Schafkopf-Tagesaufgabe vom ${dayTxt(n)}: ${starsTxt(D.s)}${D.t?`, geschafft beim ${D.t}. Versuch`:''}${sr>1?`, ${sr} Tage in Folge`:''}. Schaffst du sie auch?`,url=location.origin+location.pathname+'#aufgabe';
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}copy(t+' '+url,el,'Kopiert. Jetzt in die Gruppe einfügen.');}
@@ -313,7 +314,7 @@ function hzStep(){const Z=G.hz;clearTimeout(timer);
   hzDo();}
 function hzAnswer(s,yes){const Z=G.hz;Z.ans.push({s,yes});Z.i++;if(yes){Z.partner=s;const t=G.hands[Z.s].find(c=>isTrump(c,{type:'sau',trump:2}));Z.t=t;
     if(s!==0)Z.give=hochzeitGive(G.hands[s],{type:'sau',trump:2});}hzStep();}
-function hzDo(){const Z=G.hz,h=G.hands;h[Z.s]=h[Z.s].filter(c=>c!==Z.t).concat(Z.give);h[Z.partner]=h[Z.partner].filter(c=>c!==Z.give).concat(Z.t);G.au.best.b=Object.assign({},G.au.best.b);userBid();
+function hzDo(){const Z=G.hz;if(!G.hands0)G.hands0=G.hands.map(x=>x.slice());const h=G.hands;h[Z.s]=h[Z.s].filter(c=>c!==Z.t).concat(Z.give);h[Z.partner]=h[Z.partner].filter(c=>c!==Z.give).concat(Z.t);G.au.best.b=Object.assign({},G.au.best.b);userBid();
   G.fb=Z.s===0?`Du spielst eine Hochzeit mit <b>${BOTN[Z.partner]}</b>: Du gibst ${esc(cardName(Z.t))} ab und bekommst ${esc(cardName(Z.give))}.`:Z.partner===0?`<b>${BOTN[Z.s]}</b> spielt eine Hochzeit mit dir: Du hast ${esc(cardName(Z.t))} bekommen. Ihr spielt zusammen.`:`<b>${BOTN[Z.s]}</b> spielt eine Hochzeit mit <b>${BOTN[Z.partner]}</b>.`;G.fbc='info';render();}
 function hzHTML(){const Z=G.hz;let h=`<h3>Hochzeit</h3><div class="coach info"><b>${BOTN[Z.s]}</b> hat nur einen Trumpf und bietet ihn an. Wer ihn nimmt, spielt mit.${Z.ans.map(a=>`<br>${BOTN[a.s]}: <b>${a.yes?'I mog!':'na'}</b>`).join('')}</div><div class="bidbar">`;
   if(Z.partner<0&&Z.order[Z.i]===0)h+=`<div class="row"><button class="btn pri" data-hz="1">I mog – ich nehm den Trumpf</button><button class="btn" data-hz="0">Na</button></div><div class="k">Nimmst du an, bekommst du seinen Trumpf und gibst ihm eine Karte zurück. Dann spielt ihr zusammen.</div>`;
@@ -323,7 +324,7 @@ function hzHTML(){const Z=G.hz;let h=`<h3>Hochzeit</h3><div class="coach info"><
 function auListHTML(A,names){return A.anns.map(a=>`${esc(names[a.s])}: <b>${esc(auText(A,a.s))}</b>`).join('<br>');}
 function auButtonsHTML(A,hand,names){const X=A.x;
   if(A.ph==='ann')bidSel='';
-  if(A.ph==='ann')return `<div class="bid"><div class="k trl">${trLine(hand)}</div><div class="row"><button class="btn pri" data-ann="play">I dad spuin</button><button class="btn" data-ann="pass">Weiter</button></div><div class="k">Was du spielst, sagst du erst, wenn alle dran waren.</div></div>`;
+  if(A.ph==='ann')return `<div class="bid">${TRN?`<div class="k trl">${trLine(hand)}</div>`:''}<div class="row"><button class="btn pri" data-ann="play">I dad spuin</button><button class="btn" data-ann="pass">Weiter</button></div><div class="k">Was du spielst, sagst du erst, wenn alle dran waren.</div></div>`;
   const o=auOpts(A);let hint='';
   if(A.ph==='nz')hint=`<b>${esc(names[A.best.s])}</b> spielt ${esc(gameName(A.best.b))}. Du sitzt weiter vorn: Spielst du auch ein Solo, einen Wenz oder Geier, geht deins vor.`;
   else if(A.best)hint=`<b>${esc(names[A.best.s])}</b> spielt ${esc(gameName(A.best.b))}. Du kommst nur mit einem höheren Spiel drüber.`;
@@ -339,13 +340,13 @@ function bidButtons(hand,minRank,o){o=o||{};const cl=callable(hand),okR=r=>o.eq?
   const col={sau:okR(1)&&cl.length&&!T,solo,fwenz:solo&&X.fwenz,fgeier:solo&&X.fgeier};if(bidSel&&!col[bidSel])bidSel='';
   let h=`<div class="bid${bidSel?' b2':''}">`;
   if(bidSel){const S=bidSel==='sau';h+=`<div class="k bq">${S?'Welche Sau rufst du?':bidSel==='solo'?'Welche Farbe ist Trumpf?':`Welche Farbe ist beim ${X_NAMES[bidSel]} dazu Trumpf?`}</div><div class="row bsel">${(S?cl.slice().sort():[0,1,2,3]).map(s=>{const k=hand.filter(c=>!isTrump(c,{type:'sau',trump:2})&&(c>>3)===s).length;
-      return `<button class="btn" data-bid="${bidSel}-${s}${S?'':tt}">${suitIco(s)}<b>${SN[s]}${S?'-Sau':''}</b><small>${S?`${k} Karte${k===1?'':'n'}`:trTxt(trCnt(hand,bidSel,s))}</small></button>`;}).join('')}</div><button class="btn bback" data-bsel="">‹ Andere Spielart</button>`;
+      return `<button class="btn" data-bid="${bidSel}-${s}${S?'':tt}">${suitIco(s)}<b>${SN[s]}${S?'-Sau':''}</b><small>${S?`${k} Karte${k===1?'':'n'}`:TRN?trTxt(trCnt(hand,bidSel,s)):''}</small></button>`;}).join('')}</div><button class="btn bback" data-bsel="">‹ Andere Spielart</button>`;
     return h+'</div>';}
-  const b=(a,n,t,dis)=>`<button class="btn" ${a} ${dis?'disabled':''}><b>${n}${/bsel/.test(a)&&!dis?' ›':''}</b><small>${t}</small></button>`,B=[];
-  if(okR(1)&&!T)B.push(b('data-bsel="sau"','Sauspiel',cl.length?trTxt(trCnt(hand,'sau',2)):'keine Sau zu rufen',!cl.length));
-  if(solo)B.push(b(`data-bid="wenz${tt}"`,'Wenz',trTxt(trCnt(hand,'wenz',-1))),b(`data-bid="geier${tt}"`,'Geier',trTxt(trCnt(hand,'geier',-1))),b('data-bsel="solo"','Solo','bis '+trTxt(trBest(hand,'solo'))));
-  if(col.fwenz)B.push(b('data-bsel="fwenz"','Farbwenz','bis '+trTxt(trBest(hand,'fwenz'))));
-  if(col.fgeier)B.push(b('data-bsel="fgeier"','Farbgeier','bis '+trTxt(trBest(hand,'fgeier'))));
+  const tr=(n,v)=>TRN?(v||'')+trTxt(n):'',b=(a,n,t,dis)=>`<button class="btn" ${a} ${dis?'disabled':''}><b>${n}${/bsel/.test(a)&&!dis?' ›':''}</b>${t?`<small>${t}</small>`:''}</button>`,B=[];
+  if(okR(1)&&!T)B.push(b('data-bsel="sau"','Sauspiel',cl.length?tr(trCnt(hand,'sau',2)):'keine Sau zu rufen',!cl.length));
+  if(solo)B.push(b(`data-bid="wenz${tt}"`,'Wenz',tr(trCnt(hand,'wenz',-1))),b(`data-bid="geier${tt}"`,'Geier',tr(trCnt(hand,'geier',-1))),b('data-bsel="solo"','Solo',tr(trBest(hand,'solo'),'bis ')));
+  if(col.fwenz)B.push(b('data-bsel="fwenz"','Farbwenz',tr(trBest(hand,'fwenz'),'bis ')));
+  if(col.fgeier)B.push(b('data-bsel="fgeier"','Farbgeier',tr(trBest(hand,'fgeier'),'bis ')));
   if(X.bettel&&okR(1.5)&&!T)B.push(b('data-bid="bettel"','Bettel','ohne Stich'));
   if(X.hochzeit&&okR(1)&&!T&&hochzeitOK(hand))B.push(b('data-bid="hochzeit"','Hochzeit','1 Trumpf'));
   if(B.length)h+=`<div class="row bsel">${B.join('')}</div>`;
@@ -377,10 +378,14 @@ function userPlay(c){const st=G.st;if(G.busy||st.turn!==0||G.ended)return;const 
       if(r){const bc=botChoice(st),me=ev.find(e=>e.c===c);rec={n:st.played.length,t:st.tricks.length+1,c,best:ev[0].c,r,d:+(ev[0].v-me.v).toFixed(1),wc:me.win,wb:ev[0].win,ev:ev.map(e=>({c:e.c,win:e.win,pts:e.pts})),why:bc.c===ev[0].c?bc.why:''};G.dec.push(rec);}}
     if(noTips()){G.fb='Ohne Tipps – die Auswertung kommt am Ende.';G.fbc='';}else if(rec){G.fb=fbText(rec);G.fbc={ok:'good',near:'ok',bad:'bad'}[rec.r];}
     doPlay(c);},20);}
+// Dieselben Karten, aber die Ansage beginnt von vorn
+function rebid(){if(!G||G.mode!=='training'||!G.st)return;clearTimeout(timer);const o=G,hands=o.hands0||o.hands;
+  G={mode:'training',seed:o.seed,hands,leader:o.leader,st:null,dec:[],fb:null,bidding:true,ended:false,x:o.x,re:true,first:o.first||(o.ended?{tp:teamPts(o.st,0),win:isWin(o.st,0),g:gameName(o.st.game)}:null)};
+  G.au=auNew(G.leader,[0]);if(G.x){G.au.x=G.x;G.au.maxRank=G.x.tout?2.5:2;}toutSel=false;bidSel='';DW.open=DW.end=false;TF=null;auBotsTraining();render();window.scrollTo(0,0);TF=null;tableFocus();}
 /* ---------- Nochmal spielen (Training): gleiche Karten, gleiches Spiel, ab einer beliebigen Karte ---------- */
 const plOrder=st=>[...st.tricks.flatMap(t=>t.cards),...st.trick];
 function replayFrom(n,fb){if(!G||G.mode!=='training'||!G.st)return;clearTimeout(timer);const o=G,pl=plOrder(o.st).slice(0,n),st=newState(o.hands,o.st.game,o.leader);for(const x of pl)play(st,x.c);
-  const first=o.first||(o.ended?{tp:teamPts(o.st,0),win:isWin(o.st,0)}:null);
+  const first=o.first||(o.ended?{tp:teamPts(o.st,0),win:isWin(o.st,0),g:gameName(o.st.game)}:null);
   G=Object.assign({},o,{st,dec:o.dec.filter(d=>d.n<n),first,re:true,ended:false,busy:false,show:null,tip:null,know:null,spr:null,sprDone:false,fbX:false,fb,fbc:'info',kontra:n?o.kontra:{k:0,by:[]}});DW.open=DW.end=false;TF=null;step();window.scrollTo(0,0);TF=null;tableFocus();}
 function lastOwn(st){const p=plOrder(st);for(let i=p.length-1;i>=0;i--)if(p[i].s===0)return i;return -1;}
 function undoMove(){if(G.busy||G.ended)return;const n=lastOwn(G.st);if(n>=0)replayFrom(n,'Zug zurückgenommen. Probier eine andere Karte.');}
@@ -478,10 +483,11 @@ function playFit(end){const g=[...document.querySelectorAll('.game')].find(x=>x.
   if(n&&n<=4)[...hand.children].forEach(c=>c.style.setProperty('--y',Math.round(d.sy/2)+'px'));
   document.documentElement.style.setProperty('--tblh',Math.max(200,innerHeight-TACT-h2-16)+'px');}
 // Größe und Lage der Stichkarten passend zum Tisch
-function tblFit(){const T=[...document.querySelectorAll('.game .tbl')].find(x=>x.getClientRects().length);if(!T)return;const H=T.clientHeight,W=T.clientWidth,land=matchMedia(LANDQ).matches,two=matchMedia(TWOQ).matches,cp=(document.body.classList.contains('bbon')||document.body.classList.contains('ebon'))&&H<250;let w,cy;
+function tblFit(){const T=[...document.querySelectorAll('.game .tbl')].find(x=>x.getClientRects().length);if(!T)return;const H=T.clientHeight,W=T.clientWidth,land=matchMedia(LANDQ).matches,two=matchMedia(TWOQ).matches,cp=(document.body.classList.contains('bbon')||document.body.classList.contains('ebon'))&&H<250;let w,cy,top2=false;
   if(land){const hh=parseFloat(T.closest('.game').style.getPropertyValue('--hh'))||120,free=H-hh;w=Math.min((free-50)/1.62,(W-262)/3.4,118);cy=46+w*.81;}
-  else{const top=two?50:56,A=H-top-10;w=Math.min((W-(two?136:300))/2.72,(A-4)/2.74,two?124:122);cy=top+A/2;}
-  T.style.setProperty('--cw',Math.max(40,Math.round(w))+'px');T.style.setProperty('--cy',Math.round(cy)+'px');T.classList.toggle('cp',cp);T.classList.toggle('sm',!cp&&two&&H<330);}
+  else{// Der Spieler gegenüber sitzt oben in der Mitte. Kostet das zu viel Kartengröße, rückt er nach links oben.
+    const t0=two?50:56,calc=top=>{const A=H-top-10;return[Math.min((W-(two?136:300))/2.72,(A-4)/2.74,two?124:122),top+A/2];};let r=calc(t0+(two?46:52)),o=calc(t0);top2=!cp&&(r[0]>=o[0]*.86||r[0]>=(two?78:96));if(!top2)r=o;[w,cy]=r;}
+  T.style.setProperty('--cw',Math.max(40,Math.round(w))+'px');T.style.setProperty('--cy',Math.round(cy)+'px');T.classList.toggle('cp',cp);T.classList.toggle('rt',top2);T.classList.toggle('sm',!cp&&two&&H<330);}
 // Handkarten am Handy. Hochformat: zwei Reihen ohne Überlappung (maxH = Platz für die Hand). Querformat: großer Fächer, unten angeschnitten.
 const LANDQ='(orientation:landscape) and (max-height:520px)',TWOQ='(orientation:portrait) and (max-width:620px)';
 // Kartengröße aus den Einstellungen (LS sk-csize): Größer als „Normal“ heißt, dass sich die Karten etwas überlappen.
@@ -558,11 +564,11 @@ function endHTML(){const st=G.st,r=result(st);let h;
   if(G.mode==='fixed'){const s=G.score;h+=`<div class="stars" aria-label="${s.stars} von 3 Sternen">${starsTxt(s.stars)}</div><table class="brk">${s.parts.map(p=>`<tr><td>${p[0]} <span class="mut">${p[1]}</span></td><td>+${p[2]}</td></tr>`).join('')}<tr><td><b>Gesamt</b></td><td><b>${s.pts}</b></td></tr></table>${G.scored?'':'<div class="k">Übung – zählt nicht für die Rangliste.</div>'}`;}
   const dec=G.dec;let eb=sprPref&&!G.sprDone?`<button class="btn spbtn" id="bSpruch">Spruch raushauen!</button>`:'';
   h+=`<div class="k">Auswertung: ${dec.filter(d=>d.r==='ok').length} von ${dec.length} Entscheidungen richtig</div><ul class="dec">${dec.map(d=>`<li><b>Stich ${d.t}:</b> ${esc(cardName(d.c))} ${d.r==='ok'?'<span class="c-ok">✓</span>':`– besser ${esc(cardName(d.best))} <span class="${d.r==='near'?'c-near':'c-bad'}">(${d.r==='near'?'knapp':'✗'})</span>`}${d.wc!==undefined?` <span class="mut">${Math.round(d.wc*100)} %${d.r!=='ok'?' statt '+Math.round(d.wb*100)+' %':''}</span>`:''}${d.r!=='ok'&&d.why?`<br><span class="mut">${d.why}</span>`:''}${d.r!=='ok'&&G.mode==='training'?`<br><button class="btn rebtn" data-re="${d.n}">↺ Ab hier nochmal</button>`:''}</li>`).join('')||'<li>Keine echten Entscheidungen in diesem Spiel.</li>'}</ul>${handsHTML(st)}`;
-  if(G.first){const t0=G.first,tp=st.game.type==='ramsch'?st.pts[0]:teamPts(st,0);h=h.replace('</h3>',`</h3><div class="coach info recmp"><b>Wiederholung.</b> Beim ersten Mal: ${t0.tp} Augen, ${t0.win?'gewonnen':'verloren'}. Jetzt: ${tp} Augen, ${isWin(st,0)?'gewonnen':'verloren'}.</div>`);}
+  if(G.first){const t0=G.first,tp=st.game.type==='ramsch'?st.pts[0]:teamPts(st,0);h=h.replace('</h3>',`</h3><div class="coach info recmp"><b>Wiederholung.</b> Beim ersten Mal: ${esc(t0.g)}, ${t0.tp} Augen, ${t0.win?'gewonnen':'verloren'}. Jetzt: ${esc(gameName(st.game))}, ${tp} Augen, ${isWin(st,0)?'gewonnen':'verloren'}.</div>`);}
   if(G.mode==='tag')h=h.replace('</h3>','</h3>'+dailyEndHTML());
   if(G.mode==='lern')h+=`<div class="stars" aria-label="${G.score.stars} von 3 Sternen">${starsTxt(G.score.stars)}</div><div class="k">${G.score.stars?'Level geschafft!':'Um das Level zu schaffen, musst du gewinnen. Probier’s nochmal – nimm ruhig Tipps.'}</div>`;
   if(G.mode==='lern')eb+=`<div class="row">${G.score.stars&&G.key<LP.length?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn ${G.score.stars?'':'pri'}" id="bRetry">Nochmal</button><button class="btn" id="bBack">Zur Karte</button></div>`;
-  else if(G.mode==='training')eb+=`<div class="row"><button class="btn pri" id="bNew">Nächstes Spiel</button><button class="btn" data-re="0" title="Gleiche Karten, gleiches Spiel">↺ Nochmal</button></div>`;
+  else if(G.mode==='training')eb+=`<div class="row"><button class="btn pri" id="bNew">Nächstes Spiel</button><button class="btn" data-re="0" title="Gleiche Karten, gleiches Spiel">↺ Nochmal</button><button class="btn" data-re="ann" title="Gleiche Karten, neue Ansage">↺ Neu ansagen</button></div>`;
   else if(G.mode==='tag')eb+=`<div class="row"><button class="btn ${G.goalOK?'':'pri'}" id="bRetry">Nochmal</button><button class="btn ${G.goalOK?'pri':''}" id="bBack">Zur Aufgabe</button></div>`;
   else if(G.kind==='advent')eb+=`<div class="row"><button class="btn pri" id="bBack">Zum Kalender</button><button class="btn" id="bRetry">Nochmal üben</button><button class="btn" id="bRank">Rangliste</button></div>`;
   else eb+=`<div class="row">${G.key<50?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn" id="bBack">Zur Übersicht</button><button class="btn" id="bRetry">Nochmal üben</button></div>`;
@@ -588,7 +594,7 @@ $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.bsel!==undefined){bidSel=b.dataset.bsel;render();return;}
   if(b.dataset.tout!==undefined){toutSel=!toutSel;render();return;}
   if(b.id==='bKnowX'){G.know=null;render();return;}
-  if(b.dataset.re!==undefined){const n=+b.dataset.re;replayFrom(n,n?'Gleiche Karten, gleiche Lage. Diesmal eine andere Karte?':'Gleiche Karten, gleiches Spiel. Was machst du diesmal anders?');return;}
+  if(b.dataset.re==='ann'){rebid();return;}if(b.dataset.re!==undefined){const n=+b.dataset.re;replayFrom(n,n?'Gleiche Karten, gleiche Lage. Diesmal eine andere Karte?':'Gleiche Karten, gleiches Spiel. Was machst du diesmal anders?');return;}
   if(b.id==='bUndo'){undoMove();return;}
   if(b.dataset.bt){botLv=b.dataset.bt;LS.set('sk-bot',botLv);render();return;}
   if(b.id==='bKontra'&&G.kontra&&kontraCan(G.st,0,G.kontra.k)){G.kontra.k++;G.kontra.by.push(0);render();return;}
@@ -733,7 +739,7 @@ $('spOpts').addEventListener('click',e=>{const b=e.target.closest('[data-sp]');i
 addEventListener('resize',()=>{if($('v-einstellungen').classList.contains('on'))renderSize();});
 function renderBots(){$('btOpts').innerHTML=Object.keys(BOT_LEVELS).map(k=>`<button class="btn ${k===botLv?'pri':''}" data-bt="${k}" aria-pressed="${k===botLv}">${BOT_LEVELS[k]}</button>`).join('');$('btInfo').textContent=BOT_INFO[botLv];}
 $('btOpts').addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(!b)return;botLv=b.dataset.bt;LS.set('sk-bot',botLv);renderBots();const f=$('btOpts').querySelector('.pri');if(f)f.focus({preventScroll:true});});
-function renderSettings(){renderBots();$('hlOpt').checked=HL;$('sprOpt').checked=sprPref;$('voiceOpt').checked=voicePref;$('friendsOpt').checked=friendsPref;$('tagOpt').checked=tagPref;setDeps();renderSize();renderSpeed();
+function renderSettings(){renderBots();$('hlOpt').checked=HL;$('trnOpt').checked=TRN;$('sprOpt').checked=sprPref;$('voiceOpt').checked=voicePref;$('friendsOpt').checked=friendsPref;$('tagOpt').checked=tagPref;setDeps();renderSize();renderSpeed();
   $('knowOpts').innerHTML=knowOptsHTML();$('setXtra').innerHTML=Object.keys(X_NAMES).map(k=>`<label class="kopt"><input type="checkbox" data-x="${k}" ${XTRA[k]?'checked':''}> ${X_NAMES[k]}</label>`).join('');}
 $('setXtra').addEventListener('change',e=>{const k=e.target.dataset.x;if(!k)return;XTRA[k]=e.target.checked;LS.set('sk-extra',XTRA);});
 /* Beste Gerätestimme: natürliche/neuronale deutsche Stimmen zuerst, österreichisch (näher am Bairischen) leicht bevorzugt. */
