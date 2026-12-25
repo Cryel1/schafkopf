@@ -374,28 +374,40 @@ function bidbarFit(){handFit();sideFit();const eb=[...document.querySelectorAll(
   if(!BB.on){BB.on=true;requestAnimationFrame(()=>{const t=g.getBoundingClientRect().top+scrollY-6;window.scrollTo({top:Math.max(0,t)});});}}
 // Handkarten am Handy. Hochformat: zwei Reihen ohne Überlappung (maxH = Platz für die Hand). Querformat: großer Fächer, unten angeschnitten.
 const LANDQ='(orientation:landscape) and (max-height:520px)',TWOQ='(orientation:portrait) and (max-width:620px)';
+// Kartengröße aus den Einstellungen (LS sk-csize): Größer als „Normal“ heißt, dass sich die Karten etwas überlappen.
+const CSIZE={klein:.8,normal:1,gross:1.2,riesig:1.4},CSN={klein:'Klein',normal:'Normal',gross:'Groß',riesig:'Sehr groß'};let csize=LS.get('sk-csize','normal');if(!CSIZE[csize])csize='normal';
+// Maße der Hand: w Kartenbreite, sx/sy Abstand zur nächsten Karte/Reihe, cols Karten pro Reihe
+function handDim(n,W,maxH){const k=CSIZE[csize];
+  if(matchMedia(TWOQ).matches){const cols=n>8?5:n>4?Math.ceil(n/2):Math.max(n,1),rows=n>4?2:1,c4=Math.max(4,cols),q=Math.floor((W-5*(c4-1))/c4);
+    let w=Math.round(q*k);const sy0=Math.round(q*1.5+5);
+    if(maxH){const H=maxH-14;w=Math.max(48,Math.min(w,Math.floor((rows>1?Math.max((H-5)/2,H-sy0):H)/1.5)));}
+    return{mode:'two',w,cols,rows,sx:Math.min(w+5,Math.floor((W-w)/Math.max(1,c4-1))),sy:Math.min(Math.round(w*1.5+5),sy0)};}
+  if(matchMedia(LANDQ).matches){const H=innerHeight,span=W-250;let w=Math.min(140,H*.37,span/3.6);w=Math.round(Math.min(w*k,Math.max(w,span-266)));
+    return{mode:'fan',w,hh:Math.round(Math.min(w*.98,Math.max(H*.4,Math.min(140,H*.37)*.98))),sx:Math.min((span-w)/Math.max(1,n-1),w*.62)};}
+  const base=Math.max(50,Math.min(88,innerWidth*.105)),w=Math.round(base*k);return{mode:'row',w,sx:Math.min(w-Math.max(4,Math.min(14,innerWidth*.012)),(W-w)/Math.max(1,n-1))};}
 function handFit(maxH){const hand=[...document.querySelectorAll('.game .hand')].find(h=>h.getClientRects().length);if(!hand)return;
-  const c=[...hand.children],n=c.length,S=hand.style,g=hand.closest('.game');
-  if(matchMedia(TWOQ).matches){const cols=n>8?5:n>4?Math.ceil(n/2):Math.max(n,1),rows=n>4?2:1,W=hand.clientWidth,q=Math.floor((W-5*Math.max(3,cols-1))/Math.max(4,cols));
-    const w=maxH?Math.max(48,Math.min(q,Math.floor(((maxH-14-5*(rows-1))/rows)/1.5))):q;
-    S.setProperty('--hw',w+'px');S.setProperty('--hp',Math.max(0,Math.floor((W-cols*w-5*(cols-1))/2)-1)+'px');}
-  else if(matchMedia(LANDQ).matches){const H=innerHeight,span=g.clientWidth-250,w=Math.round(Math.min(140,H*.37,span/3.6)),hh=Math.round(w*.98),free=H-hh-46;
-    S.setProperty('--hw',w+'px');S.setProperty('--hs',Math.min((span-w)/Math.max(1,n-1),w*.62).toFixed(1)+'px');
-    g.style.setProperty('--gh',H+'px');g.style.setProperty('--hh',hh+'px');g.style.setProperty('--sw',Math.round(Math.min(96,free*.44))+'px');g.style.setProperty('--sy',Math.round(46+free*.42)+'px');
-    c.forEach((e,i)=>e.style.setProperty('--t',i-(n-1)/2));}}
+  const c=[...hand.children],n=c.length,S=hand.style,g=hand.closest('.game'),W=hand.clientWidth||g.clientWidth,d=handDim(n,matchMedia(LANDQ).matches?g.clientWidth:W,maxH);
+  S.setProperty('--hw',d.w+'px');
+  if(d.mode==='two'){S.setProperty('--hth',(n?Math.round(d.w*1.5)+(d.rows-1)*d.sy:0)+'px');
+    c.forEach((e,i)=>{const r=Math.floor(i/d.cols),m=r?n-d.cols:Math.min(n,d.cols),x0=(W-d.w-(m-1)*d.sx)/2;e.style.setProperty('--x',Math.round(x0+(i-r*d.cols)*d.sx)+'px');e.style.setProperty('--y',r*d.sy+'px');});}
+  else if(d.mode==='fan'){const H=innerHeight,free=H-d.hh-46;S.setProperty('--hs',d.sx.toFixed(1)+'px');
+    g.style.setProperty('--gh',H+'px');g.style.setProperty('--hh',d.hh+'px');g.style.setProperty('--sw',Math.round(Math.min(96,free*.44))+'px');g.style.setProperty('--sy',Math.round(46+free*.42)+'px');
+    c.forEach((e,i)=>e.style.setProperty('--t',i-(n-1)/2));}
+  else{S.setProperty('--ho',(d.sx-d.w).toFixed(1)+'px');// Tisch so hoch, dass die Hand darunter noch ins Bild passt
+    const T=Math.round(Math.min(Math.max(380,Math.min(520,innerWidth*.5)),Math.max(380,innerHeight-130-d.w*1.5)));g.style.setProperty('--dt',T+'px');g.style.setProperty('--ds',Math.round(Math.min(100,(T/2-50)/1.62))+'px');}}
 // Querformat: Tisch füllt den Bildschirm. Knöpfe liegen auf dem Tisch, alles andere (Erklärung, Auswertung, Einstellungen) in einer Klappe rechts.
 const DW={open:false,end:false};
 function sideFit(){const side=[...document.querySelectorAll('.game .side')].find(x=>x.getClientRects().length);if(!side||!matchMedia(LANDQ).matches)return;
   let d=side.querySelector('.drawer');
   if(!d){d=document.createElement('div');d.className='drawer';const end=!!side.querySelector('.endbar'),row=side.querySelector('#bLast,#oLast');if(row)row.parentElement.classList.add('tact');
     [...side.childNodes].forEach(x=>{if(x.nodeType!==1||!x.matches('.bidbar,.kbtn,.tact'))d.append(x);});
-    const X=document.createElement('button');X.className='btn dwx';X.dataset.dw='0';X.textContent='✕ Schließen';d.prepend(X);side.append(d);const tb=side.querySelector('.bidbar .bbtip');if(tb)side.append(tb);
+    const X=document.createElement('button');X.className='btn dwx';X.dataset.dw='0';X.textContent='✕ Schließen';const M=document.createElement('button');M.className='btn dwm';M.dataset.dw='menu';M.textContent='☰ Menü';const hd=document.createElement('div');hd.className='dwhd';hd.append(M,X);d.prepend(hd);side.append(d);const tb=side.querySelector('.bidbar .bbtip');if(tb)side.append(tb);
     const b=document.createElement('button');b.dataset.dw='1';const co=d.querySelector('.coach'),v=co&&co.querySelector('.c-ok,.c-near,.c-bad'),k=side.id==='g-side'&&!end&&!side.querySelector('.bidbar');
     b.className='btn dwb'+(k&&v?(v.matches('.c-ok')?' good':v.matches('.c-near')?' ok':' bad'):'');
     b.innerHTML=end?'Ergebnis':d.querySelector('.know')?'Wissenskarte':k&&v?`${v.matches('.c-ok')?'✓ Gut':v.matches('.c-near')?'Knapp':'✗ Kostet'}<small>Warum?</small>`:k&&G&&G.tip?'Tipp<small>Warum?</small>':k?'Erklärung':'Mehr';side.append(b);
     if(end&&!DW.end)DW.open=true;if(!end&&DW.end)DW.open=false;DW.end=end;}
   side.classList.toggle('dwopen',DW.open);}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dw]');if(b)DW.open=b.dataset.dw==='1';else if(DW.open&&e.target.closest('.game .tbl'))DW.open=false;else return;sideFit();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dw]');if(b){DW.open=b.dataset.dw==='1';if(b.dataset.dw==='menu')window.scrollTo({top:0,behavior:'smooth'});}else if(DW.open&&e.target.closest('.game .tbl'))DW.open=false;else return;sideFit();});
 addEventListener('hashchange',()=>{DW.open=DW.end=false;});
 // Querformat am Handy: einmal pro Spielansicht direkt an den Tisch scrollen (Kopfleiste bleibt oben erreichbar).
 var TF=null;function tableFocus(){const g=[...document.querySelectorAll('.game')].find(x=>x.getClientRects().length);if(!g||TF===g)return;TF=g;requestAnimationFrame(()=>window.scrollTo({top:g.getBoundingClientRect().top+scrollY}));}
@@ -576,7 +588,12 @@ $('tagBox').addEventListener('click',e=>{
 $('tagOpt').checked=tagPref;$('tagOpt').addEventListener('change',e=>{tagPref=e.target.checked;LS.set('sk-tag',tagPref);});
 /* Einstellungs-Seite: alle Schalter an einem Ort (gleicher Speicher wie die Schnell-Schalter in Lernpfad und Training). */
 function setDeps(){['voiceOpt','friendsOpt'].forEach(id=>{$(id).disabled=!sprPref;$(id).closest('.setrow').classList.toggle('off',!sprPref);});}
-function renderSettings(){$('hlOpt').checked=HL;$('sprOpt').checked=sprPref;$('voiceOpt').checked=voicePref;$('friendsOpt').checked=friendsPref;$('tagOpt').checked=tagPref;setDeps();
+function renderSize(){$('csOpts').innerHTML=Object.keys(CSIZE).map(k=>`<button class="btn ${k===csize?'pri':''}" data-cs="${k}" aria-pressed="${k===csize}">${CSN[k]}</button>`).join('');
+  const el=$('csPrev'),W=el.clientWidth;if(!W)return;const land=matchMedia(LANDQ).matches,two=matchMedia(TWOQ).matches,d=handDim(8,land?innerWidth:two?Math.min(W+32,innerWidth-24):Math.min(900,innerWidth*.62)),n=two?4:8,sx=Math.min(d.sx,(W-d.w)/(n-1));
+  el.style.height=Math.round(land?d.hh:d.w*1.5)+'px';el.innerHTML=[3,11,19,4,16,0,9,29].slice(0,n).map((c,i)=>cardHTML(c,'','div').replace('<div ',`<div style="position:absolute;top:0;width:${d.w}px;left:${Math.round((W-d.w-(n-1)*sx)/2+i*sx)}px" `)).join('');}
+$('csOpts').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;csize=b.dataset.cs;LS.set('sk-csize',csize);renderSize();const f=$('csOpts').querySelector('.pri');if(f)f.focus({preventScroll:true});});
+addEventListener('resize',()=>{if($('v-einstellungen').classList.contains('on'))renderSize();});
+function renderSettings(){$('hlOpt').checked=HL;$('sprOpt').checked=sprPref;$('voiceOpt').checked=voicePref;$('friendsOpt').checked=friendsPref;$('tagOpt').checked=tagPref;setDeps();renderSize();
   $('knowOpts').innerHTML=knowOptsHTML();$('setXtra').innerHTML=Object.keys(X_NAMES).map(k=>`<label class="kopt"><input type="checkbox" data-x="${k}" ${XTRA[k]?'checked':''}> ${X_NAMES[k]}</label>`).join('');}
 $('setXtra').addEventListener('change',e=>{const k=e.target.dataset.x;if(!k)return;XTRA[k]=e.target.checked;LS.set('sk-extra',XTRA);});
 /* Beste Gerätestimme: natürliche/neuronale deutsche Stimmen zuerst, österreichisch (näher am Bairischen) leicht bevorzugt. */
