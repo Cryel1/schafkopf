@@ -168,7 +168,7 @@ function renderQuiz(){const Q=LQ,L=lpLv(Q.n),XL=typeof Q.n==='string';let h=`<di
     <div class="lpopts ${cardsOpt?'cards':''}">${q.opts.map((o,i)=>{const sel=q.multi&&Q.sel&&Q.sel.includes(i);const cl=Q.ans===null?(sel?'sel':''):q.ok.includes(i)?'right':(q.multi?sel:i===Q.ans)?'wrong':'';
       return `<button class="${cardsOpt?'':'btn'} ${cl}" data-a="${i}" ${q.multi?`aria-pressed="${!!sel}"`:''} ${Q.ans!==null?'disabled':''}>${q.multi&&Q.ans===null?(sel?'☑ ':'☐ '):''}${cardsOpt?cardHTML(o.c,'','div')+(o.lab?`<small>${esc(o.lab)}</small>`:''):esc(lpT(o.t))}</button>`;}).join('')}</div>`;
   if(q.multi&&Q.ans===null)h+=`<div class="row" style="margin-top:10px"><button class="btn pri" id="lpCheck" ${Q.sel&&Q.sel.length?'':'disabled'}>Prüfen</button></div>`;
-  if(Q.ans!==null){const r=q.multi?Q.ans===1:q.ok.includes(Q.ans);h+=`<div class="coach ${r?'good':'bad'} lpwhy">${r?'<b class="c-ok">✓ Richtig!</b>':'<b class="c-bad">✗ Leider nicht.</b>'} ${esc(lpT(q.why))}</div><div class="row" style="margin-top:10px"><button class="btn pri" id="lpGo">${Q.i+1<Q.qs.length?'Weiter':'Auswertung'}</button></div>`;}
+  if(Q.ans!==null){const r=q.multi?Q.ans===1:q.ok.includes(Q.ans);h+=`<div class="lpfb"><div class="coach ${r?'good':'bad'} lpwhy">${r?'<b class="c-ok">✓ Richtig!</b>':'<b class="c-bad">✗ Leider nicht.</b>'} ${esc(lpT(q.why))}</div><div class="row" style="margin-top:10px"><button class="btn pri" id="lpGo">${Q.i+1<Q.qs.length?'Weiter':'Auswertung'}</button></div></div>`;}
   h+=`<div class="row lpexit"><button class="btn" id="lpMapB">${XL?'Zur Übersicht':'Zur Karte'}</button></div>`;
   $('lpQuiz').innerHTML=h+'</div>';
   if(Q.ans!==null){const g=$('lpGo');if(g)g.focus({preventScroll:true});}}
