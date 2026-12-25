@@ -18,7 +18,7 @@ function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.bayern).card(c);}
 window.SK_DECK={card:c=>deckCard(c),name:()=>DECK,sym:i=>DECK==='comic'?{id:'p'+i,col:SUITCOL[i]}:{id:'bp'+i,col:''}};
 function cardHTML(c,cls,tag,deck){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${deckCard(c,deck)}</${tag}>`;}
 /* ---------- Routing ---------- */
-const VIEWS=['start','lernen','training','challenge','advent','aufgabe','punkte','statistik','online','rangliste','regeln','buch','einstellungen','spiel'];
+const VIEWS=['start','lernen','training','challenge','advent','aufgabe','punkte','statistik','online','rangliste','regeln','buch','einstellungen','datenschutz','spiel'];
 function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))v='start';
   if(v==='training'){if(!G||G.mode!=='training')newTraining();v='spiel';}
   if(v==='spiel'&&!G)v='start';
@@ -31,7 +31,7 @@ addEventListener('hashchange',route);
 /* Menü-Blatt: alle Seiten auf einen Blick. Öffnet sich über „Mehr“ oben und über ☰ am Spieltisch. */
 const MENU=[['Spielen',[['training','🃏','Training'],['aufgabe','📅','Tagesaufgabe'],['challenge','⭐','Challenge'],['online','👥','Online-Tisch']]],
   ['Lernen',[['lernen','🎓','Lernpfad'],['regeln','📋','Regeln'],['buch','📖','Buch']]],
-  ['Rundherum',[['rangliste','🏆','Rangliste'],['statistik','📊','Statistik'],['punkte','✎','Punkteschreiber'],['einstellungen','⚙','Einstellungen']]]];
+  ['Rundherum',[['rangliste','🏆','Rangliste'],['statistik','📊','Statistik'],['punkte','✎','Punkteschreiber'],['einstellungen','⚙','Einstellungen'],['datenschutz','🔒','Datenschutz']]]];
 let menuFrom=null;
 function menuOpen(b){const m=$('menu');menuFrom=b||null;const v=(document.querySelector('.view.on')||{id:''}).id.slice(2),cur=v==='spiel'&&G?(G.mode==='training'?'training':G.kind==='chk'?'challenge':G.kind):v;
   m.innerHTML=`<div class="mnbox" role="dialog" aria-modal="true" aria-label="Menü"><div class="mnhd"><a class="btn" href="#start">⌂ Startseite</a><button class="btn" data-mx>✕ Schließen</button></div>${MENU.map(([t,l])=>`<div class="k">${t}</div><div class="mngrid">${l.map(([h,i,n])=>`<a href="#${h}" class="${h===cur?'on':''}"><i aria-hidden="true">${i}</i>${n}</a>`).join('')}</div>`).join('')}</div>`;
@@ -82,13 +82,20 @@ function knowEnd(){const st=G.st,g=st.game,tr=['end'];if(g.type!=='ramsch'){cons
   G.know=null;knowFire(tr,true);}
 function knowHTML(kk){const k=kk||(G&&G.know);if(!k)return'';const q=KQ[k.q]||KQ.calc;
   return `<div class="know k-${k.t}"><button class="kx" id="${kk?'lpKnowX':'bKnowX'}" aria-label="Wissenskarte schließen">×</button><div class="kt">${KNOW_TOPICS[k.t]}</div><b>${esc(k.h)}</b><div>${k.x}</div><div class="kq">${q.u?`Quelle: <a href="${q.u}" target="_blank" rel="noopener">${esc(q.n)}</a>`:'Selbst nachgerechnet'}</div></div>`;}
-$('nm').value=myName;$('nm').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,24);LS.set('sk-name',myName);if(typeof livePush==='function')livePush();});
+// Name: gemerkt wird beim Tippen, in die Rangliste geht er erst beim Bestätigen (Enter oder Feld verlassen), dann kommt kurz der Hinweis
+let nmT=null;const nmInfo=t=>document.querySelectorAll('.nminfo').forEach(x=>{x.textContent=t;});
+function nameInput(e){myName=e.target.value.trim().slice(0,24);LS.set('sk-name',myName);for(const i of ['nm','oName'])if(e.target.id!==i)$(i).value=myName;}
+function nameDone(){if(myName)livePush();else if(LIVEON)liveSet(false);clearTimeout(nmT);
+  nmInfo(!myName?'Name entfernt.':LIVEON?'Gespeichert. Andere sehen den Namen in der Rangliste und am Online-Tisch, ein Spitzname reicht.':'Gespeichert. Andere sehen den Namen nur am Online-Tisch oder wenn du ein Blatt verschickst, ein Spitzname reicht.');
+  nmT=setTimeout(()=>nmInfo('Ein Spitzname reicht.'),8000);}
+for(const i of ['nm','oName']){$(i).value=myName;$(i).addEventListener('input',nameInput);$(i).addEventListener('change',nameDone);}
 /* ----- Eigenes Blatt bearbeiten ----- */
 const CU={pick:-1,clr:false,msg:''};
 function renderCustomEdit(){const el=$('deckEdit');el.hidden=DECK!=='custom';if(el.hidden)return;
   const n=customCount();
   el.innerHTML=`<label class="cf" style="max-width:360px"><span>Name des Blatts</span><input id="cuName" maxlength="40" value="${esc(CUSTOM.name)}"></label>
    <p class="k" style="margin:8px 0">${n} von 32 Karten haben ein eigenes Bild. Tipp auf eine Karte, um ihr Bild zu wählen oder zu tauschen.</p>
+   <p class="k cupriv" style="margin:8px 0"><b>Deine Bilder bleiben auf diesem Gerät</b>, auch am Online-Tisch sehen die anderen sie nicht. Nur in der gespeicherten Datei sind sie mit drin. Nimm nur Fotos von Leuten, die einverstanden sind. <a href="#datenschutz">Mehr dazu</a></p>
    <div class="cugrid">${[0,1,2,3].map(s=>[3,4,2,0,1,5,6,7].map(r=>cardHTML(s*8+r,CUSTOM.imgs[s*8+r]?'':'cuempty','button','custom')).join('')).join('')}</div>
    <div class="row" style="margin-top:10px"><button class="btn" id="cuMultiB">Mehrere Bilder auf einmal</button><button class="btn" id="cuSave" ${n?'':'disabled'}>Als Datei speichern</button><button class="btn" id="cuLoadB">Blatt-Datei laden</button><button class="btn" id="cuClear" ${n?'':'disabled'}>${CU.clr?'Wirklich alle löschen?':'Alle Bilder löschen'}</button></div>
    <p class="k" style="margin:8px 0 0">„Mehrere Bilder“ füllt die leeren Karten in der Reihenfolge oben: je Farbe Ober, Unter, König, Sau, Zehner, Neuner, Achter, Siebener. Mit „Als Datei speichern“ kannst du das Blatt an andere weitergeben.</p>
@@ -695,7 +702,7 @@ const grpLink=c=>{const nm=GRPN[c]||(grpName(c).startsWith('Gruppe ')?'':grpName
 let grpMsg='';
 function renderGrp(){
   $('grpSel').innerHTML=GRP.length?`<button class="chip ${grpView?'':'on'}" data-gv="" aria-pressed="${!grpView}">Alle</button>${GRP.map(c=>`<button class="chip ${grpView===c?'on':''}" data-gv="${c}" aria-pressed="${grpView===c}">${esc(grpName(c))}</button>`).join('')}`:'';
-  const noName=!myName?'<p class="k" style="margin:8px 0 0">Trag auf der <a href="#start">Startseite</a> deinen Namen ein, damit dich die anderen sehen.</p>':'';
+  const noName=!myName?'<p class="k" style="margin:8px 0 0">Trag auf der <a href="#start">Startseite</a> deinen Namen ein, damit dich die anderen sehen.</p>':typeof LIVEON!=='undefined'&&!LIVEON&&GRP.length?'<p class="k" style="margin:8px 0 0">Die anderen sehen dich erst, wenn du in der Live-Rangliste mitmachst.</p><button class="btn" id="grpLive" style="margin-top:6px">Mitmachen</button>':'';
   const fail=typeof LIVE!=='undefined'&&LIVE.extFail?'<p class="k" style="margin:8px 0 0"><b>Gruppen sind gerade nicht verfügbar</b> – die allgemeine Rangliste läuft weiter.</p>':'';
   $('grpBox').innerHTML=`<p class="mut" style="margin-top:0">Eure eigene Rangliste, z. B. für die Klasse oder den Stammtisch. Gründe eine Gruppe und schick den Link rum – wer ihn öffnet, ist dabei. Kein Konto nötig. Du kannst in bis zu ${GRP_MAX} Gruppen sein.</p>
     ${GRP.map(c=>`<div class="grpitem"><div class="grphd"><b class="grpnm">${esc(grpName(c))}</b><span class="mut">Code ${grpFmt(c)}</span></div>
@@ -705,7 +712,7 @@ function renderGrp(){
     <div class="row" style="margin-top:10px"><input id="grpIn" placeholder="Code, z. B. ABC-234" aria-label="Gruppen-Code" autocomplete="off" style="flex:1 1 160px"><button class="btn" id="grpJoin">Beitreten</button></div>`:''}
     <div class="msg" id="grpMsg">${esc(grpMsg)}</div>${noName}${fail}`;}
 $('grpSel').addEventListener('click',e=>{const b=e.target.closest('[data-gv]');if(!b)return;grpView=b.dataset.gv;LS.set('sk-grpview',grpView);renderRank();});
-$('grpBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grpMsg='';
+$('grpBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grpMsg='';if(b.id==='grpLive'){liveSet(true);return;}
   if(b.id==='grpNewB'){const c=grpNew(),nm=grpNameClean($('grpNm').value);grpMsg=grpAdd(c,nm)||`${nm||'Gruppe '+grpFmt(c)} gegründet. Jetzt den Einladungslink an deine Leute schicken.`;}
   if(b.id==='grpJoin'){const c=grpClean($('grpIn').value);const m=grpAdd(c);grpMsg=m||`Du bist in ${grpName(c)}.`;}
   if(b.dataset.gx){const c=b.dataset.gx;GRP=GRP.filter(x=>x!==c);delete GRPN[c];if(grpView===c)grpView='';grpSave();grpMsg='Gruppe verlassen.';}
@@ -855,25 +862,40 @@ async function fbAuth(){let a=LS.get('sk-fb',null);
     const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
     if(!r.ok)return false;const j=await r.json();a={uid:j.localId,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};LS.set('sk-fb',a);LIVE.uid=a.uid;LIVE.tok=a.tok;return true;
   }catch(e){return false;}}
+// Mitmachen nur auf Wunsch (sk-live). Wer vor dem Schalter schon mit Namen in der Rangliste stand, bleibt drin.
+let LIVEON=LS.get('sk-live',null);if(LIVEON===null){LIVEON=!!(myName&&LS.get('sk-fb',null));if(LIVEON)LS.set('sk-live',true);}
+let liveDel=LS.get('sk-live-del',false);// Löschen steht noch aus (war offline) -> beim nächsten Start nochmal
+let liveJob=Promise.resolve();
+function liveShow(msg){document.querySelectorAll('.liveOpt').forEach(x=>{x.checked=LIVEON;});if(msg!==undefined)document.querySelectorAll('.liveMsg').forEach(x=>{x.textContent=msg;});}
+async function liveRemove(){await liveJob;if(LIVEON)return true;
+  try{if(LS.get('sk-fb',null)){if(!await fbAuth())throw 0;const r=await fetch(`${FB.db}/scores/${LIVE.uid}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'DELETE'});if(!r.ok)throw 0;}
+    liveDel=false;LS.set('sk-live-del',false);return true;}catch(e){return false;}}
+async function liveSet(on){if(on&&!myName){liveShow('Trag zuerst deinen Namen ein, ein Spitzname reicht.');return;}
+  LIVEON=on;LS.set('sk-live',on);clearTimeout(livePushT);liveDel=!on;LS.set('sk-live-del',liveDel);
+  nmInfo('Ein Spitzname reicht.');if(on){liveShow('Du bist dabei.');livePush();renderRank();return;}
+  liveShow('Eintrag wird gelöscht …');const ok=await liveRemove();if(LIVEON)return;
+  liveShow(ok?'Du bist nicht mehr dabei, dein Eintrag ist gelöscht.':'Löschen hat gerade nicht geklappt. Die App versucht es beim nächsten Start nochmal.');renderRank();if(ok&&$('v-rangliste').classList.contains('on'))liveFetch();}
+document.querySelectorAll('.liveOpt').forEach(x=>x.addEventListener('change',e=>liveSet(e.target.checked)));
 let livePushT=null;
-function livePush(){if(!myName)return;clearTimeout(livePushT);livePushT=setTimeout(async()=>{
+function livePush(){if(!myName||!LIVEON)return;clearTimeout(livePushT);livePushT=setTimeout(()=>{liveJob=liveJob.then(livePut);},900);}
+async function livePut(){if(!myName||!LIVEON)return;
   if(!await fbAuth()){LIVE.status='err';return;}const e=myEntry();
   // Felder k (Challenge kurz) und g (Gruppen) sind neu: lehnt der Server sie ab, wird ohne sie gespeichert, damit die Rangliste weiterläuft.
   const put=body=>fetch(`${FB.db}/scores/${LIVE.uid}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify(body)});
   try{const base={n:e.n,r:e.r,c:e.c,t:Date.now()},ext={};if(Object.keys(e.k).length)ext.k=e.k;if(Object.keys(e.g).length)ext.g=e.g;const hasExt=Object.keys(ext).length>0;
     let r=await put(hasExt&&!LIVE.extFail?{...base,...ext}:base);
     if(!r.ok&&hasExt&&!LIVE.extFail){r=await put(base);if(r.ok)LIVE.extFail=true;}
-    if(r.ok)liveFetch();}catch(x){}},900);}
+    if(r.ok)liveFetch();}catch(x){}}
 function grpParse(g){const o={};if(g&&typeof g==='object')for(const k in g){const c=grpClean(k);if(c.length===6)o[c]=typeof g[k]==='string'?grpNameClean(g[k])||1:1;}return o;}
 async function liveFetch(){
   try{const r=await fetch(`${FB.db}/scores.json`);if(!r.ok)throw 0;const j=(await r.json())||{};
     LIVE.rows=Object.entries(j).map(([uid,v])=>({uid,n:String((v&&v.n)||'?').slice(0,24),r:cleanRes(v&&v.r,24),c:cleanRes(v&&v.c,50),k:cleanRes(v&&v.k,50),g:grpParse(v&&v.g),t:+(v&&v.t)||0}));LIVE.status='ok';LIVE.at=Date.now();}
   catch(e){LIVE.status='err';}
   if($('v-rangliste').classList.contains('on'))renderRank();}
-function liveStatusHTML(){if(LIVE.status==='ok'){const d=new Date(LIVE.at);return `<span class="livedot"></span>Live – alle Ergebnisse werden automatisch geteilt · Stand ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} Uhr`;}
+function liveStatusHTML(){if(LIVE.status==='ok'){const d=new Date(LIVE.at);return `<span class="livedot"></span>Live${LIVEON?' – deine Ergebnisse werden automatisch geteilt':' – deine Zeile siehst nur du'} · Stand ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} Uhr`;}
   if(LIVE.status==='err')return 'Live-Rangliste gerade nicht erreichbar'+(IS_PREVIEW?' (in der Claude-Vorschau ist sie gesperrt)':' – prüf deine Internetverbindung')+'. Die Codes unten funktionieren immer.';
   return 'Live-Rangliste wird geladen …';}
-grpReady=true;if(myName)livePush();else liveFetch();
+grpReady=true;liveShow();if(LIVEON)livePush();else if(liveDel)liveRemove();
 
 /* ---------- Spielercode: Fortschritt auf mehreren Geräten (Firebase /sync/<code>) ----------
    Gespeichert werden nur Name und Ergebnisse (Adventskalender, Challenge, Lernpfad, Tagesaufgabe) – keine persönlichen Daten.
@@ -1023,8 +1045,6 @@ const NETFAIL='Der Online-Tisch kann gerade keine Verbindung zum Server aufbauen
 function randCode(){const w=['SAU','OBER','WENZ','GEIER','HERZ','GRAS','EICHEL','UNTER'];return w[Math.floor(Math.random()*w.length)]+'-'+(1000+Math.floor(Math.random()*9000));}
 function needName(){if(!myName){oMsg('Trag bitte zuerst oben deinen Namen ein.');const n=$('oName');if(n)n.focus();return true;}return false;}
 /* Name direkt am Online-Tisch (gleicher Speicher wie auf der Startseite) */
-$('oName').value=myName;$('oName').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;if(typeof livePush==='function')livePush();});
-$('nm').addEventListener('input',()=>{$('oName').value=myName;});
 const tableLink=c=>location.origin+location.pathname+'?tisch='+encodeURIComponent(c)+'#online';
 async function shareTable(c,el){const url=tableLink(c);if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Schafkopf – Online-Tisch',text:'Setz dich an meinen Schafkopf-Tisch ('+c+'):',url});el.textContent='Geteilt.';return;}catch(e){if(e&&e.name==='AbortError')return;}}
   copy(url,el,'Link kopiert – schick ihn in eure Gruppe. Wer ihn antippt, sitzt gleich am Tisch.');}

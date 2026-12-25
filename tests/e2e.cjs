@@ -64,14 +64,14 @@ async function groupTest(browser){
     await ctx.addInitScript(s=>{if(!localStorage.getItem('seeded')){localStorage.setItem('seeded','1');for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]));}},store);
     const p=await ctx.newPage();p.on('pageerror',e=>{res.errors.push('gruppe: '+e.message);console.log('JS-FEHLER gruppe',e.message);});await p.goto(url||BASE+'#rangliste');await p.waitForTimeout(400);return {ctx,p};};
   const res1={"1":{done:true,pts:80,stars:2,ok:4,tot:5,ts:1}};
-  const C=await mk({'sk-name':'Carl','sk-prog':res1});
-  const A=await mk({'sk-name':'Anna','sk-prog':res1});
+  const C=await mk({'sk-live':true,'sk-name':'Carl','sk-prog':res1});
+  const A=await mk({'sk-live':true,'sk-name':'Anna','sk-prog':res1});
   await A.p.fill('#grpNm','Klasse 7b');await A.p.click('#grpNewB');await A.p.waitForTimeout(500);
   const code=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('sk-grp'))[0]);
   const link=await A.p.evaluate(()=>{let t='';navigator.clipboard.writeText=x=>{t=x;return Promise.resolve();};document.querySelector('[data-gl]').click();return new Promise(r=>setTimeout(()=>r(t),50));});
   ok('gruppe: Link enthält Namen',/n=Klasse%207b/.test(link)&&/Klasse 7b/.test(link),link);
   ok('gruppe: Code erstellt',/^[A-Z2-9]{6}$/.test(code||''),code);
-  const B=await mk({'sk-name':'Ben','sk-prog':res1},true,BASE+'?gruppe='+code.toLowerCase()+'&n=Klasse%207b#rangliste');
+  const B=await mk({'sk-live':true,'sk-name':'Ben','sk-prog':res1},true,BASE+'?gruppe='+code.toLowerCase()+'&n=Klasse%207b#rangliste');
   ok('gruppe: Link tritt bei',await B.p.evaluate(c=>JSON.parse(localStorage.getItem('sk-grp')||'[]').includes(c),code));
   ok('gruppe: Adresszeile aufgeräumt',await B.p.evaluate(()=>!location.search));
   ok('gruppe: Name kommt mit dem Link',/Klasse 7b/.test(await B.p.evaluate(()=>document.getElementById('grpSel').textContent)));
@@ -85,7 +85,7 @@ async function groupTest(browser){
   await noOverflow(B.p,'mobil','Gruppe');
   await B.p.evaluate(()=>document.getElementById('grpPanel').scrollIntoView());await B.p.screenshot({path:'/tmp/shot-mobil-gruppe.png'});
   // Server lehnt neue Felder ab -> Eintrag kommt trotzdem an
-  FB_STRICT=true;const D=await mk({'sk-name':'Dora','sk-prog':res1,'sk-grp':[code]});await D.p.waitForTimeout(800);
+  FB_STRICT=true;const D=await mk({'sk-live':true,'sk-name':'Dora','sk-prog':res1,'sk-grp':[code]});await D.p.waitForTimeout(800);
   const dd=Object.values(FBDB.scores||{}).find(x=>x.n==='Dora');
   ok('gruppe: Rückfall ohne neue Felder',dd&&!dd.g&&dd.r,JSON.stringify(dd));
   ok('gruppe: Hinweis bei Rückfall',/nicht verfügbar/.test(await D.p.evaluate(()=>document.getElementById('grpBox').textContent)));
