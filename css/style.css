@@ -137,7 +137,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .c-ok{color:var(--good)}.c-near{color:var(--ok)}.c-bad{color:var(--bad)}
 .evl{list-style:none;margin:6px 0 0;padding:0;font-size:14px}
 .evl li{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed var(--line)}.evl li.b{color:var(--good);font-weight:700}
-.bid{display:flex;flex-direction:column;gap:8px}.bid .row .btn{flex:1 1 auto;min-height:40px;padding:0 10px}
+.bid{display:flex;flex-direction:column;gap:8px}.bid .row .btn{flex:1 1 auto;min-height:44px;padding:0 10px}
 .score{font-family:Vollkorn,serif;font-size:42px;line-height:1;font-weight:800}
 .stars{color:var(--gold2);font-size:26px;letter-spacing:3px}
 .brk{width:100%;font-size:14px;border-collapse:collapse}.brk td{padding:3px 0;border-bottom:1px dashed var(--line)}.brk td:last-child{text-align:right;white-space:nowrap}
@@ -290,7 +290,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 /* Handy: Menü in einer wischbaren Zeile, Musik-Knopf neben dem Logo */
 @media(max-width:700px){.topin{display:grid;grid-template-columns:1fr auto;row-gap:4px}.topin .mbtn{grid-row:1;grid-column:2}
 .nav{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 calc(-1*max(3vw,12px));padding:0 max(3vw,12px) 2px}.nav::-webkit-scrollbar{display:none}
-.nav a{white-space:nowrap;flex:none;min-height:40px;display:flex;align-items:center}}
+.nav a{white-space:nowrap;flex:none;min-height:44px;display:flex;align-items:center}}
 .lplab{font-weight:700;font-size:14px;color:var(--mut);margin:4px 0 6px;text-align:center}
 .lptable{background:var(--felt);border-radius:14px;padding:10px 6px 6px}.lptable .lptr small{color:#fff}
 .lpshow.lphand{gap:4px}.lpshow.lphand .card{width:min(64px,11vw)}
@@ -298,7 +298,7 @@ input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:1
 .lpopts .sel{border-color:var(--blue)!important;background:#e3edf8;box-shadow:0 0 0 2px var(--blue)}
 .kline{background:#fbe7e4;border-left:5px solid var(--bad);border-radius:8px;padding:6px 10px;font-size:15px;margin:6px 0}
 .kbtn{background:#fff;border:2px solid var(--bad);color:var(--bad);font-weight:800;min-height:48px;width:100%;margin-top:4px}
-.xtra{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:8px 0}.xtra summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+.xtra{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:8px 0}.xtra summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .xgrid{display:flex;flex-wrap:wrap;gap:0 6px}
 /* Lernpfad: Umschalter Lernweg / Zusatz-Spiele und Raster-Karte */
 .lptabs{margin:4px 0 12px}.lptabs .btn{flex:1;min-height:44px}
@@ -398,7 +398,7 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
   .topin{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;padding-top:4px;padding-bottom:4px}
   .topin .logo{grid-column:1}.topin .tbtns{grid-column:3;grid-row:1}.tbtns .tl{display:none}#bSet{padding:0 10px}
   .nav{grid-column:2;grid-row:1;margin:0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.nav::-webkit-scrollbar{display:none}
-  .nav a{white-space:nowrap;flex:none;padding:8px 9px;font-size:14px}
+  .nav a{white-space:nowrap;flex:none;padding:8px 9px;font-size:14px;min-height:44px;display:flex;align-items:center}
   .game .endbar .row .btn{white-space:normal;line-height:1.15;padding:4px 4px;font-size:13px}}
 /* Einheitliche Umschalter: Lang/Kurz überall wie goldene Knöpfe */
 #chMode button{border-radius:10px;border-color:#cdbfa8;font-weight:600}#chMode button.on{background:var(--gold);border-color:var(--gold2);color:#2a1a00}
@@ -424,14 +424,14 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
 .tag-b{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}.tag-b a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:560px){.tag-l{flex-wrap:wrap;position:relative;padding-right:40px}.tag-k{width:100%;font-size:14px}.tag-v{position:absolute;right:14px;top:calc(50% - 7px)}}
 /* Größere Handkarten am Handy (25.12.): hochkant zwei Reihen, quer Vollbild-Tisch mit Fächer. Maße kommen aus handFit() in app.js */
-.drawer{display:contents}.dwx,.dwb{display:none}
+.drawer{display:contents}.dwhd,.dwx,.dwb{display:none}
 @media (orientation:portrait) and (max-width:620px){
-  .game .hand{flex-wrap:wrap;gap:5px;min-height:0;padding:10px var(--hp,0px) 4px}
-  .game .hand .card,.game .hand .card:first-child{width:var(--hw,22vw);margin-left:0;flex:none}
+  .game .hand{display:block;position:relative;min-height:0;padding:0;height:calc(var(--hth,0px) + 14px)}
+  .game .hand .card,.game .hand .card:first-child{position:absolute;width:var(--hw,22vw);margin:0;left:var(--x,0);top:calc(var(--y,0px) + 10px);box-shadow:-2px 1px 6px rgba(0,0,0,.4)}
+  .game .hand .card.hl{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34d}
   .game .tbl{height:clamp(300px,calc(100vh - 75vw - 110px),400px)}
   .game .seat.s2{flex-direction:row;gap:6px}.game .seat.s2 .badge em{display:inline;margin-left:6px}
   .bbon .game .seat.s0{right:auto;left:50%;transform:translateX(-50%);bottom:10px}.bbon .game .seat.s0 .badge em{display:inline;margin-left:6px}
-  .bbon .game .hand{padding-top:8px}
   .bbon .game .badge em.r{max-width:76px;overflow:hidden;text-overflow:ellipsis}.bbon .game .seat.s2 .badge em.r{max-width:84px;display:inline-block;vertical-align:bottom}
   .game .side:not(:has(.endbar))>.coach{order:-1}
 }
@@ -464,10 +464,18 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
   .game .bidbar .row{gap:6px}.game .bidbar .bid{gap:6px}.game .bidbar .coach{padding:5px 10px}
   .game .drawer{display:none;position:absolute;z-index:20;right:0;top:0;bottom:0;width:min(400px,62%);background:var(--cream);box-shadow:-8px 0 24px rgba(0,0,0,.5);border-radius:16px 0 0 16px;padding:12px 14px;overflow:auto;flex-direction:column;gap:8px}
   .game .drawer>*{flex-shrink:0}.game .dwopen .drawer{display:flex}
-  .game .drawer .dwx{display:block;align-self:flex-end;min-height:44px;order:-2;font-size:14px;position:sticky;top:0;z-index:2}
+  .game .drawer .dwhd{display:flex;justify-content:space-between;gap:8px;order:-2;position:sticky;top:-12px;margin:-12px -14px 0;padding:10px 14px 6px;background:var(--cream);z-index:2}.game .drawer .dwx,.game .drawer .dwm{display:block;min-height:44px;font-size:14px}
   .fhint{display:block;position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.96);z-index:60;max-width:min(60vw,420px);background:var(--cream);color:var(--ink);border-left:5px solid var(--bad,#b3261e);border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
   .fhint.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 }
 @media (orientation:portrait) and (max-width:620px) and (min-height:700px){.game .slot{width:72px}.game .slot.q1{transform:translate(-142%,-50%)}.game .slot.q2{transform:translate(-50%,-100%)}.game .slot.q3{transform:translate(42%,-50%)}}
 @media (orientation:portrait) and (max-width:620px){.bidbar{max-height:min(64vh,max(270px,calc(100vh - 360px)))}.bidbar>*{flex-shrink:0}}
 @media (orientation:portrait) and (max-width:620px) and (max-height:620px){.bidbar .bid{flex-direction:row;flex-wrap:wrap}.bidbar .bid>*{flex:1 1 100%}.bidbar .bid>.btn[data-bid=pass]{flex:1 1 76px}.bidbar .bid>.row.sau{flex:4 1 60%}.bidbar .bid .row.sau .btn{font-size:13px;padding:0}}
+/* Kartengröße (Einstellungen) am PC/Tablet: eine Reihe, Breite und Überlappung aus handFit() */
+.game .hand .card{flex:none}
+@media (min-width:621px) and (min-height:521px),(min-width:621px) and (orientation:portrait){.game .hand{min-height:calc(var(--hw,84px)*1.5 + 20px)}.game .hand .card{width:var(--hw,84px);margin-left:var(--ho,-10px)}.game .hand .card:first-child{margin-left:0}
+  body:not(.bbon) .game .tbl{height:var(--dt,clamp(380px,50vw,520px))}.game .slot{width:var(--ds,84px)}.game .seat.s2{flex-direction:row;gap:8px}.game .seat.s2 .badge em{display:inline;margin-left:8px}}
+.csopts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.csopts .btn{padding:0 4px;min-height:44px}@media(max-width:420px){.csopts .btn{font-size:14px}}
+.csprev{position:relative;margin-top:14px;overflow:hidden;border-radius:8px}.csprev .card{cursor:default;box-shadow:-2px 1px 6px rgba(0,0,0,.35)}
+/* Kopfzeile auf Tablets: Menü bleibt einzeilig und lässt sich wischen */
+@media (min-width:701px) and (max-width:1080px) and (min-height:521px){.topin{display:grid;grid-template-columns:1fr auto;row-gap:4px}.topin .tbtns{grid-row:1;grid-column:2}.nav{grid-column:1/-1;margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;justify-content:space-between}.nav::-webkit-scrollbar{display:none}.nav a{white-space:nowrap;flex:none;min-height:44px;display:flex;align-items:center}}

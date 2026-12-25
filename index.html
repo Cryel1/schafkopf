@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612251230">
-<link rel="stylesheet" href="css/buch.css?v=202612251230">
+<link rel="stylesheet" href="css/style.css?v=202612251600">
+<link rel="stylesheet" href="css/buch.css?v=202612251600">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -141,6 +141,7 @@
 <section class="view" id="v-einstellungen"><div class="wrap">
   <div class="ptitle"><h2>Einstellungen</h2><p>Alle Schalter an einem Ort. Wird nur auf diesem Gerät gespeichert.</p></div>
   <div class="setg">
+    <div class="panel"><h3>Kartengröße</h3><p class="mut" style="margin:0 0 8px">So groß sind deine Handkarten beim Spielen. Bei „Groß“ und „Sehr groß“ überlappen sie sich mehr.</p><div id="csOpts" class="csopts" role="group" aria-label="Kartengröße"></div><div id="csPrev" class="csprev" aria-hidden="true"></div></div>
     <div class="panel"><h3>Spielhilfe</h3>
       <label class="setrow"><input type="checkbox" id="hlOpt"><span><b>Erlaubte Karten hervorheben</b><small>Karten, die du nicht spielen darfst, werden ausgegraut.</small></span></label></div>
     <div class="panel"><h3>Sprüche</h3>
@@ -157,7 +158,7 @@
   <div class="ptitle"><h2>Spielregeln &amp; Erklärung</h2><p>Langes Blatt mit 32 Karten, kurzes mit 24</p></div>
   <a class="lpban bk-ban" href="#buch"><span class="lpico bk-mini" aria-hidden="true">S</span><span class="lptx"><b>Das Schafkopf-Buch</b><span>Woher kommt der Schafkopf, warum heißt der Eichel-Ober „der Alte“ und was ist ein „Bumbs“? Zum Durchblättern.</span></span><span class="go">Aufschlagen →</span></a>
   <div class="rules">
-    <div class="panel"><h3>Karten und Augen</h3><p>Vier Farben – Eichel, Gras, Herz, Schellen – je acht Karten. Jeder bekommt acht.</p><p>Sau 11 · Zehner 10 · König 4 · Ober 3 · Unter 2 · 9, 8, 7 zählen nichts. Insgesamt 120 Augen; der Spieler braucht 61.</p><p>Farb- und Trumpfzwang: Wer die ausgespielte Farbe (oder Trumpf) hat, muss sie zugeben. Sonst darf man stechen oder abwerfen. Welche Karte erlaubt ist, musst du selbst erkennen – erst bei einer falschen Karte meldet sich der Trainer. Wer Hilfe will, schaltet auf der Startseite „Erlaubte Karten hervorheben“ ein.</p></div>
+    <div class="panel"><h3>Karten und Augen</h3><p>Vier Farben – Eichel, Gras, Herz, Schellen – je acht Karten. Jeder bekommt acht.</p><p>Sau 11 · Zehner 10 · König 4 · Ober 3 · Unter 2 · 9, 8, 7 zählen nichts. Insgesamt 120 Augen; der Spieler braucht 61.</p><p>Farb- und Trumpfzwang: Wer die ausgespielte Farbe (oder Trumpf) hat, muss sie zugeben. Sonst darf man stechen oder abwerfen. Welche Karte erlaubt ist, musst du selbst erkennen – erst bei einer falschen Karte meldet sich der Trainer. Wer Hilfe will, schaltet in den <a href="#einstellungen">Einstellungen</a> „Erlaubte Karten hervorheben“ ein.</p></div>
     <div class="panel"><h3>Ansagen</h3><p>Der Reihe nach, angefangen bei dem, der rauskommt, sagt jeder nur „I dad spuin“ oder „weiter“. Was gespielt wird, verrät noch keiner.</p><p>Erst wenn alle dran waren, nennen die Spieler ihr Spiel. Wer später kommt, braucht ein höheres Spiel (Wenz, Geier oder Solo schlagen das Sauspiel). Bei gleich hohen Spielen hat der Vorrang, der weiter vorne sitzt – er darf mit einem gleichwertigen Spiel nachziehen. Sagen alle „weiter“, wird geramscht.</p></div>
     <div class="panel"><h3>Sauspiel</h3><p>Trumpf: alle Ober, dann alle Unter (Eichel vor Gras vor Herz vor Schellen), dann die Herz-Karten.</p><div class="trow" id="tSau"></div><p>Der Spieler ruft eine Sau, von deren Farbe er selbst eine Karte hat. Wer sie hält, spielt heimlich mit ihm. Die Rufsau muss fallen, wenn ihre Farbe zum ersten Mal gespielt wird, und darf nicht abgeworfen werden. Mit vier Karten der Ruffarbe darf man davonlaufen.</p></div>
     <div class="panel"><h3>Wenz</h3><p>Nur die vier Unter sind Trumpf. Die Ober laufen in ihrer Farbe zwischen König und Neuner mit. Einer gegen drei.</p><div class="trow" id="tWenz"></div></div>
@@ -174,16 +175,16 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612251230"></script>
-<script src="js/cards-comic.js?v=202612251230"></script>
-<script src="js/cards-classic.js?v=202612251230"></script>
-<script src="js/cards-bayern.js?v=202612251230"></script>
-<script src="js/lernpfad.js?v=202612251230"></script>
-<script src="js/knowledge.js?v=202612251230"></script>
-<script src="js/sprueche.js?v=202612251230"></script>
-<script src="js/spruchtag.js?v=202612251230"></script>
-<script src="js/deck-custom.js?v=202612251230"></script>
-<script src="js/app.js?v=202612251230"></script>
-<script src="js/buch.js?v=202612251230"></script>
+<script src="js/engine.js?v=202612251600"></script>
+<script src="js/cards-comic.js?v=202612251600"></script>
+<script src="js/cards-classic.js?v=202612251600"></script>
+<script src="js/cards-bayern.js?v=202612251600"></script>
+<script src="js/lernpfad.js?v=202612251600"></script>
+<script src="js/knowledge.js?v=202612251600"></script>
+<script src="js/sprueche.js?v=202612251600"></script>
+<script src="js/spruchtag.js?v=202612251600"></script>
+<script src="js/deck-custom.js?v=202612251600"></script>
+<script src="js/app.js?v=202612251600"></script>
+<script src="js/buch.js?v=202612251600"></script>
 </body>
 </html>
