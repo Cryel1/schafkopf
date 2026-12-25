@@ -201,18 +201,23 @@ function dailyStreak(){let n=dayNo(today());const on=k=>{const d=dailyGet(k);ret
 function dailyGoal(a){const g=a.game,n=esc(gameName(g)),P=BOTN[g.player],S=a.goal==='schn',m=a.kind==='sau-partner',me=g.player===0;
   const t=me?`Du spielst <b>${n}</b>.`:m?`${P} spielt <b>${n}</b>, und die Sau hast du. Ihr gehört zusammen.`:`${P} spielt <b>${n}</b>. Du hältst dagegen.`;
   return{t,z:S?'Gewinne mit Schneider: Die anderen dürfen höchstens 30 Augen bekommen.':g.type==='sau'&&(me||m)?'Gewinne das Spiel: Ihr braucht 61 Augen.':me?'Gewinne das Spiel: Du brauchst 61 Augen.':'Bring das Spiel zu Fall: Ihr Gegenspieler braucht 60 Augen.'};}
-function renderDaily(){const n=dayNo(today()),a=dailyGame(n),z=dailyGoal(a),D=dailyGet(n),sr=dailyStreak(),V=(DAILY[n]&&DAILY[n].v)||0;
+function renderDaily(){const n=dayNo(today()),a=dailyGame(n),z=dailyGoal(a),D=dailyGet(n),sr=dailyStreak(),V=(DAILY[n]&&DAILY[n].v)||0,cu=!!dailyCur(n);
   $('dgBox').innerHTML=`<div class="advhead"><div><div class="k">${dayDate(n).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</div><h3 class="dgt">${z.z}</h3><p class="mut" style="margin:0">${z.t} ${a.leader===0?'Du kommst':BOTN[a.leader]+' kommt'} raus.</p></div><div class="sum"><div><b>${sr}</b><span>${sr===1?'Tag':'Tage'} in Folge</span></div><div><b>${Object.keys(DAILY).filter(k=>dailyGet(k)).length}</b><span>geschafft</span></div></div></div>
     <div class="dghand" aria-label="Dein Blatt">${sortHand(a.hands[0],a.game).map(c=>cardHTML(c,'','div')).join('')}</div>
-    <div class="row dgact"><button class="btn pri" data-day="${n}">${D?'Nochmal spielen':V?'Weiter probieren':'Aufgabe spielen'}</button>${D?`<span class="dgok">Geschafft <span class="stars">${starsTxt(D.s)}</span></span>`:''}</div>
+    <div class="row dgact"><button class="btn pri" data-day="${n}">${cu?'Weiterspielen':D?'Nochmal spielen':V?'Nochmal probieren':'Aufgabe spielen'}</button>${D?`<span class="dgok">Geschafft <span class="stars">${starsTxt(D.s)}</span></span><button class="btn" data-dshare="${n}">Ergebnis teilen</button>`:''}</div><div class="msg mut" id="dgMsg" role="status"></div>
     <p class="k">Du darfst es so oft versuchen, wie du magst. Drei Sterne gibt es beim ersten Versuch ohne Tipp. Ein weiterer Versuch oder ein Tipp kostet je einen Stern. Morgen kommt eine neue Aufgabe.</p>`;
   $('dgOld').innerHTML=[6,5,4,3,2,1,0].map(i=>n-i).filter(k=>k>=0).map(k=>{const d=dailyGet(k);return `<button class="dgd ${d?'done':''} ${k===n?'heut':''}" data-day="${k}"><b>${k===n?'Heute':dayDate(k).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})}</b><span>${d?starsTxt(d.s):'offen'}</span></button>`;}).join('');}
-$('v-aufgabe').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b)startDaily(+b.dataset.day);});
-function startDaily(n){clearTimeout(timer);const a=dailyGame(n),z=dailyGoal(a),o=DAILY[n]||{};DAILY[n]=Object.assign({},o,{v:(o.v||0)+1});LS.set('sk-daily',DAILY);
+async function dailyShare(n,el){const D=dailyGet(n),sr=n===dayNo(today())?dailyStreak():0,t=`Schafkopf-Tagesaufgabe vom ${dayTxt(n)}: ${starsTxt(D.s)}${D.t?`, geschafft beim ${D.t}. Versuch`:''}${sr>1?`, ${sr} Tage in Folge`:''}. Schaffst du sie auch?`,url=location.origin+location.pathname+'#aufgabe';
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}copy(t+' '+url,el,'Kopiert. Jetzt in die Gruppe einfügen.');}
+$('v-aufgabe').addEventListener('click',e=>{const sh=e.target.closest('[data-dshare]');if(sh){dailyShare(+sh.dataset.dshare,$('dgMsg'));return;}const b=e.target.closest('[data-day]');if(b)startDaily(+b.dataset.day);});
+// Angefangene Aufgabe: nach dem Neuladen geht es an derselben Stelle weiter, ohne dass ein Versuch verloren geht.
+const dailyCur=n=>{const c=LS.get('sk-daily-cur',null);return c&&c.key===n&&c.st&&!c.ended?c:null;};
+function startDaily(n){clearTimeout(timer);const cu=dailyCur(n);if(cu){G=cu;G.busy=false;G.show=null;if(location.hash==='#spiel')route();else location.hash='#spiel';step();return;}
+  const a=dailyGame(n),z=dailyGoal(a),o=DAILY[n]||{};DAILY[n]=Object.assign({},o,{v:(o.v||0)+1});LS.set('sk-daily',DAILY);
   G={mode:'tag',kind:'aufgabe',key:n,title:'',goal:a.goal,try:DAILY[n].v,kontra:{k:0,by:[]},seed:hashStr('sk-tag:'+n),st:newState(a.hands,a.game,a.leader),dec:[],ended:false,fb:`${z.t}<br><b>Ziel:</b> ${z.z}`,fbc:'info'};
-  if(location.hash==='#spiel')route();else location.hash='#spiel';step();}
-function dailyFinish(){const st=G.st,r=result(st),w=isWin(st,0);G.goalOK=w&&(G.goal!=='schn'||r.schneider);if(!G.goalOK)return;
-  G.stars=Math.max(1,3-(G.tipped?1:0)-(G.try>1?1:0));const o=DAILY[G.key]||{};DAILY[G.key]=Object.assign({},o,{s:Math.max(o.s||0,G.stars)});if(!o.s&&G.key!==dayNo(today()))DAILY[G.key].l=1;LS.set('sk-daily',DAILY);syncPush();}
+  saveCur();if(location.hash==='#spiel')route();else location.hash='#spiel';step();}
+function dailyFinish(){LS.set('sk-daily-cur',null);const st=G.st,r=result(st),w=isWin(st,0);G.goalOK=w&&(G.goal!=='schn'||r.schneider);if(!G.goalOK)return;
+  G.stars=Math.max(1,3-(G.tipped?1:0)-(G.try>1?1:0));const o=DAILY[G.key]||{};DAILY[G.key]=Object.assign({},o,{s:Math.max(o.s||0,G.stars),t:o.t||G.try});if(!o.s&&G.key!==dayNo(today()))DAILY[G.key].l=1;LS.set('sk-daily',DAILY);syncPush();}
 function dailyEndHTML(){const sr=dailyStreak();return G.goalOK?`<div class="stars" aria-label="${G.stars} von 3 Sternen">${starsTxt(G.stars)}</div><div class="k">Aufgabe geschafft!${sr>1&&G.key===dayNo(today())?` Das ist Tag ${sr} in Folge.`:''}</div>`:`<div class="k"><b>Ziel nicht erreicht.</b> ${G.goal==='schn'&&isWin(G.st,0)?'Gewonnen, aber ohne Schneider. ':''}Probier es gleich nochmal, die Karten bleiben gleich.</div>`;}
 
 /* ---------- Statistik: nur auf diesem Gerät ---------- */
@@ -277,7 +282,7 @@ function startFixed(kind,key){
   if(scored){S[key]=S[key]||{};saveCur();}
   if(location.hash==='#spiel')route();else location.hash='#spiel';step();
 }
-function saveCur(){if(G&&G.mode==='fixed'&&G.scored&&!G.ended){const c=Object.assign({},G);delete c.show;delete c.busy;delete c.tip;storeOf(G.kind)[G.key].cur=c;saveStore(G.kind);}}
+function saveCur(){if(G&&G.mode==='tag'&&!G.ended){const c=Object.assign({},G);delete c.show;delete c.busy;delete c.tip;LS.set('sk-daily-cur',c);return;}if(G&&G.mode==='fixed'&&G.scored&&!G.ended){const c=Object.assign({},G);delete c.show;delete c.busy;delete c.tip;storeOf(G.kind)[G.key].cur=c;saveStore(G.kind);}}
 
 /* ---------- Training ---------- */
 let dealer=0;
@@ -529,7 +534,7 @@ function sideHTML(){const st=G.st;
   if(G.mode==='training'&&G.bidding){const tip=botBid(G.hands[0]);
     const sh=LS.get('sk-short',false);
     const tipTxt=G.bidTip?`<div class="coach good"><b>Tipp:</b> ${tip?'Mit diesem Blatt würde ich '+gameName(tip)+' spielen.':'Das Blatt ist eher schwach – „weiter“ ist vernünftig.'}</div>`:'';
-    return `<div class="k">Freies Training</div><h3>Ansage</h3><div class="coach info">${G.fb?G.fb+'<br>':''}${G.leader===0?'Du kommst':BOTN[G.leader]+' kommt'} raus. Sagen alle „weiter“, wird geramscht.${G.au.anns.length?'<br>'+auListHTML(G.au,BOTN):''}</div><div class="bidbar">${tipTxt}${G.au.turn===0?auButtonsHTML(G.au,G.hands[0],BOTN):`<div class="k bbwait">${esc(BOTN[G.au.turn])} überlegt …</div>`}${G.bidTip?'':'<button class="btn bbtip" id="bBidTip">Tipp zum Ansagen</button>'}</div><div class="k" style="margin-top:6px">Blatt (gibt neu):</div><div class="row" role="group" aria-label="Blatt"><button class="btn ${sh?'':'pri'}" data-deck="0" style="flex:1">Langes Blatt</button><button class="btn ${sh?'pri':''}" data-deck="1" style="flex:1">Kurzes Blatt</button></div>${xtraHTML('xTr',XTRA)}`;}
+    return `<div class="k">Freies Training</div><h3>Ansage</h3><div class="coach info">${G.fb?G.fb+'<br>':''}${G.leader===0?'Du kommst':BOTN[G.leader]+' kommt'} raus. Sagen alle „weiter“, wird geramscht.${G.au.anns.length?'<br>'+auListHTML(G.au,BOTN):''}</div><div class="bidbar">${tipTxt}${G.au.turn===0?auButtonsHTML(G.au,G.hands[0],BOTN):`<div class="k bbwait">${esc(BOTN[G.au.turn])} überlegt …</div>`}${G.bidTip?'':'<button class="btn bbtip" id="bBidTip">Tipp zum Ansagen</button>'}</div><div class="k" style="margin-top:6px">Blatt (gibt neu):</div><div class="row" role="group" aria-label="Blatt"><button class="btn ${sh?'':'pri'}" data-deck="0" style="flex:1">Langes Blatt</button><button class="btn ${sh?'pri':''}" data-deck="1" style="flex:1">Kurzes Blatt</button></div><div class="k" style="margin-top:6px">Stärke der Bots:</div><div class="row" role="group" aria-label="Stärke der Bots">${Object.keys(BOT_LEVELS).map(k=>`<button class="btn ${k===botLv?'pri':''}" data-bt="${k}" aria-pressed="${k===botLv}" style="flex:1">${BOT_LEVELS[k]}</button>`).join('')}</div>${xtraHTML('xTr',XTRA)}`;}
   const head=`<div class="k">${esc(headLabel())}${G.mode==='training'&&st&&st.nt<8?' · kurzes Blatt':''}</div>`;if(G.ended)return head+knowHTML()+endHTML();
   const g=st.game,knows=g.type!=='sau'||st.revealed||st.holder===0,myT=knows?teamPts(st,0):st.pts[0],ram=g.type==='ramsch';
   let info='';if(g.type==='sau'&&st.holder===0&&g.player!==0)info=`<div class="k">Du hast die ${SN[g.called]}-Sau – du spielst heimlich mit ${BOTN[g.player]}.</div>`;
@@ -585,6 +590,7 @@ $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.id==='bKnowX'){G.know=null;render();return;}
   if(b.dataset.re!==undefined){const n=+b.dataset.re;replayFrom(n,n?'Gleiche Karten, gleiche Lage. Diesmal eine andere Karte?':'Gleiche Karten, gleiches Spiel. Was machst du diesmal anders?');return;}
   if(b.id==='bUndo'){undoMove();return;}
+  if(b.dataset.bt){botLv=b.dataset.bt;LS.set('sk-bot',botLv);render();return;}
   if(b.id==='bKontra'&&G.kontra&&kontraCan(G.st,0,G.kontra.k)){G.kontra.k++;G.kontra.by.push(0);render();return;}
   if(b.dataset.bid){userDecl(parseBid(b.dataset.bid));return;}
   if(b.dataset.deck!==undefined){LS.set('sk-short',b.dataset.deck==='1');const fb=G.fb;newTraining();G.fb=fb;render();return;}if(b.id==='bSpruch'){trainSpruch();return;}if(b.id==='bBidTip'){G.bidTip=true;render();}if(b.id==='bTip')showTip();if(b.id==='bLast')showLast();if(b.id==='bNew'){newTraining();render();}
