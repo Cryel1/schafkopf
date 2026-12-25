@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612252200">
-<link rel="stylesheet" href="css/buch.css?v=202612252200">
+<link rel="stylesheet" href="css/style.css?v=202612260000">
+<link rel="stylesheet" href="css/buch.css?v=202612260000">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -27,7 +27,7 @@
 <header class="top"><div class="topin">
   <a class="logo" href="#start">Schafkopf-<span>Trainer</span></a>
   <nav class="nav" aria-label="Hauptmenü">
-    <a href="#start" data-v="start">Start</a><a href="#online" data-v="online">Online-Tisch</a><a href="#lernen" data-v="lernen">Lernpfad</a><a href="#training" data-v="training">Training</a><a href="#challenge" data-v="challenge">Challenge</a><a href="#advent" data-v="advent">Adventskalender</a><a href="#rangliste" data-v="rangliste">Rangliste</a><a href="#regeln" data-v="regeln">Regeln</a><a href="#buch" data-v="buch">Buch</a>
+    <a href="#start" data-v="start">Start</a><a href="#online" data-v="online">Online-Tisch</a><a href="#lernen" data-v="lernen">Lernpfad</a><a href="#training" data-v="training">Training</a><a href="#aufgabe" data-v="aufgabe">Tagesaufgabe</a><a href="#challenge" data-v="challenge">Challenge</a><a href="#rangliste" data-v="rangliste">Rangliste</a><a href="#statistik" data-v="statistik">Statistik</a><a href="#punkte" data-v="punkte">Punkteschreiber</a><a href="#regeln" data-v="regeln">Regeln</a><a href="#buch" data-v="buch">Buch</a>
   </nav>
   <div class="tbtns"><button class="mbtn" id="bMusic" aria-pressed="false" title="Hintergrundmusik"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.8V5l12-2.5v12a3 3 0 1 1-2-2.8V6.6L9 8.3z" fill="currentColor"/></svg> Musik aus</button><a class="mbtn" id="bSet" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="tl"> Einstellungen</span></a></div>
 </div></header>
@@ -39,10 +39,11 @@
     <a class="tile" href="#training"><div class="pic tr"><div class="fan" id="fan"></div></div><div class="txt"><h3>Training</h3><p>Freies Spiel gegen drei Bots. Der Trainer erklärt jeden Zug – mit Tipps und dem letzten Stich.</p><p class="mut" style="font-size:14px">Sauspiel, Wenz, Geier, Solo, Ramsch</p><span class="go" style="color:var(--felt2)">Trainieren →</span></div></a>
     <a class="tile" href="#online"><div class="pic on"><div class="seats"><i style="left:60px;top:-14px"></i><i style="left:-14px;top:34px"></i><i style="right:-14px;top:34px"></i><i style="left:60px;bottom:-14px;background:var(--gold)"></i></div></div><div class="txt"><h3>Online-Tisch</h3><p>Tisch eröffnen, Code in die Gruppe schicken und gemeinsam spielen. Freie Plätze übernehmen die Bots.</p><span class="go" style="color:var(--blue)">Tisch öffnen →</span></div></a>
     <a class="tile" href="#challenge"><div class="pic ch"><div class="nums"><i>1</i><i>2</i><i>3</i><i>4</i><i class="l">… 50</i></div><b>★★★</b></div><div class="txt"><h3>Challenge · 50 Level</h3><p>Feste Blätter vom ersten Sauspiel bis zum Schlusstest. Sammle Sterne und miss dich mit deinen Freunden.</p><p class="mut" style="font-size:14px" id="chTileInfo">Noch nicht begonnen</p><span class="go" style="color:#8a5a00">Zur Challenge →</span></div></a>
-    <a class="tile" href="#advent"><div class="pic ad"><div class="gift raute"><span>1</span></div><div class="gift raute"><span>12</span></div><div class="gift raute"><span>24</span></div></div><div class="txt"><h3>Adventskalender</h3><p>24 Türchen, 24 knifflige Blätter – vor allem Wenz, Geier und Soli. Eure Gruppe spielt um den großen Preis.</p><p class="mut" style="font-size:14px" id="adTileInfo"></p><span class="go" style="color:#a3201c">Zum Kalender →</span></div></a>
+    <a class="tile" href="#aufgabe"><div class="pic dg"><div class="dgcal raute"><span id="dgTileDay"></span></div></div><div class="txt"><h3>Tagesaufgabe</h3><p>Jeden Tag ein neues Blatt mit einem Ziel. Schaffst du es beim ersten Versuch?</p><p class="mut" style="font-size:14px" id="dgTileInfo"></p><span class="go" style="color:#a3201c">Zur Aufgabe →</span></div></a>
   </div>
   <div class="tag" id="tagBox" hidden></div>
   <a class="lpban bk-ban" href="#buch" style="margin:18px 0 0"><span class="lpico bk-mini" aria-hidden="true">S</span><span class="lptx"><b>Das Schafkopf-Buch</b><span>Geschichte, Wortherkunft und Bräuche zum Nachlesen – wie in einem alten Buch zum Durchblättern.</span></span><span class="go">Aufschlagen →</span></a>
+  <div class="ban2"><a class="lpban" href="#punkte"><span class="lpico bi" aria-hidden="true">✎</span><span class="lptx"><b>Punkteschreiber</b><span>Mitschreiben, wenn ihr mit echten Karten spielt.</span></span><span class="go">Öffnen →</span></a><a class="lpban" href="#statistik"><span class="lpico bi" aria-hidden="true">%</span><span class="lptx"><b>Deine Statistik</b><span>Welche Spiele du am häufigsten gewinnst.</span></span><span class="go">Ansehen →</span></a></div>
   <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut" style="font-size:14px">Wird nur in deinem Browser gespeichert.</span><a class="setlink" href="#einstellungen">⚙ Einstellungen: Spielhilfe, Sprüche, Wissen, Zusatz-Spiele</a></div>
   <div class="panel" style="margin-top:18px"><h2 style="margin-top:0">Auf anderem Gerät weiterspielen</h2><div id="syncBox"></div></div>
   <div class="panel gal" style="margin-top:18px"><h2>Kartenblatt</h2><div class="row" role="group" aria-label="Kartenblatt wählen" id="deckSel" style="margin:6px 0 10px"></div><p class="mut" style="margin:0" id="deckInfo"></p><div class="galg" id="gal"></div><div id="deckEdit" hidden></div><input type="file" id="cuFile" accept="image/*" hidden><input type="file" id="cuMulti" accept="image/*" multiple hidden><input type="file" id="cuLoad" accept=".json,application/json" hidden></div>
@@ -72,6 +73,23 @@
       <div class="sum"><div><b id="sPts">0</b><span>Punkte</span></div><div><b id="sStar">0</b><span>Sterne</span></div><div><b id="sDays">0/24</b><span>Türchen</span></div></div></div>
     <div class="cal" id="cal"></div>
   </div>
+</div></section>
+
+<!-- Adventskalender: seit 25.12.2026 aus Menü und Startseite genommen. Ansicht #advent, Blätter und Ergebnisse bleiben für das nächste Jahr erhalten. -->
+<section class="view" id="v-aufgabe"><div class="wrap">
+  <div class="ptitle"><h2>Tagesaufgabe</h2><p>Jeden Tag ein neues Blatt, für alle gleich</p></div>
+  <div class="panel" id="dgBox"></div>
+  <div class="panel" style="margin-top:16px"><h3 style="font-size:22px">Letzte Tage</h3><div class="dgold" id="dgOld"></div><p class="k" style="margin:8px 0 0">Verpasste Aufgaben kannst du eine Woche lang nachholen. Für die Tage in Folge zählen sie nicht.</p></div>
+</div></section>
+
+<section class="view" id="v-statistik"><div class="wrap" style="max-width:820px">
+  <div class="ptitle"><h2>Deine Statistik</h2><p>Was läuft, und wo geht noch was?</p></div>
+  <div class="panel" id="stBox"></div>
+</div></section>
+
+<section class="view" id="v-punkte"><div class="wrap" style="max-width:820px">
+  <div class="ptitle"><h2>Punkteschreiber</h2><p>Für die Runde mit echten Karten</p></div>
+  <div id="pzBox"></div>
 </div></section>
 
 <section class="view" id="v-challenge"><div class="wrap">
@@ -111,7 +129,7 @@
     <div class="panel">
       <p class="k" id="liveStat" style="margin:0 0 10px"></p>
       <div class="row grpsel" id="grpSel" role="group" aria-label="Wer wird angezeigt"></div>
-      <div class="tabs" id="rankTabs" role="tablist"><button class="on" data-tab="a" role="tab">Advent</button><button data-tab="c" role="tab">Challenge lang</button><button data-tab="k" role="tab">Challenge kurz</button></div>
+      <div class="tabs" id="rankTabs" role="tablist"><button class="on" data-tab="c" role="tab">Challenge lang</button><button data-tab="k" role="tab">Challenge kurz</button><button data-tab="a" role="tab">Advent 2026</button></div>
       <table class="rt"><thead><tr><th>Platz</th><th>Name</th><th class="hide">Verlauf</th><th style="text-align:right">Sterne</th><th style="text-align:right">Punkte</th></tr></thead><tbody id="rtb"></tbody></table>
       <div class="row" style="margin-top:16px"><button class="btn pri" id="bWa">Stand für WhatsApp kopieren</button></div>
       <div class="msg mut" id="mWa"></div>
@@ -143,6 +161,7 @@
   <div class="setg">
     <div class="panel"><h3>Kartengröße</h3><p class="mut" style="margin:0 0 8px">So groß sind deine Handkarten beim Spielen. Bei „Groß“ und „Sehr groß“ überlappen sie sich mehr.</p><div id="csOpts" class="csopts" role="group" aria-label="Kartengröße"></div><div id="csPrev" class="csprev" aria-hidden="true"></div></div>
     <div class="panel"><h3>Spieltempo</h3><p class="mut" style="margin:0 0 8px">Wie schnell die anderen spielen und wie lange der fertige Stich liegen bleibt. Am Online-Tisch gilt das Tempo des Gastgebers.</p><div id="spOpts" class="csopts sp3" role="group" aria-label="Spieltempo"></div></div>
+    <div class="panel"><h3>Stärke der Bots</h3><p class="mut" style="margin:0 0 8px">Gilt fürs Training. Am Online-Tisch stellt sie der Gastgeber ein. Challenge, Tagesaufgabe und Lernpfad bleiben für alle gleich.</p><div id="btOpts" class="csopts sp3" role="group" aria-label="Stärke der Bots"></div><p class="k" id="btInfo" style="margin:8px 0 0"></p></div>
     <div class="panel"><h3>Spielhilfe</h3>
       <label class="setrow"><input type="checkbox" id="hlOpt"><span><b>Erlaubte Karten hervorheben</b><small>Karten, die du nicht spielen darfst, werden ausgegraut.</small></span></label></div>
     <div class="panel"><h3>Sprüche</h3>
@@ -169,23 +188,24 @@
     <div class="panel"><h3>Kontra und Retour</h3><p>Glaubt ein Gegenspieler, dass die Spieler-Partei verliert, sagt er „Kontra“ – dann zählt das Spiel doppelt. Die Spieler-Partei kann mit „Retour“ antworten, dann zählt es vierfach.</p><p>Kontra und Retour gehen nur, solange du deine erste Karte noch nicht gespielt hast. Beim Ramsch gibt es kein Kontra.</p></div>
     <div class="panel"><h3>Kurzes Blatt</h3><p>Ohne Siebener und Achter: 24 Karten, jeder bekommt sechs. Es zählt alles wie beim langen Blatt, die Augen bleiben bei 120.</p><p>Davonlaufen geht beim kurzen Blatt schon mit drei Karten der Ruffarbe, und ein Durchmarsch im Ramsch heißt: alle sechs Stiche.</p></div>
     <div class="panel"><h3>Zusatz-Spiele</h3><p>Standardmäßig aus. Du schaltest sie in den <a href="#einstellungen">Einstellungen</a> ein, am Online-Tisch der Gastgeber. Genau erklärt im Lernpfad unter „Zusatz-Spiele“.</p><ul><li><b>Laufende:</b> die höchsten Trümpfe ohne Lücke. Zählen beim Sauspiel und Solo ab drei, beim Wenz und Geier ab zwei, jeder kostet den Schneider-Zuschlag extra.</li><li><b>Hochzeit:</b> Wer genau einen Trumpf hat, bietet ihn an. Der Erste, der „I mog“ sagt, nimmt ihn und gibt eine Karte zurück. Zählt wie ein Sauspiel.</li><li><b>Bettel:</b> allein, ohne Trumpf, und du darfst keinen Stich machen. Reihenfolge Sau, König, Ober, Unter, Zehner, 9, 8, 7. Über dem Sauspiel, unter Wenz und Solo, Preis wie ein Sauspiel.</li><li><b>Farbwenz und Farbgeier:</b> Unter bzw. Ober sind Trumpf, dazu eine Farbe nach Wahl. Rang und Preis wie ein Solo.</li><li><b>Tout:</b> Solo, Wenz oder Geier, bei dem du alle Stiche machen musst. Zählt doppelt.</li></ul></div>
-    <div class="panel"><h3>Wie der Trainer bewertet</h3><p>Hast du echt die Wahl, rechnet der Trainer jede erlaubte Karte gegen 100 mögliche Verteilungen der Karten durch, die du nicht kennst. Für jede Karte siehst du die Gewinnchance und die Augen, die du im Schnitt holst. Die beste Karte ist „richtig“, knapp dahinter ist ein „knapper Fehler“. Im Training gibt es die Auswertung nach jedem Zug, im Adventskalender und in der Challenge erst am Ende.</p></div>
-    <div class="panel"><h3>Wertung Adventskalender</h3><ul><li>+10 je richtiger Entscheidung, +4 je knappem Fehler</li><li>+30 für einen Sieg – oder +10, wenn du verlierst, aber schneiderfrei bleibst</li><li>+10, wenn die Gegner Schneider sind</li><li>+ ein Viertel der Augen deiner Partei</li></ul><p>★ ab 40 % richtig, ★★ ab 70 %, ★★★ alles richtig.</p></div>
-    <div class="panel"><h3>Wertung Challenge</h3><ul><li>Augen deiner Partei</li><li>+60 für einen Sieg, +20 Gegner Schneider, +20 Gegner schwarz</li><li>+15, wenn du verlierst, aber schneiderfrei bleibst</li><li>bis +30 für richtige Entscheidungen</li></ul><p>★ Sieg oder schneiderfrei, ★★ dazu 70 % richtig, ★★★ dazu alles richtig.</p></div>
+    <div class="panel"><h3>Wie der Trainer bewertet</h3><p>Hast du echt die Wahl, rechnet der Trainer jede erlaubte Karte gegen 100 mögliche Verteilungen der Karten durch, die du nicht kennst. Für jede Karte siehst du die Gewinnchance und die Augen, die du im Schnitt holst. Die beste Karte ist „richtig“, knapp dahinter ist ein „knapper Fehler“. Im Training gibt es die Auswertung nach jedem Zug, in der Challenge erst am Ende.</p></div>
+    <div class="panel"><h3>Tagesaufgabe</h3><p>Jeden Tag bekommst du ein Blatt mit einem Ziel, für alle gleich. Du darfst es beliebig oft versuchen.</p><p>★★★ beim ersten Versuch ohne Tipp. Ein weiterer Versuch oder ein Tipp kostet je einen Stern.</p></div>
+    <div class="panel"><h3>Wertung Challenge</h3><ul><li>Augen deiner Partei</li><li>+60 für einen Sieg, +20 Gegner Schneider, +20 Gegner schwarz</li><li>+15, wenn du verlierst, aber schneiderfrei bleibst</li><li>bis +30 für richtige Entscheidungen</li></ul><p>★★★ ab 80 % guten Entscheidungen, ★★ ab 55 %, „knapp daneben“ zählt halb. ★ bei Sieg, schneiderfrei oder ordentlichem Spiel.</p></div>
     <div class="panel"><h3>Sprüche</h3><p>Am Spielende kannst du einen von drei Wirtshaus-Sprüchen raushauen. Die bairische Stimme („Rudolf“) wurde mit künstlicher Intelligenz von ElevenLabs (elevenlabs.io) erzeugt.</p></div>
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612252200"></script>
-<script src="js/cards-comic.js?v=202612252200"></script>
-<script src="js/cards-classic.js?v=202612252200"></script>
-<script src="js/cards-bayern.js?v=202612252200"></script>
-<script src="js/lernpfad.js?v=202612252200"></script>
-<script src="js/knowledge.js?v=202612252200"></script>
-<script src="js/sprueche.js?v=202612252200"></script>
-<script src="js/spruchtag.js?v=202612252200"></script>
-<script src="js/deck-custom.js?v=202612252200"></script>
-<script src="js/app.js?v=202612252200"></script>
-<script src="js/buch.js?v=202612252200"></script>
+<script src="js/engine.js?v=202612260000"></script>
+<script src="js/cards-comic.js?v=202612260000"></script>
+<script src="js/cards-classic.js?v=202612260000"></script>
+<script src="js/cards-bayern.js?v=202612260000"></script>
+<script src="js/lernpfad.js?v=202612260000"></script>
+<script src="js/knowledge.js?v=202612260000"></script>
+<script src="js/sprueche.js?v=202612260000"></script>
+<script src="js/spruchtag.js?v=202612260000"></script>
+<script src="js/deck-custom.js?v=202612260000"></script>
+<script src="js/punkte.js?v=202612260000"></script>
+<script src="js/app.js?v=202612260000"></script>
+<script src="js/buch.js?v=202612260000"></script>
 </body>
 </html>

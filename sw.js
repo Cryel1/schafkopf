@@ -1,7 +1,7 @@
 // Service Worker: macht den Schafkopf-Trainer offline-fähig und installierbar.
 // Eigene Dateien: erst Netz (immer aktuell), ohne Netz aus dem Speicher.
 // Schriften: aus dem Speicher, im Hintergrund aktualisiert. Firebase wird nie angefasst.
-const CACHE='schafkopf-v7',FONTS='schafkopf-fonts-v1';
+const CACHE='schafkopf-v8',FONTS='schafkopf-fonts-v1';
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(CACHE);
   try{const r=await fetch('./',{cache:'no-cache'});if(r.ok){await c.put('./',r.clone());const html=await r.text();
     const urls=[...html.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"]+|manifest\.webmanifest)"/g)].map(m=>m[1]);
