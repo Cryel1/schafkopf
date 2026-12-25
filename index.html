@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612260110">
-<link rel="stylesheet" href="css/buch.css?v=202612260110">
+<link rel="stylesheet" href="css/style.css?v=202612260400">
+<link rel="stylesheet" href="css/buch.css?v=202612260400">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -27,10 +27,11 @@
 <header class="top"><div class="topin">
   <a class="logo" href="#start">Schafkopf-<span>Trainer</span></a>
   <nav class="nav" aria-label="Hauptmenü">
-    <a href="#start" data-v="start">Start</a><a href="#online" data-v="online">Online-Tisch</a><a href="#lernen" data-v="lernen">Lernpfad</a><a href="#training" data-v="training">Training</a><a href="#aufgabe" data-v="aufgabe">Tagesaufgabe</a><a href="#challenge" data-v="challenge">Challenge</a><a href="#rangliste" data-v="rangliste">Rangliste</a><a href="#statistik" data-v="statistik">Statistik</a><a href="#punkte" data-v="punkte">Punkteschreiber</a><a href="#regeln" data-v="regeln">Regeln</a><a href="#buch" data-v="buch">Buch</a>
+    <a href="#start" data-v="start">Start</a><a href="#online" data-v="online">Online-Tisch</a><a href="#lernen" data-v="lernen">Lernpfad</a><a href="#training" data-v="training">Training</a><a href="#aufgabe" data-v="aufgabe">Tagesaufgabe</a><a href="#challenge" data-v="challenge">Challenge</a><button type="button" id="bMore" aria-haspopup="dialog">Mehr</button>
   </nav>
   <div class="tbtns"><button class="mbtn" id="bMusic" aria-pressed="false" title="Hintergrundmusik"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.8V5l12-2.5v12a3 3 0 1 1-2-2.8V6.6L9 8.3z" fill="currentColor"/></svg> Musik aus</button><a class="mbtn" id="bSet" href="#einstellungen" aria-label="Einstellungen" title="Einstellungen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="tl"> Einstellungen</span></a></div>
 </div></header>
+<div id="menu" hidden></div>
 
 <section class="view" id="v-start"><div class="wrap">
   <div class="ptitle"><h2>Habe die Ehre!</h2><p>Was magst heut spielen?</p></div>
@@ -42,8 +43,7 @@
     <a class="tile" href="#aufgabe"><div class="pic dg"><div class="dgcal raute"><span id="dgTileDay"></span></div></div><div class="txt"><h3>Tagesaufgabe</h3><p>Jeden Tag ein neues Blatt mit einem Ziel. Schaffst du es beim ersten Versuch?</p><p class="mut" style="font-size:14px" id="dgTileInfo"></p><span class="go" style="color:#a3201c">Zur Aufgabe →</span></div></a>
   </div>
   <div class="tag" id="tagBox" hidden></div>
-  <a class="lpban bk-ban" href="#buch" style="margin:18px 0 0"><span class="lpico bk-mini" aria-hidden="true">S</span><span class="lptx"><b>Das Schafkopf-Buch</b><span>Geschichte, Wortherkunft und Bräuche zum Nachlesen – wie in einem alten Buch zum Durchblättern.</span></span><span class="go">Aufschlagen →</span></a>
-  <div class="ban2"><a class="lpban" href="#punkte"><span class="lpico bi" aria-hidden="true">✎</span><span class="lptx"><b>Punkteschreiber</b><span>Mitschreiben, wenn ihr mit echten Karten spielt.</span></span><span class="go">Öffnen →</span></a><a class="lpban" href="#statistik"><span class="lpico bi" aria-hidden="true">%</span><span class="lptx"><b>Deine Statistik</b><span>Welche Spiele du am häufigsten gewinnst.</span></span><span class="go">Ansehen →</span></a></div>
+  <nav class="mrow" aria-label="Weitere Seiten"><a href="#rangliste">🏆 Rangliste</a><a href="#statistik">📊 Statistik</a><a href="#punkte">✎ Punkteschreiber</a><a href="#regeln">📋 Regeln</a><a href="#buch">📖 Schafkopf-Buch</a></nav>
   <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut" style="font-size:14px">Wird nur in deinem Browser gespeichert.</span><a class="setlink" href="#einstellungen">⚙ Einstellungen: Spielhilfe, Sprüche, Wissen, Zusatz-Spiele</a></div>
   <div class="panel" style="margin-top:18px"><h2 style="margin-top:0">Auf anderem Gerät weiterspielen</h2><div id="syncBox"></div></div>
   <div class="panel gal" style="margin-top:18px"><h2>Kartenblatt</h2><div class="row" role="group" aria-label="Kartenblatt wählen" id="deckSel" style="margin:6px 0 10px"></div><p class="mut" style="margin:0" id="deckInfo"></p><div class="galg" id="gal"></div><div id="deckEdit" hidden></div><input type="file" id="cuFile" accept="image/*" hidden><input type="file" id="cuMulti" accept="image/*" multiple hidden><input type="file" id="cuLoad" accept=".json,application/json" hidden></div>
@@ -60,6 +60,8 @@
       <div class="sum"><div><b id="lpStars">0</b><span id="lpMax">Sterne</span></div><div><b id="lpLv">0</b><span>Level</span></div></div></div>
     <div class="lpknow"><b>Wissens-Snacks nach jedem Level:</b><div class="row" id="lpKnow"></div></div>
     <div id="lpUrk"></div>
+    <div id="lpErr"></div>
+    <div id="lpU" hidden></div>
     <div id="lpX" hidden></div>
     <div id="lpMap"></div>
     <div id="lpQuiz" hidden></div>
@@ -105,7 +107,7 @@
 </div></section>
 
 <section class="view" id="v-spiel"><div class="wrap"><div class="game">
-  <div><div class="tbl" id="g-tbl"></div><div class="hand" id="g-hand" aria-label="Deine Karten"></div></div>
+  <div><div class="tbl" id="g-tbl"></div><div class="gdbar" id="g-guide" aria-live="polite" hidden></div><div class="hand" id="g-hand" aria-label="Deine Karten"></div></div>
   <aside class="side" id="g-side" aria-live="polite"></aside>
 </div></div></section>
 
@@ -172,7 +174,7 @@
       <label class="setrow sub"><input type="checkbox" id="friendsOpt"><span><b>Freunde-Sprüche</b><small>Die persönlichen Sprüche zum Comic-Blatt kommen mit in die Auswahl.</small></span></label>
       <label class="setrow"><input type="checkbox" id="tagOpt"><span><b>Spruch des Tages</b><small>Eine kleine Zeile auf der Startseite. Antippen zeigt Bedeutung und Herkunft.</small></span></label></div>
     <div class="panel"><h3>Wissen nebenbei</h3><p class="mut" style="margin:0 0 6px">Kleine Kärtchen beim Spielen: woher Schafkopf kommt, warum der Eichel-Ober „der Alte“ heißt oder wie man Trümpfe mitzählt.</p><div id="knowOpts" class="row"></div></div>
-    <div class="panel"><h3>Zusatz-Spiele im Training</h3><p class="mut" style="margin:0 0 6px">Gilt ab dem nächsten Geben. Erklärt im Lernpfad unter „Zusatz-Spiele“. Am Online-Tisch stellt sie der Gastgeber ein.</p><div class="xgrid" id="setXtra"></div></div>
+    <div class="panel"><h3>Zusatz-Spiele im Training</h3><p class="mut" style="margin:0 0 6px">Angehakte Spiele stehen bei der Ansage mit zur Auswahl. Erklärt sind sie im Lernpfad unter „Zusatz-Spiele“. Am Online-Tisch stellt sie der Gastgeber ein.</p><div class="xgrid" id="setXtra"></div></div>
   </div>
 <p id="appVer" style="text-align:center;font-size:13px;margin:16px 0 0;color:#e9dcc4"></p>
 </div></section>
@@ -198,17 +200,18 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612260110"></script>
-<script src="js/cards-comic.js?v=202612260110"></script>
-<script src="js/cards-classic.js?v=202612260110"></script>
-<script src="js/cards-bayern.js?v=202612260110"></script>
-<script src="js/lernpfad.js?v=202612260110"></script>
-<script src="js/knowledge.js?v=202612260110"></script>
-<script src="js/sprueche.js?v=202612260110"></script>
-<script src="js/spruchtag.js?v=202612260110"></script>
-<script src="js/deck-custom.js?v=202612260110"></script>
-<script src="js/punkte.js?v=202612260110"></script>
-<script src="js/app.js?v=202612260110"></script>
-<script src="js/buch.js?v=202612260110"></script>
+<script src="js/engine.js?v=202612260400"></script>
+<script src="js/cards-comic.js?v=202612260400"></script>
+<script src="js/cards-classic.js?v=202612260400"></script>
+<script src="js/cards-bayern.js?v=202612260400"></script>
+<script src="js/lernpfad.js?v=202612260400"></script>
+<script src="js/knowledge.js?v=202612260400"></script>
+<script src="js/sprueche.js?v=202612260400"></script>
+<script src="js/spruchtag.js?v=202612260400"></script>
+<script src="js/deck-custom.js?v=202612260400"></script>
+<script src="js/punkte.js?v=202612260400"></script>
+<script src="js/ueben.js?v=202612260400"></script>
+<script src="js/app.js?v=202612260400"></script>
+<script src="js/buch.js?v=202612260400"></script>
 </body>
 </html>

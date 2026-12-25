@@ -584,3 +584,35 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
   .lpopts.cards,.lpq .lpshow:not(.lphand):not(.lptable){gap:6px}.lpopts.cards button,.lpq .lpshow:not(.lphand):not(.lptable) .lptr{width:calc((100% - 18px)/4);max-width:96px;padding:0}
   .lpq .lpshow:not(.lphand):not(.lptable) .card,.lpslide .lpshow .card{width:100%}.lpq .lpshow:not(.lphand):not(.lptable) .lptr:only-child{width:96px}
   .lptable .card{width:min(76px,19vw)}}
+
+/* ---------- 26.12. (2): Menü-Blatt, Taktik-Station, geführtes Spiel, Übungen ---------- */
+#bMore{background:none;border:0;color:#f6ead6;padding:9px 11px;border-radius:8px;font:600 15px "Source Sans 3",sans-serif;min-height:44px;white-space:nowrap;flex:none;cursor:pointer}#bMore::after{content:" ▾"}#bMore.on{background:#f6ead6;color:var(--wood)}
+@media(max-width:700px){#bMore{font-size:14px;padding:8px 9px}}
+#menu{position:fixed;inset:0;z-index:120;background:rgba(20,10,4,.6);display:grid;place-items:start center;padding:12px;overflow:auto}#menu[hidden]{display:none}body.mnon{overflow:hidden}
+.mnbox{width:min(560px,100%);margin:auto;background:var(--cream);border-radius:18px;padding:12px 16px 18px;box-shadow:0 14px 40px rgba(0,0,0,.5)}.mnhd{display:flex;justify-content:space-between;gap:10px;margin-bottom:6px}.mnhd .btn{display:inline-flex;align-items:center;text-decoration:none}
+.mnbox .k{margin:12px 0 6px;font-weight:700}.mngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mngrid a{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px;border-radius:12px;border:1px solid #cdbfa8;background:#fff;color:var(--ink);font-weight:700;text-decoration:none}.mngrid i{font-style:normal;font-size:20px;width:26px;text-align:center}.mngrid a.on{border:2px solid var(--gold2);background:#fff8e4}
+@media(min-width:620px){.mngrid{grid-template-columns:repeat(4,minmax(0,1fr))}.mngrid a{flex-direction:column;gap:2px;padding:9px 4px;text-align:center;font-size:15px}}
+@media(max-height:520px){.mnbox{padding:8px 14px 10px}.mnbox .k{margin:5px 0 3px}.mngrid a{flex-direction:row;min-height:44px;padding:2px 8px;gap:6px;font-size:14px}.mngrid i{width:auto;font-size:16px}}
+.mrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.mrow a{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:48px;padding:6px 14px;border-radius:12px;background:var(--cream);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap}
+.lpst.sc-alm{background:radial-gradient(circle at 18% 9%,#fff6c0 0 26px,transparent 28px),linear-gradient(115deg,transparent 46%,#7f95a8 46.5% 60%,transparent 60.5%) 0 0/100% 34% no-repeat,linear-gradient(#8ec5ea 0,#d8eefb 24%,#8fc56a 30%,#5f9f48 100%)}
+.lperr{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:56px;margin:0 0 14px;border:2px solid var(--gold2);background:#fff8e4;text-align:left;white-space:normal}.lperr span{font-weight:400;font-size:14px}
+.lptabs .btn{padding:0 8px}
+.gdbar{margin:6px 0 0;padding:8px 12px;border-radius:12px;background:#fffaf0;border-left:6px solid var(--gold);color:var(--ink);font-size:15px;line-height:1.3;box-shadow:0 3px 10px rgba(0,0,0,.3)}.gdbar[hidden]{display:none}
+@media (orientation:portrait) and (max-width:620px){.gdbar{height:76px;overflow:auto;font-size:14px;line-height:1.25;padding:6px 10px;box-sizing:border-box;position:relative;z-index:3}}
+@media (orientation:landscape) and (max-height:520px){.gdbar{position:absolute;right:10px;top:150px;width:min(210px,24vw);margin:0;z-index:4;font-size:13px;line-height:1.22;padding:6px 8px;max-height:calc(100vh - 224px);overflow:auto}}
+.shbtn{margin-top:10px;width:100%}
+.ubhd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.ubhd h3{margin:0;font:700 26px Vollkorn,serif}.ubx{display:flex;flex-direction:column;gap:12px;max-width:680px;margin:0 auto}.ubt .btn{flex:1}
+.lpxgrid.ub2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ubhand{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.ubhand .card{width:100%;margin:0;transform:none;cursor:default}.ubhand.z{grid-template-columns:repeat(4,minmax(0,96px));justify-content:center;background:var(--felt);border-radius:14px;padding:12px}
+.ubgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.ubgrid.k{grid-template-columns:repeat(6,minmax(0,1fr))}.ubgrid .card{width:100%;margin:0;padding:0;transform:none;opacity:.72}.ubgrid .card.on{opacity:1;outline:3px solid var(--gold);outline-offset:-1px;box-shadow:0 0 0 5px rgba(240,170,30,.35)}
+@media(max-width:620px){.ubhand:not(.z){grid-template-columns:repeat(4,minmax(0,1fr))}.ubgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.ubgrid.k{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.ubb{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.ubb .btn{min-height:52px;display:flex;align-items:center;justify-content:center;gap:6px}.ubb.z{grid-template-columns:repeat(4,minmax(0,1fr))}.ubb.z .btn{font:800 22px Vollkorn,serif;min-height:60px}
+.ubb .right{border-color:var(--good);background:#e5f2e8;box-shadow:0 0 0 2px var(--good)}.ubb .wrong{border-color:var(--bad);background:#fbe7e4;box-shadow:0 0 0 2px var(--bad)}
+.ubr{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}.ubr li{display:grid;grid-template-columns:minmax(0,9.5em) 1fr 3.2em;align-items:center;gap:8px}.ubr li>b{text-align:right}.ubr i{height:12px;border-radius:6px;background:#e9e0cf;overflow:hidden}.ubr u{display:block;height:100%;background:#b5a68c}.ubr .b u{background:var(--good)}.ubr .b span{font-weight:700}
+.ubz{display:flex;align-items:center;gap:12px}.ubz span{flex:1;height:12px;border-radius:6px;background:#e9e0cf;overflow:hidden}.ubz span i{display:block;height:100%;background:var(--felt);transition:width .2s linear}.ubz b{min-width:42px;text-align:right}.ubz em{font-style:normal;color:var(--mut)}
+#lpU[hidden],#lpErr[hidden],.advhead[hidden],.lpknow[hidden]{display:none}
+/* „Mehr“ bleibt am Handy immer sichtbar, auch wenn die Leiste seitlich weitergeht */
+@media(max-width:1000px){#bMore{position:sticky;right:0;z-index:2;background:var(--wood);box-shadow:-10px 0 10px -2px var(--wood)}}
+@media(max-height:520px){.mngrid a{font-size:13px;padding:2px 6px;gap:5px;min-width:0}}
+@media(max-width:400px){.mngrid a{padding:6px 8px;gap:7px;font-size:15px}.mngrid i{width:22px;font-size:18px}}
+.nav{align-items:center}

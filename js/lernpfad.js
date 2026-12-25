@@ -21,6 +21,7 @@ const LP_CH=[
   {t:'Was darf ich spielen?',ort:'Am Stammtisch im Wirtshaus',sc:'wirt',d:'Bedienen, Trumpf zugeben, frei spielen.',snack:['s8','g4','g5','s6']},
   {t:'Dein erstes Spiel',ort:'Beim Schafkopfrennen',sc:'rennen',d:'Sauspiel – erst mit Hilfe, dann allein.',snack:['s9','m4','s10','m5','s12','m7']},
   {t:'Wenz & Solo',ort:'Im Festzelt',sc:'zelt',d:'Allein gegen drei – und dann bist du spielfähig.',snack:['g7','s11','s13','s14','m3','m8','m9']},
+  {t:'Taktik',ort:'Auf der Alm',sc:'alm',d:'Geier, Kontra und die besten Kniffe für jeden Stich.',snack:['m4','m5','m7']},
 ];
 const LP_TRUMPS=[3,11,19,27,4,12,20,28,16,17,18,21,22,23];
 // Namen am Tisch – stehen unter den Karten, wenn „Sprache“ an ist.
@@ -75,11 +76,11 @@ const LP=[
     {h:'So geht ein Sauspiel',x:'Wer ein gutes Blatt hat, sagt „I dad spuin“ und <b>ruft eine Sau</b>. Wer diese Sau hat, ist sein geheimer Partner – das kommt erst raus, wenn die Sau fällt. Zusammen brauchen die beiden 61 Augen.'},
     {h:'Welche Sau darf man rufen?',x:'Nur eine Sau, die du <b>selbst nicht hast</b> – und von deren Farbe du <b>mindestens eine Karte</b> hast (Ober und Unter zählen nicht). Die Herz-Sau kann man nie rufen, Herz ist ja Trumpf.',cards:[0,8,24]},
   ]},
-  {c:4,k:'game',t:'Spiel mit – mit Hilfe',game:'sau-partner',grey:true,les:[
-    {h:'Jetzt wird gespielt!',x:'Ein anderer spielt ein Sauspiel – und <b>du hast die gerufene Sau</b>. Ihr spielt zusammen. Die Karten, die du gerade nicht spielen darfst, sind <b>ausgegraut</b>. Wenn du nicht weiterweißt: Tipp-Knopf.'},
+  {c:4,k:'game',t:'Spiel mit – mit Hilfe',game:'sau-partner',grey:true,guide:true,les:[
+    {h:'Jetzt wird gespielt!',x:'Ein anderer spielt ein Sauspiel – und <b>du hast die gerufene Sau</b>. Ihr spielt zusammen. Vor jeder Karte steht am Tisch, <b>worauf es gerade ankommt</b> und welche Karte passt. Was du nicht spielen darfst, ist ausgegraut.'},
   ]},
-  {c:4,k:'game',t:'Dein erstes Sauspiel',game:'sau',grey:true,les:[
-    {h:'Du spielst!',x:'Diesmal hast du das Spiel angesagt und eine Sau gerufen. Wieder sind die Karten ausgegraut, die du nicht spielen darfst. Tipp: Mit vielen Trümpfen zuerst Trumpf spielen – dann haben die Gegner bald keinen mehr.'},
+  {c:4,k:'game',t:'Dein erstes Sauspiel',game:'sau',grey:true,guide:true,les:[
+    {h:'Du spielst!',x:'Diesmal hast du das Spiel angesagt und eine Sau gerufen. Ich sage dir wieder vor jeder Karte, worauf es ankommt. Mit vielen Trümpfen spielst du zuerst Trumpf, dann haben die Gegner bald keinen mehr.'},
   ]},
   {c:4,k:'game',t:'Ohne Ausgrauen',game:'sau',les:[
     {h:'Jetzt ohne Hilfe beim Bedienen',x:'Ab jetzt ist <b>nichts mehr ausgegraut</b> – du überlegst selber, was du spielen darfst. Spielst du eine falsche Karte, erklärt dir der Trainer warum. Tipps gibt’s weiter.'},
@@ -100,7 +101,35 @@ const LP=[
     {h:'Solo spielen',x:'Allein gegen drei, 61 Augen. Mit vielen Trümpfen: Trumpf spielen, bis die Gegner keinen mehr haben.'},
   ]},
   {c:5,k:'boss',t:'Finale: Spielfähig?',qs:['trumpf','highest','stichMix','legalFarbe','legalTrumpf','frei','augenStich','ruf','wenzTrumpf','soloTrumpf'],n:10},
+  // ---------- Kapitel 7: Taktik ----------
+  {c:6,k:'q',t:'Der Geier',qs:['geierTrumpf','stichGeier'],n:6,les:[
+    {h:'Beim Geier sind nur die Ober Trumpf',x:'Der Geier ist das Gegenstück zum Wenz: Du spielst allein gegen drei, und <b>nur die vier Ober sind Trumpf</b>. Unter und Herz sind ganz normale Farbkarten.',cards:[3,11,19,27]},
+    {h:'Die Reihenfolge in der Farbe',x:'Jetzt gehört der Unter zu seiner Farbe: <b>Sau, Zehner, König, Unter, Neuner, Achter, Siebener</b>.',cards:[8,9,10,12,13,14,15]},
+  ]},
+  {c:6,k:'game',t:'Dein erster Geier',game:'geier',les:[
+    {h:'Geier spielen',x:'Mit den Obern holst du dir die Stiche und das Ausspielen, mit den Säuen die Augen. Du brauchst 61.'},
+  ]},
+  {c:6,k:'q',t:'Kontra und Retour',qs:['kontraFakt','kontraPreis'],n:6,les:[
+    {h:'Kontra: Das verliert ihr!',x:'Glaubst du als Gegner, dass der Spieler verliert, sagst du <b>Kontra</b>. Dann zählt das Spiel <b>doppelt</b>. Du darfst das nur sagen, bis du deine erste Karte spielst.'},
+    {h:'Retour: Von wegen!',x:'Ist sich die Spielerpartei trotzdem sicher, sagt sie <b>Retour</b>. Dann zählt das Spiel <b>vierfach</b>.'},
+  ]},
+  {c:6,k:'q',t:'Als Spieler: Trumpf ziehen',qs:['tZieh'],n:5,les:[
+    {h:'Erst Trumpf, dann Farbe',x:'Als Spieler hast du viele Trümpfe. Spiel sie <b>zuerst aus</b>: Jeder muss zugeben, und bald haben die Gegner keinen Trumpf mehr. Danach laufen deine Säue durch, weil sie keiner mehr stechen kann.'},
+  ]},
+  {c:6,k:'q',t:'Als Gegner: die Sau suchen',qs:['tSuch'],n:5,les:[
+    {h:'Gegner spielen Farbe',x:'Trumpf auszuspielen hilft meistens nur dem Spieler. Als Gegner spielst du lieber Farbe, und beim Sauspiel am besten die <b>Ruffarbe</b>: Dann muss die gerufene Sau raus, und alle wissen, wer zusammenspielt. Oft kann ein Gegner die Sau sogar stechen.'},
+  ]},
+  {c:6,k:'q',t:'Schmieren, sparen, stechen',qs:['tSchm','tSpar','tStech'],n:6,les:[
+    {h:'Schmieren',x:'Gehört der Stich sicher deinem Partner, gib ihm <b>viele Augen</b> mit: eine Sau oder einen Zehner. Das heißt „schmieren“.'},
+    {h:'Sparen',x:'Gehört der Stich dem Gegner und du kannst ihn nicht holen, gib <b>so wenig Augen wie möglich</b> her.'},
+    {h:'Günstig stechen',x:'Bist du als Letzter dran und kannst einen dicken Stich holen, nimm <b>den kleinen Trumpf, der reicht</b>. Die Ober brauchst du später noch.'},
+  ]},
+  {c:6,k:'boss',t:'Boss: Taktik-Fuchs',qs:['tZieh','tSuch','tSchm','tSpar','tStech'],n:10},
+  {c:6,k:'boss',t:'Meisterprüfung: als Gegner',game:'sau-def',les:[
+    {h:'Jetzt hältst du dagegen',x:'Ein anderer spielt ein Sauspiel, und du bist Gegner. Deinen Partner kennst du erst, wenn die gerufene Sau gefallen ist. <b>60 Augen reichen euch zum Sieg.</b>'},
+  ]},
 ];
+const LP_FINAL=24;// Level mit der Urkunde „Spielfähig“, danach kommt die Taktik-Station
 const LP_SAU={type:'sau',trump:2,called:0,player:0};
 const LP_NAMES=['Du','Sepp','Resi','Hias'];
 const lpPick=(rng,a)=>a[Math.floor(rng()*a.length)];
@@ -161,6 +190,42 @@ const LPQ={
   soloTrumpf(rng){const s=Math.floor(rng()*4),c=rng()<0.4?lpPick(rng,[s*8,s*8+1,16,17,3,20]):lpRc(rng),g={type:'solo',trump:s};
     return{q:`Jemand spielt ${SN[s]}-Solo. Ist diese Karte Trumpf?`,cards:[c],opts:[{t:'Ja, Trumpf'},{t:'Nein'}],ok:[isTrump(c,g)?0:1],why:`Beim ${SN[s]}-Solo sind alle Ober, alle Unter und alle ${SN[s]}-Karten Trumpf.${s!==2?' Herz ist dann eine normale Farbe.':''}`};},
 };
+// ===== Taktik: echte Situationen, gespielt von den Bots, bis die gesuchte Lage da ist =====
+// want(st) prüft die Lage, wenn du dran bist, und gibt die richtigen Karten zurück (oder nichts).
+function lpTac(rng,mk,want){for(;;){const h=deal(rng,LP_SHORT),g=mk(h);if(!g)continue;const st=newState(h,g,Math.floor(rng()*4)),from=Math.floor(rng()*3);
+  if(g.type==='sau'&&(st.holder<0||st.holder===g.player))continue;
+  while(st.tricks.length<Math.min(5,st.nt-1)){if(st.turn===0&&st.tricks.length>=from){const L=legal(st,0),H=sortHand(st.hands[0],g),ok=want(st,L,H);if(ok&&ok.length&&ok.length<L.length&&lpSure(st,ok,rng))return{st,g,H,L,ok};}play(st,botPlay(st));}}}
+// Nur Lagen nehmen, in denen auch die Durchrechnung eine der richtigen Karten vorn sieht
+function lpSure(st,ok,rng){const ev=evaluate(st,40,Math.floor(rng()*1e9));return ev[0].v-Math.max(...ev.filter(e=>ok.includes(e.c)).map(e=>e.v))<=1;}
+const lpBid=(p,types)=>h=>{const b=botBid(h[p]);return b&&types.includes(b.type)?Object.assign({},b,{player:p}):null;};
+const lpWho=(g,me)=>g.player===0?`Du spielst ${gameName(g)}.`:`${LP_NAMES[g.player]} spielt ${gameName(g)}${me?', '+me:''}.`;
+const lpBest=st=>{let w=st.trick[0];for(const x of st.trick.slice(1))if(beats(x.c,w.c,st.game))w=x;return w;};
+const lpTacQ=(s,q,why)=>({q,trick:s.st.trick.length?s.st.trick.slice():undefined,opts:s.H.map(c=>({c})),ok:lpOkIdx(s.H,s.ok),why});
+Object.assign(LPQ,{
+  geierTrumpf(rng){const c=rng()<0.5?lpPick(rng,[3,11,19,27,4,12,20,28,16,17]):lpRc(rng);
+    return{q:'Ist diese Karte beim Geier Trumpf?',cards:[c],opts:[{t:'Ja, Trumpf'},{t:'Nein'}],ok:[(c&7)===3?0:1],why:'Beim Geier sind nur die vier Ober Trumpf. Unter und Herz sind ganz normale Farbkarten.'};},
+  stichGeier(rng){const g={type:'geier',trump:-1,player:0},t=lpTrick(rng,g),tr=t.cards.some(x=>isTrump(x.c,g));
+    return lpStichQ(t,'Beim Geier: Welche Karte bekommt den Stich? Tipp drauf.',tr?'Beim Geier sind nur die Ober Trumpf – der höchste Ober gewinnt.':'Kein Ober im Stich: Die höchste Karte der ausgespielten Farbe gewinnt. Der Unter steht beim Geier zwischen König und Neuner.');},
+  kontraFakt(rng){return lpPick(rng,[
+    {q:'Wer darf Kontra sagen?',opts:[{t:'Die Gegner des Spielers'},{t:'Der Spieler selbst'},{t:'Nur der Geber'}],ok:[0],why:'Kontra sagen die Gegner, wenn sie glauben, dass der Spieler verliert.'},
+    {q:'Bis wann darfst du Kontra sagen?',opts:[{t:'Bis du deine erste Karte spielst'},{t:'Bis zum letzten Stich'},{t:'Nur beim Geben'}],ok:[0],why:'Sobald deine erste Karte liegt, ist es zu spät.'},
+    {q:'Was bedeutet Retour?',opts:[{t:'Die Spielerpartei verdoppelt nach einem Kontra nochmal'},{t:'Die Karten werden neu gegeben'},{t:'Der letzte Stich zählt nicht'}],ok:[0],why:'Auf ein Kontra kann die Spielerpartei mit Retour antworten. Dann zählt das Spiel vierfach.'},
+    {q:'Du hast als Gegner fünf Trümpfe, darunter zwei hohe Ober. Was denkst du dir?',opts:[{t:'Kontra könnte sich lohnen'},{t:'Kontra ist verboten'},{t:'Ich muss Retour sagen'}],ok:[0],why:'Mit vielen hohen Trümpfen hat es der Spieler schwer. Dann lohnt sich ein Kontra oft.'}]);},
+  kontraPreis(rng){const so=rng()<0.5,b=so?50:10,sch=rng()<0.4?10:0,k=rng()<0.6?1:2,v=(b+sch)*2**k,o=lpShuffle([...new Set([v,b+sch,(b+sch)*(k===1?4:2),(b+sch)*3])],rng);
+    return{q:`${so?'Ein Solo zählt 50':'Ein Sauspiel zählt 10'}${sch?', Schneider 10 dazu':''}. Es gab Kontra${k===2?' und Retour':''}. Wie viel zählt das Spiel?`,opts:o.map(x=>({t:String(x)})),ok:[o.indexOf(v)],why:`${sch?`${b} + ${sch} = ${b+sch}. `:''}${k===1?'Kontra verdoppelt':'Kontra und Retour vervierfachen'}: ${b+sch} × ${2**k} = ${v}.`};},
+  tZieh(rng){const s=lpTac(rng,lpBid(0,['sau','solo']),(st,L)=>{const T=L.filter(c=>isTrump(c,st.game));return!st.trick.length&&T.length>=4&&outTrumps(st,0)>=3?T:null;});
+    return lpTacQ(s,`${lpWho(s.g)} Du bist dran und spielst aus. Was spielst du? Tipp eine Karte an.`,'Als Spieler ziehst du erst Trumpf. Dann können die Gegner deine Farbkarten später nicht mehr stechen.');},
+  tSuch(rng){const p=1+Math.floor(rng()*3),s=lpTac(rng,lpBid(p,['sau']),(st,L)=>{const g=st.game;if(st.trick.length||st.revealed||st.holder===0||st.tricks.some(t=>cat(t.cards[0].c,g)===g.called))return null;return L.filter(c=>cat(c,g)===g.called);});
+    return lpTacQ(s,`${lpWho(s.g,'und du bist Gegner')} Du spielst aus. Was spielst du? Tipp eine Karte an.`,`${SN[s.g.called]} ist die Ruffarbe. Spielst du sie an, muss die gerufene Sau raus, und alle wissen, wer zusammenspielt.`);},
+  tSchm(rng){const p=1+Math.floor(rng()*3),s=lpTac(rng,lpBid(p,['solo','wenz','geier']),(st,L)=>{const g=st.game;if(st.trick.length!==3)return null;const w=lpBest(st);if(friend(st,0,w.s)!==true)return null;return L.filter(c=>!isTrump(c,g)&&pts(c)>=10);}),w=lpBest(s.st);
+    return lpTacQ(s,`${lpWho(s.g)} Du bist der Letzte, und der Stich gehört ${LP_NAMES[w.s]}, deinem Partner. Was spielst du?`,`Der Stich ist euch sicher, also schmierst du: Eine Sau oder ein Zehner bringt eurer Partei die meisten Augen.`);},
+  tSpar(rng){const p=1+Math.floor(rng()*3),s=lpTac(rng,lpBid(p,['solo','wenz','geier']),(st,L)=>{const g=st.game;if(st.trick.length!==3)return null;const w=lpBest(st);if(w.s!==g.player||L.some(c=>beats(c,w.c,g)))return null;
+      const F=L.filter(c=>!isTrump(c,g)),A=F.length?F:L,m=Math.min(...A.map(pts));return Math.max(...L.map(pts))>=10&&m<=3?A.filter(c=>pts(c)===m):null;});
+    return lpTacQ(s,`${lpWho(s.g)} Du bist der Letzte. Der Stich gehört ${LP_NAMES[s.g.player]}, und du kannst ihn nicht holen. Was gibst du her?`,'Den Stich bekommt der Gegner. Also gibst du ihm so wenig Augen wie möglich.');},
+  tStech(rng){const p=1+Math.floor(rng()*3),s=lpTac(rng,lpBid(p,['solo','sau']),(st,L)=>{const g=st.game;if(st.trick.length!==3||cat(st.trick[0].c,g)===4)return null;const w=lpBest(st);if(friend(st,0,w.s)!==false||st.trick.reduce((a,x)=>a+pts(x.c),0)<10)return null;
+      if(L.some(c=>!isTrump(c,g)&&beats(c,w.c,g)))return null;const W=L.filter(c=>isTrump(c,g)&&beats(c,w.c,g)),k=c=>(c&7)===3?2:(c&7)===4?1:0,m=Math.min(...W.map(k));return W.length&&W.some(c=>k(c)>m)?W.filter(c=>k(c)===m):null;});
+    const n=s.st.trick.reduce((a,x)=>a+pts(x.c),0);return lpTacQ(s,`${lpWho(s.g)} Du bist Gegner und als Letzter dran. Im Stich liegen ${n} Augen für die andere Seite. Was spielst du?`,'Den Stich holst du dir, und zwar so günstig wie möglich. Hohe Trümpfe brauchst du später noch.');},
+});
 function lpQuestions(n,salt){if(typeof n==='string')return lpXQuestions(n,salt);const L=LP[n-1],rng=mulberry32(hashStr(salt+':lern2:'+n));const out=[];
   // Keine Aufgabe zweimal: dieselben Karten zählen als Wiederholung, auch in anderer Reihenfolge oder mit anderer Frage zur selben Karte.
   const seen=new Set();for(let i=0;i<L.n;i++){let q,k;for(let t=0;t<60;t++){q=LPQ[L.qs[i%L.qs.length]](rng);k=lpKey(q);if(!seen.has(k))break;}seen.add(k);out.push(q);}
@@ -168,7 +233,8 @@ function lpQuestions(n,salt){if(typeof n==='string')return lpXQuestions(n,salt);
   if(L.qs.length===1&&out.every(q=>q.opts.length===2&&q.opts[0].t&&q.ok[0]===out[0].ok[0]))for(let t=0;t<200;t++){const q=LPQ[L.qs[0]](rng);if(q.ok[0]!==out[0].ok[0]&&!seen.has(lpKey(q))){out[out.length-1]=q;break;}}
   return lpShuffle(out,rng);}
 function lpKey(q){const c=q.cards||q.hand||(q.trick&&q.trick.map(x=>x.c))||(q.opts[0].c!==undefined&&q.opts.map(o=>o.c));return !c?q.q+(/^Ramsch ist aus/.test(q.q)?q.opts.map(o=>o.t).join():''):(q.trick&&!q.hand?c.concat(q.opts.map(o=>o.c||0)):c.slice()).sort((a,b)=>a-b).join();}
-function lpGame(n,salt){const L=LP[n-1],k=L.game,lim=(LP_SHORT?{sau:[9.5,12.2],'sau-partner':[0,99],wenz:[14,16],solo:[13.2,15]}:{sau:[11,14],'sau-partner':[0,99],wenz:[15,20],solo:[15,18]})[k];
+function lpGame(n,salt){const L=LP[n-1],k=L.game,lim=(LP_SHORT?{sau:[9.5,12.2],'sau-partner':[0,99],wenz:[14,16],solo:[13.2,15],geier:[14,16]}:{sau:[11,14],'sau-partner':[0,99],wenz:[15,20],solo:[15,18],geier:[15,20]})[k]||[0,99];
+  if(k==='sau-def')for(let i=0;;i++){const a=findGame(salt+(LP_SHORT?'-lern2k':'-lern2'),n+'/'+i,k,0,99,i%4,LP_SHORT);if(isWin(dailySim(a),0))return Object.assign(a,{title:L.t});}
   return Object.assign(findGame(salt+(LP_SHORT?'-lern2k':'-lern2'),String(n),k,lim[0],lim[1],k==='sau-partner'?1:0,LP_SHORT),{title:L.t});}
 function lpStars(n,wrong){const L=typeof n==='string'?LPX.find(x=>x.id===n):LP[n-1],tot=L.n,ok=tot-wrong;if(ok<Math.ceil(tot*2/3))return 0;return wrong===0?3:wrong<=(L.k==='boss'?2:1)?2:1;}
 // Bildchen für die Stationen (einfaches SVG im Wirtshaus-Stil)
@@ -180,7 +246,7 @@ const LP_SCENE={
   rennen:'<rect x="0" y="86" width="240" height="34" fill="#1f6b45"/><rect x="30" y="20" width="180" height="20" rx="4" fill="#fbf7ef" stroke="#2c6db5" stroke-width="3"/><text x="120" y="35" font-size="12" text-anchor="middle" fill="#2c6db5" font-family="Vollkorn,serif" font-weight="800">SCHAFKOPFRENNEN</text><rect x="70" y="60" width="100" height="10" fill="#8a5f3a"/><circle cx="70" cy="56" r="8" fill="#f3d2b0"/><circle cx="170" cy="56" r="8" fill="#f3d2b0"/><circle cx="100" cy="52" r="8" fill="#f3d2b0"/><circle cx="140" cy="52" r="8" fill="#f3d2b0"/><rect x="62" y="64" width="16" height="22" fill="#2c6db5"/><rect x="162" y="64" width="16" height="22" fill="#c0392b"/>',
   zelt:'<path d="M10 100L40 30h160l30 70z" fill="#fff"/><path d="M40 30l20 70M80 30l10 70M120 30v70M160 30l-10 70M200 30l-20 70" stroke="#2c6db5" stroke-width="10" opacity=".85"/><path d="M40 30h160" stroke="#c98a12" stroke-width="4"/><path d="M120 6v24" stroke="#6b4a2e" stroke-width="3"/><path d="M120 6l20 6-20 6z" fill="#2c6db5"/><rect x="0" y="100" width="240" height="20" fill="#5c8a3a"/><path d="M100 76h40v24h-40z" fill="#3a2718"/><circle cx="120" cy="60" r="10" fill="#f5c542"/>',
 };
-if(typeof module!=='undefined')module.exports={LP,LP_CH,LPQ,lpQuestions,lpGame,lpStars};
+if(typeof module!=='undefined')module.exports={LP,LP_CH,LPQ,LP_FINAL,lpQuestions,lpGame,lpStars};
 // ---------- Deko für die Level-Karte ----------
 // Jede Station: Hintergrund per CSS, Deko-Bildchen links/rechts vom Weg (x in %, y in Anteil der Höhe, w in px).
 const LP_ART={
@@ -209,6 +275,7 @@ const LP_GIRL={
   lichter:'<svg class="lpgirl" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q200 34 400 4" stroke="#3a2718" stroke-width="1.5" fill="none"/>'+Array.from({length:14},(_,i)=>{const x=i*29+12,y=6+30*(1-Math.pow((x-200)/200,2))*0.5;return `<circle cx="${x}" cy="${y}" r="4" fill="${['#ffe08a','#ff9a7a','#9fd7ff'][i%3]}"/>`;}).join('')+'</svg>',
 };
 const LP_DECO={
+  alm:{deco:[['baum',3,.12,70],['baum',87,.2,84],['bank',76,.44,104],['mass',10,.36,44],['fahne',6,.62,46],['brezn',84,.7,52],['baum',2,.84,80]],girl:[['wimpel',.06]]},
   stube:{deco:[['fenster',6,.12,64],['uhr',88,.2,46],['ofen',84,.62,70],['lampe',22,.04,40]],girl:[]},
   garten:{deco:[['baum',4,.08,84],['baum',86,.3,90],['tisch',78,.66,92],['mass',10,.58,44],['brezn',16,.82,50],['baum',2,.4,70]],girl:[]},
   kaerwa:{deco:[['maibaum',86,.06,56],['karussell',4,.36,96],['herz',16,.72,52],['herz',82,.78,48]],girl:[['wimpel',.1],['lichter',.55]]},

@@ -124,7 +124,7 @@ async function pwaTest(browser){const tag='App';
   await page.reload();await sleep(400);
   ok(`${tag}: läuft offline (Start)`,await page.evaluate(()=>document.getElementById('v-start').classList.contains('on')&&document.querySelectorAll('#gal .card').length===16));
   await page.goto(BASE+'#lernen');await sleep(300);
-  ok(`${tag}: läuft offline (Lernpfad)`,await page.evaluate(()=>document.querySelectorAll('[data-lp]').length===24));
+  ok(`${tag}: läuft offline (Lernpfad)`,await page.evaluate(()=>document.querySelectorAll('[data-lp]').length===32));
   await page.evaluate(()=>document.querySelector('[data-lp="1"]').click());await sleep(200);
   ok(`${tag}: Quiz offline`,await page.evaluate(()=>!!document.querySelector('#lpQuiz #lpLes')));
   await ctx.setOffline(false);await ctx.close();}
@@ -135,7 +135,7 @@ async function xLernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' 
   for(const id of ids){await page.click(`[data-lpx="${id}"]`);await sleep(50);while(await page.$('#lpLes'))await page.click('#lpLes');
     let k=0;while(await page.$('[data-a]')&&k++<20){const a=await page.evaluate(()=>{const Q=window.__LQ();return Q.qs[Q.i].ok[0];});await page.click(`[data-a="${a}"]`);await page.click('#lpGo');}
     ok(`${tag}: ${id} geschafft`,await page.evaluate(()=>/Geschafft/.test(document.getElementById('lpQuiz').innerText)));await page.click('#lpMapB');await sleep(50);}
-  ok(`${tag}: Lernweg unberührt`,await page.evaluate(()=>document.getElementById('lpLv').textContent==='0/24'&&/7\/7/.test(document.getElementById('lpTabs').innerText)));
+  ok(`${tag}: Lernweg unberührt`,await page.evaluate(()=>document.getElementById('lpLv').textContent==='0/32'&&/7\/7/.test(document.getElementById('lpTabs').innerText)));
   await page.click('[data-lpx="x5"]');while(await page.$('#lpLes'))await page.click('#lpLes');
   {let k=0;while(await page.$('[data-a]')&&k++<20){const a=await page.evaluate(()=>{const Q=window.__LQ();return Q.qs[Q.i].ok[0];});await page.click(`[data-a="${a}"]`);await page.click('#lpGo');}}
   await page.click('#lpXTry');await sleep(300);ok(`${tag}: Bettel im Training eingeschaltet`,await page.evaluate(()=>{const e=document.querySelector('[data-x="bettel"]');return location.hash==='#training'&&e&&e.checked;}));
@@ -143,10 +143,10 @@ async function xLernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' 
 async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Lernpfad';
   const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
   await page.goto(BASE+'?lptest#lernen');await sleep(250);
-  ok(`${tag}: Level-Karte, nur Level 1 offen`,await page.evaluate(()=>{const b=[...document.querySelectorAll('[data-lp]')];const one=b.find(x=>x.dataset.lp==='1');return b.length===24&&!one.disabled&&b.filter(x=>!x.disabled).length===1&&one.classList.contains('next');}));
+  ok(`${tag}: Level-Karte, nur Level 1 offen`,await page.evaluate(()=>{const b=[...document.querySelectorAll('[data-lp]')];const one=b.find(x=>x.dataset.lp==='1');return b.length===32&&!one.disabled&&b.filter(x=>!x.disabled).length===1&&one.classList.contains('next');}));
   await noOverflow(page,tag,'Karte');
   await page.evaluate(()=>document.querySelectorAll('#lpKnow [data-know]').forEach(x=>x.click()));
-  const upto=mobile?3:24,snacks=[];let lost=0;
+  const upto=mobile?3:32,snacks=[];let lost=0;
   for(let n=1;n<=upto;n++){
     await page.evaluate(n=>{location.hash='#lernen';},n);await sleep(120);
     await page.evaluate(n=>document.querySelector(`[data-lp="${n}"]`).click(),n);await sleep(150);
@@ -179,7 +179,7 @@ async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' L
   if(!mobile)ok(`${tag}: Mehrfachauswahl Säue rufen`,await page.evaluate(()=>window.__multi>0&&!window.__multiBad),await page.evaluate(()=>window.__multi));
   ok(`${tag}: Snacks ohne Wiederholung (${snacks.length})`,snacks.length>=Math.min(upto,8)&&new Set(snacks).size===snacks.length,snacks.join(' | '));
   await page.evaluate(()=>{location.hash='#lernen';});await sleep(200);
-  if(!mobile){ok(`${tag}: Urkunde`,await page.evaluate(()=>/Spielfähig/.test(document.getElementById('lpUrk').innerText)));
+  if(!mobile){ok(`${tag}: Urkunde`,await page.evaluate(()=>/Stammtischreif/.test(document.getElementById('lpUrk').innerText)));
     await page.screenshot({path:`/tmp/shot-d-lernmap.png`,fullPage:true});}
   else ok(`${tag}: Level 4 offen`,await page.evaluate(()=>!document.querySelector('[data-lp="4"]').disabled));
   await noOverflow(page,tag,'Karte Ende');
