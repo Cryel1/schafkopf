@@ -62,3 +62,11 @@ sonst mischt der Browser-Cache alte und neue Dateien.
 - Zusatz-Spiele nur per Schalter (Standard aus, LS `sk-extra`, Online `cfg.x`): Bettel (keine Trümpfe, Sau-König-Ober-Unter-10-9-8-7, über Sauspiel, unter Wenz/Solo, Tarif wie Sauspiel), Farbwenz/Farbgeier (Rang Solo), Tout (doppelt), Hochzeit (genau 1 Trumpf, erster der „mog“ nimmt ihn und gibt eine Karte zurück, wie Sauspiel), Laufende (ab 3, bei Wenz/Geier ab 2, je Laufender + Schneider-Tarif).
 - Test Online-Hochzeit: /tmp/onhz.cjs-Muster (window.deal im Gastgeber-Tab überschreiben).
 - Lernpfad „Zusatz-Spiele“ (Umschalter oben: Lernweg | Zusatz-Spiele): 7 Kacheln frei wählbar (Ramsch, Laufende, Davonlaufen, Hochzeit, Bettel, Farbwenz/-geier, Tout), Daten LPX in lernpfad.js, Fortschritt LERN.x1…x7 (zählt nicht zum Lernweg 24), Knopf „Im Training ausprobieren“ schaltet den Schalter ein.
+
+## Bereich „Für Schüler“ (#schueler, 26.12.2026)
+
+- `js/schule.js` (Oberfläche), `js/schule-mathe.js` (Rechnung), `css/schule.css`. Zwei Fragen (Vorwissen, Klassenstufe) setzen die
+  Einstellungen über `window.SK_SET` (app.js); die alten stehen in LS `sk-sch` (`prev`) und kommen beim Beenden zurück.
+- Mathe: Stufe a = Klasse 5–7, b = 8–10, c = 11–13. Neue Schätzfragen in `EST` (mit genauem Wert `p`), neue Aufgaben in `GEN`.
+- Wörter-Album nutzt nur belegte Texte aus `KNOW` und `TAG`. Drucken läuft über `#scPrint`.
+- Test: `node tests/schule.cjs [Bilder-Ordner]`, ca. 40 s.

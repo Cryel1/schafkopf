@@ -13,8 +13,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,600;0,800;1,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=202612260500">
-<link rel="stylesheet" href="css/buch.css?v=202612260500">
+<link rel="stylesheet" href="css/style.css?v=202612260700">
+<link rel="stylesheet" href="css/buch.css?v=202612260700">
+<link rel="stylesheet" href="css/schule.css?v=202612260700">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -43,7 +44,7 @@
     <a class="tile" href="#challenge"><div class="pic ch"><div class="nums"><i>1</i><i>2</i><i>3</i><i>4</i><i class="l">… 50</i></div><b>★★★</b></div><div class="txt"><h3>Challenge · 50 Level</h3><p>Feste Blätter vom ersten Sauspiel bis zum Schlusstest. Sammle Sterne und miss dich mit deinen Freunden.</p><p class="mut" style="font-size:14px" id="chTileInfo">Noch nicht begonnen</p><span class="go" style="color:#8a5a00">Zur Challenge →</span></div></a>
   </div>
   <div class="tag" id="tagBox" hidden></div>
-  <nav class="mrow" aria-label="Weitere Seiten"><a href="#rangliste">🏆 Rangliste</a><a href="#statistik">📊 Statistik</a><a href="#punkte">✎ Punkteschreiber</a><a href="#regeln">📋 Regeln</a><a href="#buch">📖 Schafkopf-Buch</a></nav>
+  <nav class="mrow" aria-label="Weitere Seiten"><a href="#rangliste">🏆 Rangliste</a><a href="#statistik">📊 Statistik</a><a href="#punkte">✎ Punkteschreiber</a><a href="#regeln">📋 Regeln</a><a href="#buch">📖 Schafkopf-Buch</a><a href="#schueler">🎒 Für Schüler</a></nav>
   <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut" style="font-size:14px">Wird nur in deinem Browser gespeichert.</span><a class="setlink" href="#einstellungen">⚙ Einstellungen: Spielhilfe, Sprüche, Wissen, Zusatz-Spiele</a></div>
   <div class="panel" style="margin-top:18px"><h2 style="margin-top:0">Auf anderem Gerät weiterspielen</h2><div id="syncBox"></div></div>
   <div class="panel gal" style="margin-top:18px"><h2>Kartenblatt</h2><div class="row" role="group" aria-label="Kartenblatt wählen" id="deckSel" style="margin:6px 0 10px"></div><p class="mut" style="margin:0" id="deckInfo"></p><div class="galg" id="gal"></div><div id="deckEdit" hidden></div><input type="file" id="cuFile" accept="image/*" hidden><input type="file" id="cuMulti" accept="image/*" multiple hidden><input type="file" id="cuLoad" accept=".json,application/json" hidden></div>
@@ -159,6 +160,11 @@
   <div class="bk-ctl"><button class="btn" id="bkPrev" data-bk="prev" aria-label="Zurückblättern">‹ Zurück</button><button class="btn" id="bkToc" data-bk="toc">Inhalt</button><span id="bkPos" aria-live="polite"></span><button class="btn pri" id="bkNext" data-bk="next" aria-label="Weiterblättern">Weiter ›</button></div>
 </div></section>
 
+<section class="view" id="v-schueler"><div class="wrap">
+  <div class="ptitle"><h2>Für Schüler</h2><p>Schafkopf lernen, rechnen und verstehen</p></div>
+  <div id="scBox"></div>
+</div></section>
+
 <section class="view" id="v-einstellungen"><div class="wrap">
   <div class="ptitle"><h2>Einstellungen</h2><p>Alle Schalter an einem Ort. Wird nur auf diesem Gerät gespeichert.</p></div>
   <div class="setg">
@@ -200,18 +206,20 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612260500"></script>
-<script src="js/cards-comic.js?v=202612260500"></script>
-<script src="js/cards-classic.js?v=202612260500"></script>
-<script src="js/cards-bayern.js?v=202612260500"></script>
-<script src="js/lernpfad.js?v=202612260500"></script>
-<script src="js/knowledge.js?v=202612260500"></script>
-<script src="js/sprueche.js?v=202612260500"></script>
-<script src="js/spruchtag.js?v=202612260500"></script>
-<script src="js/deck-custom.js?v=202612260500"></script>
-<script src="js/punkte.js?v=202612260500"></script>
-<script src="js/ueben.js?v=202612260500"></script>
-<script src="js/app.js?v=202612260500"></script>
-<script src="js/buch.js?v=202612260500"></script>
+<script src="js/engine.js?v=202612260700"></script>
+<script src="js/cards-comic.js?v=202612260700"></script>
+<script src="js/cards-classic.js?v=202612260700"></script>
+<script src="js/cards-bayern.js?v=202612260700"></script>
+<script src="js/lernpfad.js?v=202612260700"></script>
+<script src="js/knowledge.js?v=202612260700"></script>
+<script src="js/sprueche.js?v=202612260700"></script>
+<script src="js/spruchtag.js?v=202612260700"></script>
+<script src="js/deck-custom.js?v=202612260700"></script>
+<script src="js/punkte.js?v=202612260700"></script>
+<script src="js/ueben.js?v=202612260700"></script>
+<script src="js/schule-mathe.js?v=202612260700"></script>
+<script src="js/schule.js?v=202612260700"></script>
+<script src="js/app.js?v=202612260700"></script>
+<script src="js/buch.js?v=202612260700"></script>
 </body>
 </html>
