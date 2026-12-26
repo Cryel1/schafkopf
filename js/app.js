@@ -18,7 +18,7 @@ function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.bayern).card(c);}
 window.SK_DECK={card:c=>deckCard(c),name:()=>DECK,sym:i=>DECK==='comic'?{id:'p'+i,col:SUITCOL[i]}:{id:'bp'+i,col:''}};
 function cardHTML(c,cls,tag,deck){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${deckCard(c,deck)}</${tag}>`;}
 /* ---------- Routing ---------- */
-const VIEWS=['start','lernen','training','challenge','advent','aufgabe','punkte','statistik','online','rangliste','regeln','buch','schueler','einstellungen','spiel'];
+const VIEWS=['start','lernen','training','challenge','advent','aufgabe','punkte','statistik','online','rangliste','regeln','buch','schueler','einstellungen',/* 'datenschutz' folgt, sobald Name und Adresse eingetragen sind */'spiel'];
 function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))v='start';
   if(v==='training'){if(!G||G.mode!=='training')newTraining();v='spiel';}
   if(v==='spiel'&&!G)v='start';
@@ -26,7 +26,7 @@ function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))
   const nv=v==='spiel'?(G.mode==='training'?'training':G.kind==='chk'?'challenge':G.kind):v;
   document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===nv));$('bMore').classList.toggle('on',['rangliste','statistik','punkte','regeln','buch','schueler'].includes(nv));$('bSet').classList.toggle('on',v==='einstellungen');
   {const nav=document.querySelector('.nav'),a=nav&&nav.querySelector('a.on');if(a&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=a.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-a.offsetWidth)/2;}
-  if(v==='start'){renderStart();tagOpen=false;tagShift=0;renderTag();}if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='aufgabe')renderDaily();if(v==='statistik')renderStats();if(v==='punkte'&&window.PZ)PZ.render();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))liveFetch();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();if(v==='einstellungen')renderSettings();if(v==='schueler')window.SCHULE.render();window.scrollTo(0,0);TF=null;BB.on=false;bidbarFit();}
+  if(v==='start'){renderStart();tagOpen=false;tagShift=0;renderTag();}if(v==='lernen'){if(LQ&&!LQ.keep)LQ=null;if(LQ)LQ.keep=false;renderLern();}if(v==='advent')renderCal();if(v==='aufgabe')renderDaily();if(v==='statistik')renderStats();if(v==='punkte'&&window.PZ)PZ.render();if(v==='challenge')renderCh();if(v==='rangliste'){renderRank();if(typeof liveFetch==='function'){liveFetch();clearInterval(rankPoll);const lade=()=>{if(grpView)liveQ(()=>grpFetch(grpView));else liveFetch();};if(grpView)lade();rankPoll=setInterval(()=>{if($('v-rangliste').classList.contains('on'))lade();else clearInterval(rankPoll);},30000);}}if(v==='spiel')render();if(v==='einstellungen')renderSettings();if(v==='schueler')window.SCHULE.render();window.scrollTo(0,0);TF=null;BB.on=false;bidbarFit();}
 addEventListener('hashchange',route);
 /* Menü-Blatt: alle Seiten auf einen Blick. Öffnet sich über „Mehr“ oben und über ☰ am Spieltisch. */
 const MENU=[['Spielen',[['training','🃏','Training'],['aufgabe','📅','Tagesaufgabe'],['challenge','⭐','Challenge'],['online','👥','Online-Tisch']]],
@@ -82,13 +82,20 @@ function knowEnd(){const st=G.st,g=st.game,tr=['end'];if(g.type!=='ramsch'){cons
   G.know=null;knowFire(tr,true);}
 function knowHTML(kk){const k=kk||(G&&G.know);if(!k)return'';const q=KQ[k.q]||KQ.calc;
   return `<div class="know k-${k.t}"><button class="kx" id="${kk?'lpKnowX':'bKnowX'}" aria-label="Wissenskarte schließen">×</button><div class="kt">${KNOW_TOPICS[k.t]}</div><b>${esc(k.h)}</b><div>${k.x}</div><div class="kq">${q.u?`Quelle: <a href="${q.u}" target="_blank" rel="noopener">${esc(q.n)}</a>`:'Selbst nachgerechnet'}</div></div>`;}
-$('nm').value=myName;$('nm').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,24);LS.set('sk-name',myName);if(typeof livePush==='function')livePush();});
+// Name: gemerkt wird beim Tippen, in die Rangliste geht er erst beim Bestätigen (Enter oder Feld verlassen), dann kommt kurz der Hinweis
+let nmT=null;const nmInfo=t=>document.querySelectorAll('.nminfo').forEach(x=>{x.textContent=t;});
+function nameInput(e){myName=e.target.value.trim().slice(0,24);LS.set('sk-name',myName);for(const i of ['nm','oName'])if(e.target.id!==i)$(i).value=myName;}
+function nameDone(){if(myName)livePush();else{if(LIVEON)liveSet(false);if(GRP.length){grpDel=[...new Set([...grpDel,...GRP])];LS.set('sk-grpdel',grpDel);for(const c of GRP)delete GS[c];liveQ(grpErase);}}clearTimeout(nmT);
+  nmInfo(!myName?'Name entfernt.':LIVEON?'Gespeichert. Andere sehen den Namen in der Rangliste und am Online-Tisch, ein Spitzname reicht.':GRP.length?'Gespeichert. Den Namen sehen deine Gruppen und die Leute am Online-Tisch, ein Spitzname reicht.':'Gespeichert. Andere sehen den Namen nur am Online-Tisch oder wenn du ein Blatt verschickst, ein Spitzname reicht.');
+  nmT=setTimeout(()=>nmInfo('Ein Spitzname reicht.'),8000);}
+for(const i of ['nm','oName']){$(i).value=myName;$(i).addEventListener('input',nameInput);$(i).addEventListener('change',nameDone);}
 /* ----- Eigenes Blatt bearbeiten ----- */
 const CU={pick:-1,clr:false,msg:''};
 function renderCustomEdit(){const el=$('deckEdit');el.hidden=DECK!=='custom';if(el.hidden)return;
   const n=customCount();
   el.innerHTML=`<label class="cf" style="max-width:360px"><span>Name des Blatts</span><input id="cuName" maxlength="40" value="${esc(CUSTOM.name)}"></label>
    <p class="k" style="margin:8px 0">${n} von 32 Karten haben ein eigenes Bild. Tipp auf eine Karte, um ihr Bild zu wählen oder zu tauschen.</p>
+   <p class="k cupriv" style="margin:8px 0"><b>Deine Bilder bleiben auf diesem Gerät</b>, auch am Online-Tisch sehen die anderen sie nicht. Nur in der gespeicherten Datei sind sie mit drin. Nimm nur Fotos von Leuten, die einverstanden sind.</p>
    <div class="cugrid">${[0,1,2,3].map(s=>[3,4,2,0,1,5,6,7].map(r=>cardHTML(s*8+r,CUSTOM.imgs[s*8+r]?'':'cuempty','button','custom')).join('')).join('')}</div>
    <div class="row" style="margin-top:10px"><button class="btn" id="cuMultiB">Mehrere Bilder auf einmal</button><button class="btn" id="cuSave" ${n?'':'disabled'}>Als Datei speichern</button><button class="btn" id="cuLoadB">Blatt-Datei laden</button><button class="btn" id="cuClear" ${n?'':'disabled'}>${CU.clr?'Wirklich alle löschen?':'Alle Bilder löschen'}</button></div>
    <p class="k" style="margin:8px 0 0">„Mehrere Bilder“ füllt die leeren Karten in der Reihenfolge oben: je Farbe Ober, Unter, König, Sau, Zehner, Neuner, Achter, Siebener. Mit „Als Datei speichern“ kannst du das Blatt an andere weitergeben.</p>
@@ -673,74 +680,120 @@ $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 /* ---------- Rangliste & Codes ---------- */
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
-function myEntry(){return{n:myName||'Ich',r:resOf(prog),c:resOf(chp),k:resOf(chk),g:grpObj(),t:Date.now()};}
-/* ---------- Gruppen: eigene Rangliste per Code oder Link (kein Konto). Gespeichert wird nur der Code im eigenen Ranglisten-Eintrag. ---------- */
+function myEntry(){return{n:myName||'Ich',r:resOf(prog),c:resOf(chp),k:resOf(chk),t:Date.now()};}
+/* ---------- Gruppen: eigene Ranglisten, unabhängig von der allgemeinen (Firebase /groups/<code>) ----------
+   Lesen darf nur, wer selbst mit einem Eintrag dabei ist; beitreten kann nur, wer den Code oder Link hat (Regeln: firebase/gruppen-regeln.json).
+   i = {n: Name, o: Kennung des Gründers}, m/<uid> = Name und Ergebnisse. Codes haben 10 Zeichen, die ersten Gruppen hatten 6. */
 const GRP_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',GRP_MAX=3;
-const grpClean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').split('').filter(c=>GRP_ABC.includes(c)).join('').slice(0,6);
-const grpFmt=c=>c.slice(0,3)+'-'+c.slice(3);
-let GRP=(LS.get('sk-grp',[])||[]).map(grpClean).filter(c=>c.length===6).slice(0,GRP_MAX),grpView=LS.get('sk-grpview','');if(!GRP.includes(grpView))grpView='';
+const grpClean=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').split('').filter(c=>GRP_ABC.includes(c)).join('').slice(0,10);
+const grpOk=c=>c.length===10||c.length===6;
+const grpFmt=c=>c.length===6?c.slice(0,3)+'-'+c.slice(3):c.slice(0,5)+'-'+c.slice(5);
 const grpNameClean=s=>String(s||'').replace(/[<>"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
-let GRPN=LS.get('sk-grpn',{})||{},grpEdit='';
-function grpObj(){const o={};for(const c of GRP)o[c]=GRPN[c]||1;return o;}
-// Name: eigener (gesetzt oder aus dem Link) – sonst der Name, den die meisten aus der Gruppe eingetragen haben
-function grpName(c){if(GRPN[c])return GRPN[c];const n={};for(const x of (typeof LIVE!=='undefined'&&LIVE.rows)||[]){const v=x.g&&x.g[c];if(typeof v==='string'&&v)n[v]=(n[v]||0)+1;}
-  const b=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];return b||'Gruppe '+grpFmt(c);}
-let grpReady=false;// beim Laden (Einladungslink) noch nicht senden – das macht der Start der Live-Rangliste
-function grpSave(){LS.set('sk-grp',GRP);LS.set('sk-grpn',GRPN);LS.set('sk-grpview',grpView);if(grpReady)livePush();}
-function grpAdd(c,nm){c=grpClean(c);nm=grpNameClean(nm);if(c.length!==6)return 'Der Gruppen-Code hat 6 Zeichen, z. B. ABC-234.';if(nm&&!GRPN[c])GRPN[c]=nm;if(GRP.includes(c)){grpView=c;grpSave();return '';}
-  if(GRP.length>=GRP_MAX)return `Du bist schon in ${GRP_MAX} Gruppen. Verlass erst eine.`;GRP.push(c);grpView=c;grpSave();return '';}
-function grpNew(){const a=new Uint8Array(6);crypto.getRandomValues(a);return [...a].map(x=>GRP_ABC[x&31]).join('');}
-const grpLink=c=>{const nm=GRPN[c]||(grpName(c).startsWith('Gruppe ')?'':grpName(c));return location.origin+location.pathname+'?gruppe='+c+(nm?'&n='+encodeURIComponent(nm):'')+'#rangliste';};
-{const q=new URLSearchParams(location.search);if(q.get('gruppe')){grpAdd(q.get('gruppe'),q.get('n'));try{history.replaceState(null,'',location.pathname+'#rangliste');}catch(e){}}}
-let grpMsg='';
-function renderGrp(){
-  $('grpSel').innerHTML=GRP.length?`<button class="chip ${grpView?'':'on'}" data-gv="" aria-pressed="${!grpView}">Alle</button>${GRP.map(c=>`<button class="chip ${grpView===c?'on':''}" data-gv="${c}" aria-pressed="${grpView===c}">${esc(grpName(c))}</button>`).join('')}`:'';
-  const noName=!myName?'<p class="k" style="margin:8px 0 0">Trag auf der <a href="#start">Startseite</a> deinen Namen ein, damit dich die anderen sehen.</p>':'';
-  const fail=typeof LIVE!=='undefined'&&LIVE.extFail?'<p class="k" style="margin:8px 0 0"><b>Gruppen sind gerade nicht verfügbar</b> – die allgemeine Rangliste läuft weiter.</p>':'';
-  $('grpBox').innerHTML=`<p class="mut" style="margin-top:0">Eure eigene Rangliste, z. B. für die Klasse oder den Stammtisch. Gründe eine Gruppe und schick den Link rum – wer ihn öffnet, ist dabei. Kein Konto nötig. Du kannst in bis zu ${GRP_MAX} Gruppen sein.</p>
-    ${GRP.map(c=>`<div class="grpitem"><div class="grphd"><b class="grpnm">${esc(grpName(c))}</b><span class="mut">Code ${grpFmt(c)}</span></div>
-      ${grpEdit===c?`<div class="row"><input id="grpRen" value="${esc(GRPN[c]||(grpName(c).startsWith('Gruppe ')?'':grpName(c)))}" placeholder="z. B. Klasse 7b" maxlength="30" aria-label="Name der Gruppe" style="flex:1 1 160px"><button class="btn pri" data-gs="${c}">Speichern</button></div>`
-      :`<div class="row"><button class="btn pri" data-gl="${c}">Einladungslink kopieren</button><button class="btn" data-ge="${c}">Umbenennen</button><button class="btn" data-gx="${c}">Verlassen</button></div>`}</div>`).join('')}
-    ${GRP.length<GRP_MAX?`<div class="row" style="margin-top:12px"><input id="grpNm" placeholder="Name, z. B. 7b" maxlength="30" aria-label="Name der neuen Gruppe" autocomplete="off" style="flex:1 1 160px"><button class="btn ${GRP.length?'':'pri'}" id="grpNewB">Gruppe gründen</button></div>
-    <div class="row" style="margin-top:10px"><input id="grpIn" placeholder="Code, z. B. ABC-234" aria-label="Gruppen-Code" autocomplete="off" style="flex:1 1 160px"><button class="btn" id="grpJoin">Beitreten</button></div>`:''}
-    <div class="msg" id="grpMsg">${esc(grpMsg)}</div>${noName}${fail}`;}
-$('grpSel').addEventListener('click',e=>{const b=e.target.closest('[data-gv]');if(!b)return;grpView=b.dataset.gv;LS.set('sk-grpview',grpView);renderRank();});
-$('grpBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;grpMsg='';
-  if(b.id==='grpNewB'){const c=grpNew(),nm=grpNameClean($('grpNm').value);grpMsg=grpAdd(c,nm)||`${nm||'Gruppe '+grpFmt(c)} gegründet. Jetzt den Einladungslink an deine Leute schicken.`;}
-  if(b.id==='grpJoin'){const c=grpClean($('grpIn').value);const m=grpAdd(c);grpMsg=m||`Du bist in ${grpName(c)}.`;}
-  if(b.dataset.gx){const c=b.dataset.gx;GRP=GRP.filter(x=>x!==c);delete GRPN[c];if(grpView===c)grpView='';grpSave();grpMsg='Gruppe verlassen.';}
-  if(b.dataset.ge){grpEdit=b.dataset.ge;renderRank();const i=$('grpRen');if(i)i.focus();return;}
-  if(b.dataset.gs){const c=b.dataset.gs,nm=grpNameClean($('grpRen').value);if(nm)GRPN[c]=nm;else delete GRPN[c];grpEdit='';grpSave();grpMsg=nm?`Heißt jetzt „${nm}“.`:'Name entfernt.';}
-  if(b.dataset.gl){const c=b.dataset.gl;copy(`Spiel mit in unserer Schafkopf-Gruppe „${grpName(c)}“: ${grpLink(c)}`,$('grpMsg'),'Link kopiert – ab damit in die Gruppe.');return;}
-  renderRank();});
-$('grpBox').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={grpRen:'[data-gs]',grpNm:'#grpNewB',grpIn:'#grpJoin'}[e.target.id];if(m){const b=$('grpBox').querySelector(m);if(b)b.click();}});
+let GRP=(LS.get('sk-grp',[])||[]).map(grpClean).filter(grpOk).slice(0,GRP_MAX),grpView=LS.get('sk-grpview','');if(!GRP.includes(grpView))grpView='';
+let GRPN=LS.get('sk-grpn',{})||{};// Namen, wie zuletzt vom Server geladen
+let GRPT=LS.get('sk-grpt',{})||{};// wann beigetreten (+) oder verlassen (−), damit Verlassen auch mit Spielercode auf allen Geräten gilt
+let grpDel=LS.get('sk-grpdel',[])||[];// eigene Einträge, die noch gelöscht werden müssen (war offline)
+const GS={};// geladener Stand je Gruppe: {st:'ok'|'err'|'weg', rows, own, at}
+let grpEdit='',grpMsg='',grpBusy=false,grpInv=null;
+const grpName=c=>GRPN[c]||'Gruppe '+grpFmt(c);
+function grpKeep(){LS.set('sk-grp',GRP);LS.set('sk-grpn',GRPN);LS.set('sk-grpt',GRPT);LS.set('sk-grpdel',grpDel);LS.set('sk-grpview',grpView);if(typeof syncPush==='function')syncPush();}
+function grpNew(){const a=new Uint8Array(10);crypto.getRandomValues(a);return [...a].map(x=>GRP_ABC[x&31]).join('');}
+const grpLink=c=>location.origin+location.pathname+'?gruppe='+c+(GRPN[c]?'&n='+encodeURIComponent(GRPN[c]):'')+'#rangliste';
+// Einladungslink: erst fragen, beigetreten wird mit dem Knopf
+{const q=new URLSearchParams(location.search);if(q.get('gruppe')){const c=grpClean(q.get('gruppe'));if(GRP.includes(c))grpView=c;else if(grpOk(c))grpInv={c,n:grpNameClean(q.get('n'))};else grpMsg='Der Einladungslink ist nicht vollständig. Lass ihn dir nochmal schicken.';
+  try{history.replaceState(null,'',location.pathname+'#rangliste');}catch(e){}}}
+async function grpApi(c,path,method,body){if(!await fbAuth())throw 0;
+  const r=await fetch(`${FB.db}/groups/${c}${path.replace('$me',LIVE.uid)}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:method||'GET',body:body===undefined?undefined:JSON.stringify(body)});
+  if(!r.ok){if(r.status===401||r.status===403)return false;throw 0;}return method&&method!=='GET'?true:(await r.json())||{};}
+// true = gespeichert, false = vom Server abgelehnt (Gruppe gibt es nicht), Fehler = keine Verbindung
+async function grpPut(c){const e=myEntry(),b={n:e.n,t:Date.now()};for(const f of ['r','c','k'])if(Object.keys(e[f]).length)b[f]=e[f];
+  if(await grpApi(c,'/m/$me','PUT',b))return true;
+  if(c.length!==6||!await fbAuth()||!await grpApi(c,'/i','PUT',{n:grpName(c),o:LIVE.uid}))return false;// Gruppe aus der Zeit vor /groups: einmal anlegen
+  return grpApi(c,'/m/$me','PUT',b);}
+async function grpFetch(c){if(!c)return;let j;try{j=await grpApi(c,'');}catch(e){GS[c]={...GS[c],st:'err'};return grpShow();}
+  if(!GRP.includes(c))return;if(!j){GS[c]={st:'weg',rows:[]};return grpShow();}
+  const i=j.i||{};if(typeof i.n==='string'&&grpNameClean(i.n)&&GRPN[c]!==grpNameClean(i.n)){GRPN[c]=grpNameClean(i.n);LS.set('sk-grpn',GRPN);}
+  GS[c]={st:'ok',own:i.o===LIVE.uid,at:Date.now(),rows:Object.entries(j.m||{}).map(([uid,v])=>({uid,...liveRow(v)}))};grpShow();}
+function grpShow(){if($('v-rangliste').classList.contains('on')&&!grpTyping())renderRank();}
+const grpTyping=()=>{const a=document.activeElement;return !!(a&&a.closest&&a.closest('#grpBox,#grpInv')&&a.tagName==='INPUT');};// beim Tippen nicht dazwischen neu zeichnen
+async function grpErase(){for(const c of [...grpDel]){if(GRP.includes(c)&&myName)continue;
+  try{const s=await grpApi(c,'').catch(()=>null);if(!await grpApi(c,'/m/$me','DELETE'))throw 0;
+    if(s&&s.i&&s.i.o===LIVE.uid&&!GRP.includes(c)&&Object.keys(s.m||{}).every(u=>u===LIVE.uid))await grpApi(c,'/i','DELETE');// letzter räumt auf
+    grpDel=grpDel.filter(x=>x!==c);LS.set('sk-grpdel',grpDel);}catch(e){}}}
+async function grpSend(){await grpErase();if(!myName)return;for(const c of [...GRP]){if(!GRP.includes(c))continue;try{if(await grpPut(c)){if(grpDel.includes(c)){grpDel=grpDel.filter(x=>x!==c);LS.set('sk-grpdel',grpDel);}}}catch(e){}}
+  if(grpView&&$('v-rangliste').classList.contains('on'))await grpFetch(grpView);}
+const liveQ=f=>liveJob=liveJob.then(f,f);// alles, was schreibt, läuft nacheinander
+function grpIn(c,n){GRP.push(c);if(n)GRPN[c]=n;GRPT[c]=Date.now();grpDel=grpDel.filter(x=>x!==c);grpView=c;grpKeep();}
+async function grpFound(n){const c=grpNew();if(!await fbAuth())throw 0;if(!await grpApi(c,'/i','PUT',{n,o:LIVE.uid})||!await grpPut(c))return 'Gruppen sind gerade nicht verfügbar. Versuch es später nochmal.';
+  grpIn(c,n);await grpFetch(c);return `„${n}“ ist gegründet. Schick jetzt den Einladungslink an deine Leute.`;}
+async function grpJoin(c,n){if(GRP.includes(c)){grpView=c;await grpFetch(c);return `Du bist schon in „${grpName(c)}“.`;}
+  if(c.length===6&&n)GRPN[c]=n;if(!await grpPut(c))return 'Diese Gruppe gibt es nicht (mehr). Stimmt der Code?';
+  grpIn(c,n);await grpFetch(c);const me=myName.toLowerCase(),dup=((GS[c]||{}).rows||[]).some(x=>x.uid!==LIVE.uid&&x.n.toLowerCase()===me);
+  return `Du bist in „${grpName(c)}“.`+(dup?` Dort heißt schon jemand ${myName}. Bist das nicht du auf einem anderen Gerät, nimm auf der Startseite einen anderen Spitznamen.`:'');}
+function grpOut(c){GRP=GRP.filter(x=>x!==c);delete GS[c];GRPT[c]=-Date.now();if(!grpDel.includes(c))grpDel.push(c);if(grpView===c)grpView='';if(grpEdit===c)grpEdit='';}
+async function grpLeave(c){const n=grpName(c);grpOut(c);grpKeep();await grpErase();return grpDel.includes(c)?`Du hast „${n}“ verlassen. Dein Eintrag wird gelöscht, sobald du wieder online bist.`:`Du hast „${n}“ verlassen, dein Eintrag dort ist gelöscht.`;}
+// f läuft hinter anderen Schreibvorgängen; solange sind die Knöpfe gesperrt
+async function grpDo(f,wait){if(grpBusy)return;grpBusy=true;grpMsg=wait;renderRank();await liveQ(async()=>{try{grpMsg=await f();}catch(e){grpMsg='Gerade keine Verbindung zum Server. Versuch es gleich nochmal.';}});grpBusy=false;renderRank();}
+// Name direkt hier eintragen, wenn noch keiner da ist
+function grpMe(id){const i=$(id);if(i){const v=i.value.trim().slice(0,24);if(v){myName=v;LS.set('sk-name',v);for(const x of ['nm','oName'])$(x).value=v;}}
+  if(myName)return true;grpMsg='Trag zuerst deinen Namen ein, ein Spitzname reicht.';return false;}
+const grpMeHTML=id=>myName?'':`<input id="${id}" class="grpme" placeholder="Dein Spitzname" maxlength="24" aria-label="Dein Spitzname" autocomplete="nickname">`;
+function renderGrp(){const off=grpBusy?' disabled':'',v=id=>{const x=$(id);return x?esc(x.value):'';},nm=v('grpNm'),cd=v('grpIn');
+  $('grpSel').innerHTML=`<button class="chip ${grpView?'':'on'}" data-gv="" aria-pressed="${!grpView}">Allgemein</button>${GRP.map(c=>`<button class="chip ${grpView===c?'on':''}" data-gv="${c}" aria-pressed="${grpView===c}">${esc(grpName(c))}</button>`).join('')}${GRP.length<GRP_MAX?'<button class="chip" data-gv="+">+ Gruppe</button>':''}`;
+  $('liveRow').hidden=!!grpView;
+  $('grpInv').hidden=!grpInv;$('grpInv').innerHTML=grpInv?`<h3>Einladung: ${esc(grpInv.n||'Gruppe '+grpFmt(grpInv.c))}</h3><p>Wenn du beitrittst, sehen die Leute in dieser Gruppe deinen Namen und deine Ergebnisse. In der allgemeinen Rangliste bist du damit nicht. Unter 16? Frag erst deine Eltern.</p>
+    ${GRP.length>=GRP_MAX?`<p><b>Du bist schon in ${GRP_MAX} Gruppen.</b> Verlass erst eine, dann kannst du beitreten.</p>`:''}<div class="row">${grpMeHTML('grpMe2')}<button class="btn pri" data-gi="1"${GRP.length>=GRP_MAX?' disabled':off}>Beitreten</button><button class="btn" data-gi="0"${off}>Nein, danke</button></div><div class="msg" role="status">${esc(grpMsg)}</div>`:'';
+  $('grpBox').innerHTML=`<p class="mut" style="margin-top:0">Eigene Ranglisten nur für Leute, die ihr einladet. Andere können sie nicht sehen. Du kannst in bis zu ${GRP_MAX} Gruppen sein.</p>
+    ${GRP.map(c=>{const g=GS[c]||{};return `<div class="grpitem"><div class="grphd"><b class="grpnm">${esc(grpName(c))}</b><span class="mut">Code ${grpFmt(c)}</span></div>
+      ${grpEdit===c?`<div class="row"><input id="grpRen" value="${esc(GRPN[c]||'')}" maxlength="30" aria-label="Name der Gruppe" style="flex:1 1 160px"><button class="btn pri" data-gs="${c}"${off}>Speichern</button></div>`
+      :`<div class="row"><button class="btn pri" data-gl="${c}">Einladungslink kopieren</button>${g.own?`<button class="btn" data-ge="${c}"${off}>Umbenennen</button>`:''}<button class="btn" data-gx="${c}"${off}>Verlassen</button></div>`}</div>`;}).join('')}
+    ${GRP.length<GRP_MAX?`${!grpInv&&!myName?`<div class="row" style="margin-top:12px">${grpMeHTML('grpMe')}</div>`:''}
+    <div class="row" style="margin-top:12px"><input id="grpNm" value="${nm}" placeholder="Name, z. B. Klasse 7b" maxlength="30" aria-label="Name der neuen Gruppe" autocomplete="off" style="flex:1 1 160px"><button class="btn ${GRP.length?'':'pri'}" id="grpNewB"${off}>Gruppe gründen</button></div>
+    <div class="row" style="margin-top:10px"><input id="grpIn" value="${cd}" placeholder="Code, z. B. ABCDE-23456" aria-label="Gruppen-Code" autocomplete="off" style="flex:1 1 160px"><button class="btn" id="grpJoin"${off}>Beitreten</button></div>`:''}
+    <div class="msg" id="grpMsg" role="status">${esc(grpInv?'':grpMsg)}</div>${GRP.length&&!myName?'<p class="k" style="margin:8px 0 0">Ohne Namen stehst du in keiner Gruppe. Trag ihn auf der <a href="#start">Startseite</a> ein.</p>':''}`;}
+$('grpSel').addEventListener('click',e=>{const b=e.target.closest('[data-gv]');if(!b)return;if(b.dataset.gv==='+'){$('grpPanel').scrollIntoView({behavior:'smooth'});const i=$(myName?'grpNm':'grpMe')||$('grpNm');if(i)i.focus({preventScroll:true});return;}
+  grpView=b.dataset.gv;grpMsg='';LS.set('sk-grpview',grpView);renderRank();if(grpView)liveQ(()=>grpFetch(grpView));});
+$('grpInv').addEventListener('click',e=>{const b=e.target.closest('[data-gi]');if(!b||!grpInv)return;if(b.dataset.gi==='0'){grpInv=null;grpMsg='';renderRank();return;}
+  if(!grpMe('grpMe2')){renderRank();$('grpMe2').focus();return;}const {c,n}=grpInv;grpDo(async()=>{const m=await grpJoin(c,n);if(GRP.includes(c))grpInv=null;return m;},'Du trittst bei …');});
+$('grpBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||grpBusy)return;grpMsg='';const d=b.dataset;
+  if(b.id==='grpNewB'){const n=grpNameClean($('grpNm').value);if(!grpMe('grpMe')){renderRank();return;}if(!n){grpMsg='Gib deiner Gruppe zuerst einen Namen.';renderRank();$('grpNm').focus();return;}
+    $('grpNm').value='';grpDo(()=>grpFound(n),'Gruppe wird gegründet …');return;}
+  if(b.id==='grpJoin'){const c=grpClean($('grpIn').value);if(!grpMe('grpMe')){renderRank();return;}if(!grpOk(c)){grpMsg='Der Gruppen-Code hat 10 Zeichen, z. B. ABCDE-23456.';renderRank();return;}
+    grpDo(async()=>{const m=await grpJoin(c);if(GRP.includes(c)&&$('grpIn'))$('grpIn').value='';return m;},'Du trittst bei …');return;}
+  if(d.gx){grpDo(()=>grpLeave(d.gx),'Dein Eintrag wird gelöscht …');return;}
+  if(d.ge){grpEdit=d.ge;renderRank();const i=$('grpRen');if(i)i.focus();return;}
+  if(d.gs){const c=d.gs,n=grpNameClean($('grpRen').value);if(!n){grpMsg='Der Name darf nicht leer sein.';renderRank();return;}
+    grpDo(async()=>{if(!await grpApi(c,'/i','PUT',{n,o:LIVE.uid}))return 'Umbenennen kann nur, wer die Gruppe gegründet hat.';GRPN[c]=n;grpEdit='';grpKeep();return `Heißt jetzt für alle „${n}“.`;},'Wird gespeichert …');return;}
+  if(d.gl)copy(`Spiel mit in unserer Schafkopf-Gruppe „${grpName(d.gl)}“: ${grpLink(d.gl)}`,$('grpMsg'),'Link kopiert. Jetzt an deine Leute schicken.');});
+for(const id of ['grpBox','grpInv'])$(id).addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m={grpRen:'[data-gs]',grpNm:'#grpNewB',grpIn:'#grpJoin',grpMe2:'[data-gi="1"]'}[e.target.id];if(m){const b=$(id).querySelector(m);if(b)b.click();}});
 function makeCode(list){return 'SK2.'+b64e(JSON.stringify({p:list.map(e=>[e.n,e.r,e.t,e.c||{},e.k||{}])}));}
 function cleanRes(r,max){const o={};for(const k in r||{}){const d=+k;if(d>=1&&d<=max&&Array.isArray(r[k]))o[d]=[Math.max(0,Math.min(400,+r[k][0]||0)),Math.max(0,Math.min(3,+r[k][1]||0))];}return o;}
 function parseCode(s){const m=(s||'').trim().match(/SK[12]\.[A-Za-z0-9_-]+/);if(!m)throw 0;const o=JSON.parse(b64d(m[0].slice(4)));
   return o.p.map(([n,r,t,c,k])=>({n:String(n).slice(0,24),r:cleanRes(r,24),c:cleanRes(c,50),k:cleanRes(k,50),t:+t||0}));}
 function allEntries(){const me=myEntry(),key=me.n.toLowerCase(),list=[{...me,mine:true}],seen=new Set([key]);
-  const live=(typeof LIVE!=='undefined'&&LIVE.rows)?LIVE.rows.filter(x=>x.uid!==LIVE.uid).sort((a,b)=>b.t-a.t):[];
+  const src=typeof LIVE==='undefined'?null:grpView?(GS[grpView]||{}).rows:LIVE.rows,live=src?src.filter(x=>x.uid!==LIVE.uid).sort((a,b)=>b.t-a.t):[];
   for(const x of live){const k=x.n.toLowerCase();if(seen.has(k))continue;seen.add(k);list.push({...x,live:true});}
-  for(const k in friends)if(!seen.has(k)){seen.add(k);list.push({...friends[k],c:friends[k].c||{},k:friends[k].k||{}});}return list;}
-function rows(){const f=rankTab==='a'?'r':rankTab==='k'?'k':'c';return allEntries().filter(e=>!grpView||e.mine||(e.live&&e.g&&e.g[grpView])).map(e=>({...e,res:e[f]||{},...totals(e[f]||{})})).filter(e=>rankTab!=='k'||e.d||e.mine).sort((a,b)=>b.p-a.p||b.s-a.s);}
+  if(!grpView)for(const k in friends)if(!seen.has(k)){seen.add(k);list.push({...friends[k],c:friends[k].c||{},k:friends[k].k||{}});}return list;}
+function rows(){const f=rankTab==='a'?'r':rankTab==='k'?'k':'c';return allEntries().map(e=>({...e,res:e[f]||{},...totals(e[f]||{})})).filter(e=>rankTab!=='k'||e.d||e.mine).sort((a,b)=>b.p-a.p||b.s-a.s);}
 function renderRank(){if(typeof liveStatusHTML==='function')$('liveStat').innerHTML=liveStatusHTML();renderGrp();
   document.querySelectorAll('#rankTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===rankTab));
   const n=rankTab==='a'?24:50,unit=rankTab==='a'?'Türchen':'Level';
   $('rtb').innerHTML=rows().map((e,i)=>`<tr class="${e.mine?'mine':''}"><td class="pl">${i+1}.</td><td><b>${esc(e.n)}</b>${e.mine?' <span class="mut">(du)</span>':''}<div class="mut" style="font-size:13px">${e.d} ${unit}</div></td><td class="hide"><div class="strip" style="--n:${n}">${Array.from({length:n},(_,k)=>{const v=e.res[k+1];return `<i class="${v?['a','a','b','c'][v[1]]:''}"></i>`;}).join('')}</div></td><td class="n">${e.s} ★</td><td class="n"><b>${e.p}</b></td></tr>`).join('');
+  $('rtNote').textContent=grpView&&(GS[grpView]||{}).st==='ok'&&GS[grpView].rows.every(x=>x.uid===LIVE.uid)?'Noch bist du allein hier. Schick den Einladungslink an deine Leute.':'';
   $('myCode').textContent=makeCode([myEntry()]);
   $('frl').innerHTML=Object.keys(friends).map(k=>`<li><span>${esc(friends[k].n)}</span><button data-del="${esc(k)}">entfernen</button></li>`).join('');}
 $('rankTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){rankTab=b.dataset.tab;renderRank();}});
 async function copy(txt,el,ok){try{await navigator.clipboard.writeText(txt);el.textContent=ok;}catch(e){el.textContent='Kopieren ging nicht – markier den Text und kopier ihn von Hand.';}}
 $('bCopy').addEventListener('click',()=>{if(!myName){$('mCopy').textContent='Trag zuerst auf der Startseite deinen Namen ein.';return;}
   const a=totals(resOf(prog)),c=totals(resOf(chp)),ck=totals(resOf(chk));copy(`Mein Schafkopf-Stand: ${a.d?`Adventskalender ${a.p} Punkte (${a.s} ★), `:''}Challenge lang ${c.p} Punkte (${c.s} ★)${ck.d?`, Challenge kurz ${ck.p} Punkte (${ck.s} ★)`:''}.\nMein Code: ${makeCode([myEntry()])}`,$('mCopy'),'Kopiert – jetzt in die Gruppe einfügen.');});
-$('bAll').addEventListener('click',()=>copy(makeCode(allEntries()),$('mCopy'),'Gruppen-Code mit allen kopiert.'));
+$('bAll').addEventListener('click',()=>copy(makeCode(allEntries()),$('mCopy'),'Sammel-Code mit allen kopiert.'));
 $('bAdd').addEventListener('click',()=>{try{const es=parseCode($('inCode').value),mk=(myName||'Ich').toLowerCase();let n=0;
     for(const e of es){const k=e.n.toLowerCase();if(k===mk)continue;if(!friends[k]||friends[k].t<=e.t){friends[k]=e;n++;}}
     LS.set('sk-friends',friends);$('inCode').value='';$('mAdd').textContent=n?`${n} ${n>1?'Einträge':'Eintrag'} übernommen.`:'Nichts Neues in diesem Code.';renderRank();}
   catch(e){$('mAdd').textContent='Das sieht nicht nach einem gültigen Code aus. Er beginnt mit SK2. (oder SK1.)';}});
 $('frl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;delete friends[b.dataset.del];LS.set('sk-friends',friends);renderRank();});
 $('bWa').addEventListener('click',()=>{const list=rows(),ttl=(rankTab==='a'?'🎄 Schafkopf-Adventskalender':rankTab==='k'?'🃏 Schafkopf-Challenge (kurzes Blatt)':'🃏 Schafkopf-Challenge (langes Blatt)')+(grpView?` · ${grpName(grpView)}`:'');
-  copy(`${ttl} – aktueller Stand\n`+list.map((e,i)=>`${i+1}. ${e.n} – ${e.p} Punkte (${e.s} ★)`).join('\n')+`\n\nGruppen-Code zum Einfügen:\n${makeCode(allEntries())}`,$('mWa'),'Kopiert – ab damit in die WhatsApp-Gruppe.');});
+  copy(`${ttl} – aktueller Stand\n`+list.map((e,i)=>`${i+1}. ${e.n} – ${e.p} Punkte (${e.s} ★)`).join('\n')+`\n\nSammel-Code zum Einfügen:\n${makeCode(allEntries())}`,$('mWa'),'Kopiert – ab damit in die WhatsApp-Gruppe.');});
 
 /* ---------- Musik: eigene Polka, per Web Audio gespielt ---------- */
 const MUSIC=(()=>{let ctx=null,master=null,timerId=null,next=0,step=0,on=false;
@@ -852,7 +905,8 @@ function trainSpruch(){const st=G.st;if(!st||G.sprDone)return;
 /* ---------- Live-Rangliste (Firebase Realtime Database, anonyme Anmeldung) ---------- */
 const FB={key:'AIzaSyD9eQ0sXLdTuVtW-dqfFNfk8dcDPiU8pt8',db:'https://schafkopf-rangliste-default-rtdb.europe-west1.firebasedatabase.app'};
 const LIVE={uid:null,tok:null,rows:null,status:'',at:0,poll:null};
-async function fbAuth(){let a=LS.get('sk-fb',null);
+let fbP=null;const fbAuth=()=>fbP||(fbP=fbSign().finally(()=>{fbP=null;}));// nie zwei Anmeldungen gleichzeitig
+async function fbSign(){let a=LS.get('sk-fb',null);
   if(a&&a.tok&&a.exp>Date.now()+60000){LIVE.uid=a.uid;LIVE.tok=a.tok;return true;}
   try{
     if(a&&a.ref){const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.ref)});
@@ -860,25 +914,43 @@ async function fbAuth(){let a=LS.get('sk-fb',null);
     const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})});
     if(!r.ok)return false;const j=await r.json();a={uid:j.localId,tok:j.idToken,ref:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};LS.set('sk-fb',a);LIVE.uid=a.uid;LIVE.tok=a.tok;return true;
   }catch(e){return false;}}
+// Mitmachen nur auf Wunsch (sk-live). Wer vor dem Schalter schon mit Namen in der Rangliste stand, bleibt drin.
+let LIVEON=LS.get('sk-live',null);if(LIVEON===null){LIVEON=!!(myName&&LS.get('sk-fb',null));LS.set('sk-live',LIVEON);}// gleich merken: Gruppen, Spielercode und Online-Tisch legen sk-fb später auch an
+let liveDel=LS.get('sk-live-del',false);// Löschen steht noch aus (war offline) -> beim nächsten Start nochmal
+let liveJob=Promise.resolve();
+function liveShow(msg){document.querySelectorAll('.liveOpt').forEach(x=>{x.checked=LIVEON;});if(msg!==undefined)document.querySelectorAll('.liveMsg').forEach(x=>{x.textContent=msg;});}
+async function liveRemove(){await liveJob;if(LIVEON)return true;
+  try{if(LS.get('sk-fb',null)){if(!await fbAuth())throw 0;const r=await fetch(`${FB.db}/scores/${LIVE.uid}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'DELETE'});if(!r.ok)throw 0;}
+    liveDel=false;LS.set('sk-live-del',false);return true;}catch(e){return false;}}
+async function liveSet(on){if(on&&!myName){liveShow('Trag zuerst deinen Namen ein, ein Spitzname reicht.');return;}
+  LIVEON=on;LS.set('sk-live',on);clearTimeout(livePushT);liveDel=!on;LS.set('sk-live-del',liveDel);
+  nmInfo('Ein Spitzname reicht.');if(on){liveShow('Du bist dabei.');livePush();renderRank();return;}
+  liveShow('Eintrag wird gelöscht …');const ok=await liveRemove();if(LIVEON)return;
+  liveShow(ok?'Du bist nicht mehr dabei, dein Eintrag ist gelöscht.':'Löschen hat gerade nicht geklappt. Die App versucht es beim nächsten Start nochmal.');renderRank();if(ok&&$('v-rangliste').classList.contains('on'))liveFetch();}
+document.querySelectorAll('.liveOpt').forEach(x=>x.addEventListener('change',e=>liveSet(e.target.checked)));
 let livePushT=null;
-function livePush(){if(!myName)return;clearTimeout(livePushT);livePushT=setTimeout(async()=>{
+function livePush(){if(!myName||!(LIVEON||GRP.length))return;clearTimeout(livePushT);livePushT=setTimeout(()=>{liveQ(async()=>{await livePut();await grpSend();});},900);}
+async function livePut(){if(!myName||!LIVEON)return;
   if(!await fbAuth()){LIVE.status='err';return;}const e=myEntry();
-  // Felder k (Challenge kurz) und g (Gruppen) sind neu: lehnt der Server sie ab, wird ohne sie gespeichert, damit die Rangliste weiterläuft.
+  // Feld k (Challenge kurz) kam später dazu: lehnt der Server es ab, wird ohne es gespeichert, damit die Rangliste weiterläuft.
   const put=body=>fetch(`${FB.db}/scores/${LIVE.uid}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify(body)});
-  try{const base={n:e.n,r:e.r,c:e.c,t:Date.now()},ext={};if(Object.keys(e.k).length)ext.k=e.k;if(Object.keys(e.g).length)ext.g=e.g;const hasExt=Object.keys(ext).length>0;
-    let r=await put(hasExt&&!LIVE.extFail?{...base,...ext}:base);
-    if(!r.ok&&hasExt&&!LIVE.extFail){r=await put(base);if(r.ok)LIVE.extFail=true;}
-    if(r.ok)liveFetch();}catch(x){}},900);}
-function grpParse(g){const o={};if(g&&typeof g==='object')for(const k in g){const c=grpClean(k);if(c.length===6)o[c]=typeof g[k]==='string'?grpNameClean(g[k])||1:1;}return o;}
+  try{const base={n:e.n,r:e.r,c:e.c,t:Date.now()},ext=Object.keys(e.k).length>0;
+    let r=await put(ext&&!LIVE.extFail?{...base,k:e.k}:base);
+    if(!r.ok&&ext&&!LIVE.extFail){r=await put(base);if(r.ok)LIVE.extFail=true;}
+    if(r.ok)liveFetch();}catch(x){}}
+const liveRow=v=>({n:String((v&&v.n)||'?').slice(0,24),r:cleanRes(v&&v.r,24),c:cleanRes(v&&v.c,50),k:cleanRes(v&&v.k,50),t:+(v&&v.t)||0});
 async function liveFetch(){
   try{const r=await fetch(`${FB.db}/scores.json`);if(!r.ok)throw 0;const j=(await r.json())||{};
-    LIVE.rows=Object.entries(j).map(([uid,v])=>({uid,n:String((v&&v.n)||'?').slice(0,24),r:cleanRes(v&&v.r,24),c:cleanRes(v&&v.c,50),k:cleanRes(v&&v.k,50),g:grpParse(v&&v.g),t:+(v&&v.t)||0}));LIVE.status='ok';LIVE.at=Date.now();}
+    LIVE.rows=Object.entries(j).map(([uid,v])=>({uid,...liveRow(v)}));LIVE.status='ok';LIVE.at=Date.now();}
   catch(e){LIVE.status='err';}
-  if($('v-rangliste').classList.contains('on'))renderRank();}
-function liveStatusHTML(){if(LIVE.status==='ok'){const d=new Date(LIVE.at);return `<span class="livedot"></span>Live – alle Ergebnisse werden automatisch geteilt · Stand ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} Uhr`;}
+  grpShow();}
+const uhr=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+function liveStatusHTML(){if(grpView){const g=GS[grpView]||{};if(!myName)return 'Trag deinen Namen ein, dann siehst du die Gruppe.';
+    return g.st==='ok'?`<span class="livedot"></span>Nur für eure Gruppe · ${g.rows.length} dabei · Stand ${uhr(g.at)} Uhr`:g.st==='weg'?'Diese Gruppe ist gerade nicht verfügbar.':g.st==='err'?'Gruppe gerade nicht erreichbar, prüf deine Internetverbindung.':'Gruppe wird geladen …';}
+  if(LIVE.status==='ok')return `<span class="livedot"></span>Live${LIVEON?' – du bist dabei':' – du bist nicht dabei, deine Zeile siehst nur du'} · Stand ${uhr(LIVE.at)} Uhr`;
   if(LIVE.status==='err')return 'Live-Rangliste gerade nicht erreichbar'+(IS_PREVIEW?' (in der Claude-Vorschau ist sie gesperrt)':' – prüf deine Internetverbindung')+'. Die Codes unten funktionieren immer.';
   return 'Live-Rangliste wird geladen …';}
-grpReady=true;if(myName)livePush();else liveFetch();
+liveShow();if(!LIVEON&&liveDel)liveRemove();if(myName&&(LIVEON||GRP.length))livePush();else if(grpDel.length)liveQ(grpErase);
 
 /* ---------- Spielercode: Fortschritt auf mehreren Geräten (Firebase /sync/<code>) ----------
    Gespeichert werden nur Name und Ergebnisse (Adventskalender, Challenge, Lernpfad, Tagesaufgabe) – keine persönlichen Daten.
@@ -895,18 +967,24 @@ function syncMergeStore(local,remote){const out=Object.assign({},local);
   return out;}
 function dailyStrip(){const o={};for(const k of Object.keys(DAILY).filter(k=>dailyGet(k)).sort((a,b)=>b-a).slice(0,60))o[k]=DAILY[k].l?-DAILY[k].s:DAILY[k].s;return o;}
 function syncPayload(){const strip=S=>{const o={};for(const k in S)if(S[k]&&S[k].done){const{cur,...rest}=S[k];o[k]=rest;}return o;};
-  return{p:JSON.stringify({v:1,n:myName,a:strip(prog),c:strip(chp),k:strip(chk),g:GRP,gn:GRPN,l2:LERN,d:dailyStrip()}),t:Date.now()};}
+  return{p:JSON.stringify({v:1,n:myName,a:strip(prog),c:strip(chp),k:strip(chk),g:GRP,gn:GRPN,gt:GRPT,l2:LERN,d:dailyStrip()}),t:Date.now()};}
 async function syncGet(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`);if(!r.ok)throw new Error('net');
   const j=await r.json();if(!j||typeof j.p!=='string')return null;const d=JSON.parse(j.p);return d&&typeof d==='object'?d:null;}
 async function syncPut(code){const r=await fetch(`${FB.db}/sync/${code}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'PUT',body:JSON.stringify(syncPayload())});if(!r.ok)throw new Error('net');}
 function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);chk=syncMergeStore(chk,d.k);chMigrate(chp);chMigrate(chk);saveStore('advent');saveStore('challenge');saveStore('chk');
-  if(Array.isArray(d.g)){for(const c0 of d.g){const c=grpClean(c0);if(c.length===6&&!GRP.includes(c)&&GRP.length<GRP_MAX)GRP.push(c);}LS.set('sk-grp',GRP);}
-  if(d.gn&&typeof d.gn==='object'){for(const c in d.gn){const nm=grpNameClean(d.gn[c]);if(GRP.includes(c)&&nm&&!GRPN[c])GRPN[c]=nm;}LS.set('sk-grpn',GRPN);}
+  // Gruppen: je Code zählt, was zuletzt passiert ist, beitreten oder verlassen
+  {const gt=d.gt&&typeof d.gt==='object'?d.gt:{},rg=Array.isArray(d.g)?d.g.map(grpClean).filter(grpOk):[];
+    for(const c of new Set([...rg,...Object.keys(gt).map(grpClean).filter(grpOk)])){const t=+gt[c]||0,l=+GRPT[c]||0;if(Math.abs(t)<Math.abs(l)||(t===l&&l))continue;
+      if(t<0){if(GRP.includes(c))grpOut(c);}else if(rg.includes(c)&&!GRP.includes(c)&&GRP.length<GRP_MAX){GRP.push(c);const n=grpNameClean((d.gn||{})[c]);if(n)GRPN[c]=n;grpDel=grpDel.filter(x=>x!==c);}
+      if(t)GRPT[c]=t;}
+    LS.set('sk-grp',GRP);LS.set('sk-grpn',GRPN);LS.set('sk-grpt',GRPT);LS.set('sk-grpdel',grpDel);if(grpDel.length)liveQ(grpErase);}
   for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
   for(const k in d.d||{}){const n=+k,v=+d.d[k];if(!Number.isInteger(n)||!v)continue;const l=DAILY[n]||{},s=Math.min(3,Math.abs(v));DAILY[n]=Object.assign({},l,{s:Math.max(l.s||0,s)});if(v>0)delete DAILY[n].l;else if(!l.s)DAILY[n].l=1;}LS.set('sk-daily',DAILY);
   if(!myName&&d.n){myName=String(d.n).slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;}}
-async function syncPull(){if(!SYNC.code)return;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);if(d)syncApply(d);await syncPut(SYNC.code);SYNC.status='ok';}catch(e){SYNC.status='err';}
-  renderSync();if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
+async function syncPull(){if(!SYNC.code)return;let gone=false;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);
+    // Code gibt es nicht mehr: auf einem anderen Gerät gelöscht -> hier nicht wieder anlegen
+    if(d){syncApply(d);await syncPut(SYNC.code);}else{SYNC.code='';LS.set('sk-sync','');gone=true;}SYNC.status='ok';}catch(e){SYNC.status='err';}
+  renderSync(gone?'Dein Spielercode wurde gelöscht. Dein Stand auf diesem Gerät bleibt erhalten.':'');grpShow();if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
 let syncT=null;function syncPush(){if(!SYNC.code)return;clearTimeout(syncT);syncT=setTimeout(syncPull,1200);}
 async function syncCreate(){if(SYNC.busy)return;SYNC.busy=true;renderSync('Code wird erstellt …');
   try{if(!await fbAuth())throw 0;let code;for(let i=0;i<3;i++){code=syncNewCode();if(!await syncGet(code).catch(()=>null))break;}
@@ -920,17 +998,22 @@ async function syncJoin(){const code=syncClean($('syIn').value);if(code.length!=
     renderSync(`Geschafft! Dein Stand ist da (${Object.keys(d.a||{}).length} Türchen, ${Object.keys(d.c||{}).length} Level). Ab jetzt bleiben beide Geräte gleich.`);
     if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
   catch(e){renderSync('Gerade keine Verbindung zum Server. Versuch es gleich nochmal.');}SYNC.busy=false;}
-function syncLeave(){SYNC.code='';LS.set('sk-sync','');renderSync('Dieses Gerät ist abgemeldet. Dein Stand hier bleibt erhalten.');}
+let syncAsk=false;// Löschen braucht zwei Tipps
+async function syncDelete(){if(SYNC.busy||!SYNC.code)return;if(!syncAsk){syncAsk=true;renderSync('Der Code funktioniert danach auf keinem Gerät mehr. Dein Stand auf den Geräten bleibt.');return;}
+  syncAsk=false;SYNC.busy=true;clearTimeout(syncT);renderSync('Wird gelöscht …');
+  try{if(!await fbAuth())throw 0;const r=await fetch(`${FB.db}/sync/${SYNC.code}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'DELETE'});if(!r.ok)throw 0;SYNC.code='';LS.set('sk-sync','');SYNC.status='';renderSync('Online gelöscht. Dein Stand auf diesem Gerät bleibt erhalten.');}
+  catch(e){renderSync('Löschen hat gerade nicht geklappt. Versuch es gleich nochmal.');}SYNC.busy=false;}
+function syncLeave(){syncAsk=false;SYNC.code='';LS.set('sk-sync','');renderSync('Dieses Gerät ist abgemeldet. Dein Stand hier bleibt erhalten.');}
 function renderSync(msg){const el=$('syncBox');if(!el)return;
   el.innerHTML=SYNC.code?`<p style="margin:0 0 6px">Dein Spielercode:</p><div class="row" style="align-items:center"><b class="bigcode" id="syCode" style="font-size:24px;padding:8px 14px">${esc(syncFmt(SYNC.code))}</b><button class="btn" id="syCopy">Kopieren</button></div>
     <p class="mut" style="margin:8px 0 0;font-size:14px">Gib ihn auf deinem anderen Gerät hier ein, dann haben beide Geräte denselben Stand. Behalt ihn für dich – wer ihn hat, spielt mit deinem Stand.${SYNC.status==='err'?' <b>Gerade offline – wird nachgeholt.</b>':''}</p>
-    <div class="row" style="margin-top:8px"><button class="btn" id="syLeave">Code auf diesem Gerät abmelden</button></div>`
+    <div class="row" style="margin-top:8px"><button class="btn" id="syLeave">Code auf diesem Gerät abmelden</button><button class="btn" id="syDel">${syncAsk?'Wirklich online löschen?':'Code und Stand online löschen'}</button></div>`
    :`<p class="mut" style="margin:0 0 8px">Spielst du am Handy und am Computer? Mit einem Spielercode nimmst du deinen Stand aus Challenge, Lernpfad und Tagesaufgabe mit. Gespeichert werden nur Name und Ergebnisse.</p>
     <div class="row"><button class="btn pri" id="syNew">Spielercode erstellen</button></div>
     <div class="row" style="margin-top:8px"><input id="syIn" placeholder="Code vom anderen Gerät, z. B. ABCDE-23456" autocomplete="off" style="flex:1;text-transform:uppercase"><button class="btn" id="syGo">Übernehmen</button></div>`;
   el.insertAdjacentHTML('beforeend',`<div class="msg mut" id="syMsg" role="status">${msg?esc(msg):''}</div>`);}
 $('syncBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='syNew')syncCreate();if(b.id==='syGo')syncJoin();if(b.id==='syLeave')syncLeave();
+  if(b.id==='syNew')syncCreate();if(b.id==='syGo')syncJoin();if(b.id==='syLeave')syncLeave();if(b.id==='syDel')syncDelete();
   if(b.id==='syCopy')copy(syncFmt(SYNC.code),$('syMsg'),'Kopiert.');});
 $('syncBox').addEventListener('keydown',e=>{if(e.target.id==='syIn'&&e.key==='Enter')syncJoin();});
 renderSync();syncPull();
@@ -1028,8 +1111,6 @@ const NETFAIL='Der Online-Tisch kann gerade keine Verbindung zum Server aufbauen
 function randCode(){const w=['SAU','OBER','WENZ','GEIER','HERZ','GRAS','EICHEL','UNTER'];return w[Math.floor(Math.random()*w.length)]+'-'+(1000+Math.floor(Math.random()*9000));}
 function needName(){if(!myName){oMsg('Trag bitte zuerst oben deinen Namen ein.');const n=$('oName');if(n)n.focus();return true;}return false;}
 /* Name direkt am Online-Tisch (gleicher Speicher wie auf der Startseite) */
-$('oName').value=myName;$('oName').addEventListener('input',e=>{myName=e.target.value.trim().slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;if(typeof livePush==='function')livePush();});
-$('nm').addEventListener('input',()=>{$('oName').value=myName;});
 const tableLink=c=>location.origin+location.pathname+'?tisch='+encodeURIComponent(c)+'#online';
 async function shareTable(c,el){const url=tableLink(c);if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'Schafkopf – Online-Tisch',text:'Setz dich an meinen Schafkopf-Tisch ('+c+'):',url});el.textContent='Geteilt.';return;}catch(e){if(e&&e.name==='AbortError')return;}}
   copy(url,el,'Link kopiert – schick ihn in eure Gruppe. Wer ihn antippt, sitzt gleich am Tisch.');}

@@ -1,0 +1,28 @@
+{
+  "groups": {
+    "$code": {
+      ".read": "auth != null && data.child('m').child(auth.uid).exists()",
+      ".validate": "$code.matches(/^[A-HJ-NP-Z2-9]{6}([A-HJ-NP-Z2-9]{4})?$/)",
+      "i": {
+        ".write": "auth != null && (!data.exists() || data.child('o').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['n', 'o']) && newData.child('o').val() === auth.uid && $code.matches(/^[A-HJ-NP-Z2-9]{6}([A-HJ-NP-Z2-9]{4})?$/)",
+        "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 30" },
+        "o": { ".validate": "newData.isString()" },
+        "$x": { ".validate": false }
+      },
+      "m": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('groups').child($code).child('i').exists())",
+          ".validate": "newData.hasChildren(['n', 't'])",
+          "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24" },
+          "t": { ".validate": "newData.isNumber()" },
+          "r": { "$l": { ".validate": "$l.matches(/^[0-9][0-9]?$/)", "$i": { ".validate": "$i.matches(/^[01]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 400" } } },
+          "c": { "$l": { ".validate": "$l.matches(/^[0-9][0-9]?$/)", "$i": { ".validate": "$i.matches(/^[01]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 400" } } },
+          "k": { "$l": { ".validate": "$l.matches(/^[0-9][0-9]?$/)", "$i": { ".validate": "$i.matches(/^[01]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 400" } } },
+          "$x": { ".validate": false }
+        }
+      },
+      "$x": { ".validate": false }
+    }
+  }
+}

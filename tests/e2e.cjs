@@ -54,43 +54,10 @@ async function mockFirebase(ctx){
   await ctx.route(/identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com/,r=>{fbUid++;r.fulfill({contentType:'application/json',body:JSON.stringify({localId:'u'+fbUid,user_id:'u'+fbUid,idToken:'tok'+fbUid,id_token:'tok'+fbUid,refreshToken:'r',refresh_token:'r',expiresIn:'3600',expires_in:'3600'})});});
   await ctx.route(/firebasedatabase\.app/,r=>{const u=new URL(r.request().url()),k=u.pathname.replace(/\.json$/,''),m=r.request().method();
     if(m==='GET')return r.fulfill({contentType:'application/json',body:JSON.stringify(k.split('/').filter(Boolean).reduce((o,x)=>o&&o[x],FBDB)??null)});
-    if(m==='PUT'&&FB_STRICT&&/scores/.test(k)){const b=JSON.parse(r.request().postData());if(b.g||b.k)return r.fulfill({status:401,contentType:'application/json',body:'{"error":"Permission denied"}'});}
+    if(m==='DELETE'){const segs=k.split('/').filter(Boolean),l=segs.pop(),o=segs.reduce((o,x)=>o&&o[x],FBDB);if(o)delete o[l];return r.fulfill({contentType:'application/json',body:'null'});}
     if(m==='PUT'){const segs=k.split('/').filter(Boolean);let o=FBDB;for(const x of segs.slice(0,-1))o=o[x]=o[x]||{};o[segs[segs.length-1]]=JSON.parse(r.request().postData());return r.fulfill({contentType:'application/json',body:r.request().postData()});}
     r.fulfill({contentType:'application/json',body:'null'});});}
-let FB_STRICT=false;
-async function groupTest(browser){
-  const mk=async(store,mobile,url)=>{const ctx=await browser.newContext(mobile?{...devices['iPhone 12']}:{viewport:{width:1280,height:850}});await mockFirebase(ctx);
-    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!.*(firebasedatabase|googleapis\.com\/v1))/,r=>r.abort());await ctx.addInitScript(FAST);
-    await ctx.addInitScript(s=>{if(!localStorage.getItem('seeded')){localStorage.setItem('seeded','1');for(const k in s)localStorage.setItem(k,JSON.stringify(s[k]));}},store);
-    const p=await ctx.newPage();p.on('pageerror',e=>{res.errors.push('gruppe: '+e.message);console.log('JS-FEHLER gruppe',e.message);});await p.goto(url||BASE+'#rangliste');await p.waitForTimeout(400);return {ctx,p};};
-  const res1={"1":{done:true,pts:80,stars:2,ok:4,tot:5,ts:1}};
-  const C=await mk({'sk-name':'Carl','sk-prog':res1});
-  const A=await mk({'sk-name':'Anna','sk-prog':res1});
-  await A.p.fill('#grpNm','Klasse 7b');await A.p.click('#grpNewB');await A.p.waitForTimeout(500);
-  const code=await A.p.evaluate(()=>JSON.parse(localStorage.getItem('sk-grp'))[0]);
-  const link=await A.p.evaluate(()=>{let t='';navigator.clipboard.writeText=x=>{t=x;return Promise.resolve();};document.querySelector('[data-gl]').click();return new Promise(r=>setTimeout(()=>r(t),50));});
-  ok('gruppe: Link enthält Namen',/n=Klasse%207b/.test(link)&&/Klasse 7b/.test(link),link);
-  ok('gruppe: Code erstellt',/^[A-Z2-9]{6}$/.test(code||''),code);
-  const B=await mk({'sk-name':'Ben','sk-prog':res1},true,BASE+'?gruppe='+code.toLowerCase()+'&n=Klasse%207b#rangliste');
-  ok('gruppe: Link tritt bei',await B.p.evaluate(c=>JSON.parse(localStorage.getItem('sk-grp')||'[]').includes(c),code));
-  ok('gruppe: Adresszeile aufgeräumt',await B.p.evaluate(()=>!location.search));
-  ok('gruppe: Name kommt mit dem Link',/Klasse 7b/.test(await B.p.evaluate(()=>document.getElementById('grpSel').textContent)));
-  await B.p.click('[data-ge]');await B.p.fill('#grpRen','Die 7b');await B.p.click('[data-gs]');await B.p.waitForTimeout(100);
-  ok('gruppe: Umbenennen',/Die 7b/.test(await B.p.evaluate(()=>document.getElementById('grpSel').textContent)));
-  await B.p.waitForTimeout(600);await A.p.reload();await A.p.waitForTimeout(800);
-  const t=await A.p.evaluate(()=>document.getElementById('rtb').textContent);
-  ok('gruppe: Anna sieht Ben, nicht Carl',/Ben/.test(t)&&!/Carl/.test(t),t);
-  await A.p.click('#grpSel [data-gv=""]');await A.p.waitForTimeout(100);
-  ok('gruppe: Alle zeigt Carl',/Carl/.test(await A.p.evaluate(()=>document.getElementById('rtb').textContent)));
-  await noOverflow(B.p,'mobil','Gruppe');
-  await B.p.evaluate(()=>document.getElementById('grpPanel').scrollIntoView());await B.p.screenshot({path:'/tmp/shot-mobil-gruppe.png'});
-  // Server lehnt neue Felder ab -> Eintrag kommt trotzdem an
-  FB_STRICT=true;const D=await mk({'sk-name':'Dora','sk-prog':res1,'sk-grp':[code]});await D.p.waitForTimeout(800);
-  const dd=Object.values(FBDB.scores||{}).find(x=>x.n==='Dora');
-  ok('gruppe: Rückfall ohne neue Felder',dd&&!dd.g&&dd.r,JSON.stringify(dd));
-  ok('gruppe: Hinweis bei Rückfall',/nicht verfügbar/.test(await D.p.evaluate(()=>document.getElementById('grpBox').textContent)));
-  FB_STRICT=false;
-  for(const x of [A,B,C,D])await x.ctx.close();}
+// Gruppen-Ranglisten: eigener Test mit echten Datenbank-Regeln, siehe tests/gruppen.cjs
 async function syncTest(browser){
   const mk=async(store,mobile)=>{const ctx=await browser.newContext(mobile?{...devices['iPhone 12']}:{viewport:{width:1280,height:850}});await mockFirebase(ctx);
     await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)(?!.*(firebasedatabase|googleapis\.com\/v1))/,r=>r.abort());await ctx.addInitScript(FAST);
@@ -110,6 +77,12 @@ async function syncTest(browser){
   const as=await A.p.evaluate(()=>[JSON.parse(localStorage.getItem('sk-ch')||'{}'),JSON.parse(localStorage.getItem('sk-prog')||'{}')]);
   ok('sync: Gerät A bekommt Challenge-Stand von B',as[0][1]&&as[0][1].pts===90,JSON.stringify(as[0]));
   ok('sync: laufendes Spiel auf A bleibt erhalten',as[1][2]&&as[1][2].cur,JSON.stringify(as[1]).slice(0,100));
+  // Löschen: zwei Tipps, danach legt auch das andere Gerät den Stand nicht wieder an
+  await A.p.click('#syDel');ok('sync: Löschen fragt nach',/Wirklich/.test(await A.p.textContent('#syDel'))&&Object.keys(FBDB.sync||{}).length===1);
+  await A.p.click('#syDel');await A.p.waitForSelector('#syNew');ok('sync: Stand online gelöscht',Object.keys(FBDB.sync||{}).length===0,JSON.stringify(FBDB.sync));
+  await B.p.reload();await B.p.waitForSelector('#syNew',{timeout:5000}).catch(()=>{});await B.p.waitForTimeout(500);
+  ok('sync: Gerät B legt ihn nicht wieder an',Object.keys(FBDB.sync||{}).length===0&&!!(await B.p.$('#syNew')),JSON.stringify(FBDB.sync));
+  ok('sync: Stand auf B bleibt',await B.p.evaluate(()=>!!JSON.parse(localStorage.getItem('sk-ch')||'{}')[1]));
   await A.ctx.close();await B.ctx.close();}
 
 async function pwaTest(browser){const tag='App';
@@ -320,7 +293,7 @@ let BASE;
     await page.goto(`${BASE}#start`);await sleep(200);await page.screenshot({path:`/tmp/shot-${tag}-start.png`,fullPage:true});
     await ctx.close();
   }
-  if(on('rest')){await syncTest(browser);await groupTest(browser);await pwaTest(browser);}
+  if(on('rest')){await syncTest(browser);await pwaTest(browser);}
   if(on('lernen')){await lernTest(browser,false);await lernTest(browser,true);}
   if(on('rest')){
   await xLernTest(browser,false);await xLernTest(browser,true);
