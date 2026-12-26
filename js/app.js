@@ -18,7 +18,7 @@ function deckCard(c,deck){return (DECKS[deck||DECK]||DECKS.bayern).card(c);}
 window.SK_DECK={card:c=>deckCard(c),name:()=>DECK,sym:i=>DECK==='comic'?{id:'p'+i,col:SUITCOL[i]}:{id:'bp'+i,col:''}};
 function cardHTML(c,cls,tag,deck){tag=tag||'button';return `<${tag} class="card s${c>>3} ${cls||''}" data-c="${c}" aria-label="${cardName(c)}">${deckCard(c,deck)}</${tag}>`;}
 /* ---------- Routing ---------- */
-const VIEWS=['start','lernen','training','challenge','advent','aufgabe','punkte','statistik','online','rangliste','regeln','buch','schueler','einstellungen','datenschutz','spiel'];
+const VIEWS=['start','lernen','training','challenge','advent','aufgabe','punkte','statistik','online','rangliste','regeln','buch','schueler','einstellungen',/* 'datenschutz' folgt, sobald Name und Adresse eingetragen sind */'spiel'];
 function route(){let v=(location.hash||'#start').slice(1);if(!VIEWS.includes(v))v='start';
   if(v==='training'){if(!G||G.mode!=='training')newTraining();v='spiel';}
   if(v==='spiel'&&!G)v='start';
@@ -31,7 +31,7 @@ addEventListener('hashchange',route);
 /* Menü-Blatt: alle Seiten auf einen Blick. Öffnet sich über „Mehr“ oben und über ☰ am Spieltisch. */
 const MENU=[['Spielen',[['training','🃏','Training'],['aufgabe','📅','Tagesaufgabe'],['challenge','⭐','Challenge'],['online','👥','Online-Tisch']]],
   ['Lernen',[['lernen','🎓','Lernpfad'],['regeln','📋','Regeln'],['buch','📖','Buch'],['schueler','🎒','Für Schüler']]],
-  ['Rundherum',[['rangliste','🏆','Rangliste'],['statistik','📊','Statistik'],['punkte','✎','Punkteschreiber'],['einstellungen','⚙','Einstellungen'],['datenschutz','🔒','Datenschutz']]]];
+  ['Rundherum',[['rangliste','🏆','Rangliste'],['statistik','📊','Statistik'],['punkte','✎','Punkteschreiber'],['einstellungen','⚙','Einstellungen']]]];
 let menuFrom=null;
 function menuOpen(b){const m=$('menu');menuFrom=b||null;const v=(document.querySelector('.view.on')||{id:''}).id.slice(2),cur=v==='spiel'&&G?(G.mode==='training'?'training':G.kind==='chk'?'challenge':G.kind):v;
   m.innerHTML=`<div class="mnbox" role="dialog" aria-modal="true" aria-label="Menü"><div class="mnhd"><a class="btn" href="#start">⌂ Startseite</a><button class="btn" data-mx>✕ Schließen</button></div>${MENU.map(([t,l])=>`<div class="k">${t}</div><div class="mngrid">${l.map(([h,i,n])=>`<a href="#${h}" class="${h===cur?'on':''}"><i aria-hidden="true">${i}</i>${n}</a>`).join('')}</div>`).join('')}</div>`;
@@ -95,7 +95,7 @@ function renderCustomEdit(){const el=$('deckEdit');el.hidden=DECK!=='custom';if(
   const n=customCount();
   el.innerHTML=`<label class="cf" style="max-width:360px"><span>Name des Blatts</span><input id="cuName" maxlength="40" value="${esc(CUSTOM.name)}"></label>
    <p class="k" style="margin:8px 0">${n} von 32 Karten haben ein eigenes Bild. Tipp auf eine Karte, um ihr Bild zu wählen oder zu tauschen.</p>
-   <p class="k cupriv" style="margin:8px 0"><b>Deine Bilder bleiben auf diesem Gerät</b>, auch am Online-Tisch sehen die anderen sie nicht. Nur in der gespeicherten Datei sind sie mit drin. Nimm nur Fotos von Leuten, die einverstanden sind. <a href="#datenschutz">Mehr dazu</a></p>
+   <p class="k cupriv" style="margin:8px 0"><b>Deine Bilder bleiben auf diesem Gerät</b>, auch am Online-Tisch sehen die anderen sie nicht. Nur in der gespeicherten Datei sind sie mit drin. Nimm nur Fotos von Leuten, die einverstanden sind.</p>
    <div class="cugrid">${[0,1,2,3].map(s=>[3,4,2,0,1,5,6,7].map(r=>cardHTML(s*8+r,CUSTOM.imgs[s*8+r]?'':'cuempty','button','custom')).join('')).join('')}</div>
    <div class="row" style="margin-top:10px"><button class="btn" id="cuMultiB">Mehrere Bilder auf einmal</button><button class="btn" id="cuSave" ${n?'':'disabled'}>Als Datei speichern</button><button class="btn" id="cuLoadB">Blatt-Datei laden</button><button class="btn" id="cuClear" ${n?'':'disabled'}>${CU.clr?'Wirklich alle löschen?':'Alle Bilder löschen'}</button></div>
    <p class="k" style="margin:8px 0 0">„Mehrere Bilder“ füllt die leeren Karten in der Reihenfolge oben: je Farbe Ober, Unter, König, Sau, Zehner, Neuner, Achter, Siebener. Mit „Als Datei speichern“ kannst du das Blatt an andere weitergeben.</p>
