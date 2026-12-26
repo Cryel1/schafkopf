@@ -13,9 +13,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="fonts/vollkorn-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=202612261100">
-<link rel="stylesheet" href="css/buch.css?v=202612261100">
-<link rel="stylesheet" href="css/schule.css?v=202612261100">
+<link rel="stylesheet" href="css/style.css?v=202612261200">
+<link rel="stylesheet" href="css/buch.css?v=202612261200">
+<link rel="stylesheet" href="css/schule.css?v=202612261200">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -188,16 +188,18 @@
 <p id="appVer" style="text-align:center;font-size:13px;margin:16px 0 0;color:#e9dcc4"></p>
 </div></section>
 <section class="view" id="v-datenschutz"><div class="wrap">
-  <div class="ptitle"><h2>Datenschutz</h2><p>Was die App speichert und wer es sehen kann</p></div>
+  <div class="ptitle"><h2>Datenschutzerklärung</h2><p>Schafkopf-Trainer · Was die App speichert und wer es sehen kann</p></div>
   <div class="rules">
     <div class="panel"><h3>Kurz gesagt</h3><ul><li>Kein Konto, keine E-Mail-Adresse, keine Werbung, keine Auswertung deines Verhaltens.</li><li>Alles bleibt auf deinem Gerät, bis du selbst die Rangliste, den Spielercode oder den Online-Tisch benutzt.</li><li>Ein Spitzname reicht überall.</li></ul></div>
     <div class="panel"><h3>Eigene Bilder</h3><p>Bilder für dein eigenes Blatt werden nicht hochgeladen. Sie liegen nur im Browser auf diesem Gerät. Auch am Online-Tisch sehen die anderen sie nicht.</p><p>Nur wenn du „Als Datei speichern“ benutzt, stecken die Bilder in der Datei. Wer sie bekommt, hat auch die Bilder.</p><p>Nimm nur Fotos von Leuten, die einverstanden sind. Bei Kindern entscheiden die Eltern mit.</p></div>
-    <div class="panel"><h3>Auf deinem Gerät</h3><p>Name, Spielstände, Statistik, Einstellungen, eigene Bilder und die Namen im Punkteschreiber speichert dein Browser. Löschen kannst du alles, indem du in den Browser-Einstellungen die Daten dieser Seite entfernst.</p></div>
+    <div class="panel"><h3>Auf deinem Gerät</h3><p>Name, Spielstände, Statistik, Einstellungen, eigene Bilder und die Namen im Punkteschreiber speichert dein Browser. Löschen kannst du alles, indem du in den Browser-Einstellungen die Daten dieser Seite entfernst. Lösche vorher deinen Eintrag in der Rangliste und deinen Spielercode, danach kommt die App nicht mehr an sie heran.</p></div>
     <div class="panel"><h3>Live-Rangliste</h3><p>Nur wenn du sie einschaltest: Dein Name, deine Punkte und Sterne und deine Gruppen werden gespeichert und sind für alle sichtbar.</p><p>Schaltest du sie aus, wird der Eintrag gelöscht. Das geht auf dem Gerät, auf dem du sie eingeschaltet hast.</p><label class="setrow liverow"><input type="checkbox" class="liveOpt"><span><b>In der Live-Rangliste mitmachen</b><small>Dann sehen alle Besucher deinen Namen und deine Ergebnisse. Ausschalten löscht deinen Eintrag.</small></span></label><div class="msg mut liveMsg" role="status"></div></div>
-    <div class="panel"><h3>Spielercode</h3><p>Mit einem Spielercode liegen dein Name, dein Spielstand und deine Gruppen in der Datenbank, damit du woanders weiterspielen kannst. Wer den Code kennt, kann den Stand abrufen. Der Stand bleibt gespeichert, auch wenn du ein Gerät abmeldest. Zum Löschen melde dich bei der Adresse unten.</p></div>
-    <div class="panel"><h3>Online-Tisch und Links</h3><p>Am Online-Tisch werden dein Name und die Spielzüge übertragen. Schließt der Gastgeber den Tisch, werden sie gelöscht.</p><p>Verschickst du ein Blatt als Link, stehen dein Name, die Karten und das Ergebnis darin.</p></div>
-    <div class="panel"><h3>Technik dahinter</h3><p>Die Seite liegt bei GitHub Pages. Rangliste, Spielercode und Online-Tisch laufen über Google Firebase: die Datenbank steht in Belgien, die anonyme Anmeldung (eine zufällige Kennung ohne Namen) läuft über Server in den USA. GitHub verarbeitet beim Öffnen der Seite technische Daten wie deine IP-Adresse, Google erst, wenn du eine dieser drei Funktionen oder die Rangliste-Seite öffnest.</p><p>Mehr dazu: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub</a> · <a href="https://firebase.google.com/support/privacy?hl=de" target="_blank" rel="noopener">Firebase</a></p></div>
-    <div class="panel"><h3>Verantwortlich</h3><p><b>[Name und Kontakt kommen hier rein]</b></p><p>Du kannst Auskunft über deine Daten verlangen und sie berichtigen oder löschen lassen. Eine Einwilligung kannst du jederzeit zurücknehmen. Du darfst dich auch bei einer Datenschutz-Aufsichtsbehörde beschweren.</p></div>
+    <div class="panel"><h3>Spielercode</h3><p>Mit einem Spielercode liegen dein Name, dein Spielstand und deine Gruppen in der Datenbank, damit du woanders weiterspielen kannst. Wer den Code kennt, kann den Stand abrufen. Der Stand bleibt gespeichert, bis du ihn löschst. Das geht auf der <a href="#start">Startseite</a> unter „Auf anderem Gerät weiterspielen“. Ein Gerät nur abzumelden löscht ihn nicht.</p></div>
+    <div class="panel"><h3>Online-Tisch und Links</h3><p>Am Online-Tisch werden dein Name und die Spielzüge übertragen. Schließt der Gastgeber den Tisch, werden sie gelöscht. Bricht seine Verbindung vorher ab, können Reste liegen bleiben. Auf Anfrage löschen wir sie.</p><p>Verschickst du ein Blatt als Link, stehen dein Name, die Karten und das Ergebnis darin.</p></div>
+    <div class="panel"><h3>Technik dahinter</h3><p>Die Seite liegt bei GitHub Pages. Rangliste, Spielercode und Online-Tisch laufen über Google Firebase: die Datenbank steht in Belgien, die anonyme Anmeldung (eine zufällige Kennung ohne Namen) läuft über Server in den USA. Die Kennung bleibt gespeichert, bis sie auf Anfrage gelöscht wird. Übertragen wird alles verschlüsselt (HTTPS). GitHub verarbeitet beim Öffnen der Seite technische Daten wie deine IP-Adresse, Google erst, wenn du eine dieser drei Funktionen oder die Rangliste-Seite öffnest.</p><p>Mehr dazu: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub</a> · <a href="https://firebase.google.com/support/privacy?hl=de" target="_blank" rel="noopener">Firebase</a></p></div>
+    <div class="panel"><h3>Wofür und auf welcher Grundlage</h3><ul><li><b>Rangliste:</b> um Ergebnisse zu vergleichen. Nur mit deiner Einwilligung (Art. 6 Abs. 1 a DSGVO).</li><li><b>Spielercode und Online-Tisch:</b> damit die Funktion läuft, die du benutzt (Art. 6 Abs. 1 b DSGVO).</li><li><b>Technische Daten:</b> um die Seite sicher auszuliefern (Art. 6 Abs. 1 f DSGVO).</li></ul><p>Deine Daten werden nicht verkauft und nicht für Werbung benutzt.</p></div>
+    <div class="panel"><h3>Kinder und Jugendliche</h3><p>Lernen und gegen Bots spielen geht ganz ohne Daten im Netz. Bist du unter 16, frag deine Eltern, bevor du bei der Rangliste mitmachst. Nimm nie deinen vollen Namen und schreib auch Schule oder Wohnort nicht in den Spitznamen.</p></div>
+    <div class="panel"><h3>Verantwortlich</h3><p><b>[Name, Anschrift und E-Mail kommen hier rein]</b></p><p>Du kannst Auskunft über deine Daten verlangen und sie berichtigen oder löschen lassen. Eine Einwilligung kannst du jederzeit zurücknehmen. Du darfst dich auch bei einer Datenschutz-Aufsichtsbehörde beschweren.</p><p class="k">Stand: Dezember 2026</p></div>
   </div>
 </div></section>
 <section class="view" id="v-regeln"><div class="wrap">
@@ -222,20 +224,20 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612261100"></script>
-<script src="js/cards-comic.js?v=202612261100"></script>
-<script src="js/cards-classic.js?v=202612261100"></script>
-<script src="js/cards-bayern.js?v=202612261100"></script>
-<script src="js/lernpfad.js?v=202612261100"></script>
-<script src="js/knowledge.js?v=202612261100"></script>
-<script src="js/sprueche.js?v=202612261100"></script>
-<script src="js/spruchtag.js?v=202612261100"></script>
-<script src="js/deck-custom.js?v=202612261100"></script>
-<script src="js/punkte.js?v=202612261100"></script>
-<script src="js/ueben.js?v=202612261100"></script>
-<script src="js/schule-mathe.js?v=202612261100"></script>
-<script src="js/schule.js?v=202612261100"></script>
-<script src="js/app.js?v=202612261100"></script>
-<script src="js/buch.js?v=202612261100"></script>
+<script src="js/engine.js?v=202612261200"></script>
+<script src="js/cards-comic.js?v=202612261200"></script>
+<script src="js/cards-classic.js?v=202612261200"></script>
+<script src="js/cards-bayern.js?v=202612261200"></script>
+<script src="js/lernpfad.js?v=202612261200"></script>
+<script src="js/knowledge.js?v=202612261200"></script>
+<script src="js/sprueche.js?v=202612261200"></script>
+<script src="js/spruchtag.js?v=202612261200"></script>
+<script src="js/deck-custom.js?v=202612261200"></script>
+<script src="js/punkte.js?v=202612261200"></script>
+<script src="js/ueben.js?v=202612261200"></script>
+<script src="js/schule-mathe.js?v=202612261200"></script>
+<script src="js/schule.js?v=202612261200"></script>
+<script src="js/app.js?v=202612261200"></script>
+<script src="js/buch.js?v=202612261200"></script>
 </body>
 </html>
