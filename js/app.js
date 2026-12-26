@@ -981,8 +981,10 @@ function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);
   for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
   for(const k in d.d||{}){const n=+k,v=+d.d[k];if(!Number.isInteger(n)||!v)continue;const l=DAILY[n]||{},s=Math.min(3,Math.abs(v));DAILY[n]=Object.assign({},l,{s:Math.max(l.s||0,s)});if(v>0)delete DAILY[n].l;else if(!l.s)DAILY[n].l=1;}LS.set('sk-daily',DAILY);
   if(!myName&&d.n){myName=String(d.n).slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;}}
-async function syncPull(){if(!SYNC.code)return;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);if(d)syncApply(d);await syncPut(SYNC.code);SYNC.status='ok';}catch(e){SYNC.status='err';}
-  renderSync();grpShow();if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
+async function syncPull(){if(!SYNC.code)return;let gone=false;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);
+    // Code gibt es nicht mehr: auf einem anderen Gerät gelöscht -> hier nicht wieder anlegen
+    if(d){syncApply(d);await syncPut(SYNC.code);}else{SYNC.code='';LS.set('sk-sync','');gone=true;}SYNC.status='ok';}catch(e){SYNC.status='err';}
+  renderSync(gone?'Dein Spielercode wurde gelöscht. Dein Stand auf diesem Gerät bleibt erhalten.':'');grpShow();if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
 let syncT=null;function syncPush(){if(!SYNC.code)return;clearTimeout(syncT);syncT=setTimeout(syncPull,1200);}
 async function syncCreate(){if(SYNC.busy)return;SYNC.busy=true;renderSync('Code wird erstellt …');
   try{if(!await fbAuth())throw 0;let code;for(let i=0;i<3;i++){code=syncNewCode();if(!await syncGet(code).catch(()=>null))break;}
@@ -996,17 +998,22 @@ async function syncJoin(){const code=syncClean($('syIn').value);if(code.length!=
     renderSync(`Geschafft! Dein Stand ist da (${Object.keys(d.a||{}).length} Türchen, ${Object.keys(d.c||{}).length} Level). Ab jetzt bleiben beide Geräte gleich.`);
     if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
   catch(e){renderSync('Gerade keine Verbindung zum Server. Versuch es gleich nochmal.');}SYNC.busy=false;}
-function syncLeave(){SYNC.code='';LS.set('sk-sync','');renderSync('Dieses Gerät ist abgemeldet. Dein Stand hier bleibt erhalten.');}
+let syncAsk=false;// Löschen braucht zwei Tipps
+async function syncDelete(){if(SYNC.busy||!SYNC.code)return;if(!syncAsk){syncAsk=true;renderSync('Der Code funktioniert danach auf keinem Gerät mehr. Dein Stand auf den Geräten bleibt.');return;}
+  syncAsk=false;SYNC.busy=true;clearTimeout(syncT);renderSync('Wird gelöscht …');
+  try{if(!await fbAuth())throw 0;const r=await fetch(`${FB.db}/sync/${SYNC.code}.json?auth=${encodeURIComponent(LIVE.tok)}`,{method:'DELETE'});if(!r.ok)throw 0;SYNC.code='';LS.set('sk-sync','');SYNC.status='';renderSync('Online gelöscht. Dein Stand auf diesem Gerät bleibt erhalten.');}
+  catch(e){renderSync('Löschen hat gerade nicht geklappt. Versuch es gleich nochmal.');}SYNC.busy=false;}
+function syncLeave(){syncAsk=false;SYNC.code='';LS.set('sk-sync','');renderSync('Dieses Gerät ist abgemeldet. Dein Stand hier bleibt erhalten.');}
 function renderSync(msg){const el=$('syncBox');if(!el)return;
   el.innerHTML=SYNC.code?`<p style="margin:0 0 6px">Dein Spielercode:</p><div class="row" style="align-items:center"><b class="bigcode" id="syCode" style="font-size:24px;padding:8px 14px">${esc(syncFmt(SYNC.code))}</b><button class="btn" id="syCopy">Kopieren</button></div>
     <p class="mut" style="margin:8px 0 0;font-size:14px">Gib ihn auf deinem anderen Gerät hier ein, dann haben beide Geräte denselben Stand. Behalt ihn für dich – wer ihn hat, spielt mit deinem Stand.${SYNC.status==='err'?' <b>Gerade offline – wird nachgeholt.</b>':''}</p>
-    <div class="row" style="margin-top:8px"><button class="btn" id="syLeave">Code auf diesem Gerät abmelden</button></div>`
+    <div class="row" style="margin-top:8px"><button class="btn" id="syLeave">Code auf diesem Gerät abmelden</button><button class="btn" id="syDel">${syncAsk?'Wirklich online löschen?':'Code und Stand online löschen'}</button></div>`
    :`<p class="mut" style="margin:0 0 8px">Spielst du am Handy und am Computer? Mit einem Spielercode nimmst du deinen Stand aus Challenge, Lernpfad und Tagesaufgabe mit. Gespeichert werden nur Name und Ergebnisse.</p>
     <div class="row"><button class="btn pri" id="syNew">Spielercode erstellen</button></div>
     <div class="row" style="margin-top:8px"><input id="syIn" placeholder="Code vom anderen Gerät, z. B. ABCDE-23456" autocomplete="off" style="flex:1;text-transform:uppercase"><button class="btn" id="syGo">Übernehmen</button></div>`;
   el.insertAdjacentHTML('beforeend',`<div class="msg mut" id="syMsg" role="status">${msg?esc(msg):''}</div>`);}
 $('syncBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='syNew')syncCreate();if(b.id==='syGo')syncJoin();if(b.id==='syLeave')syncLeave();
+  if(b.id==='syNew')syncCreate();if(b.id==='syGo')syncJoin();if(b.id==='syLeave')syncLeave();if(b.id==='syDel')syncDelete();
   if(b.id==='syCopy')copy(syncFmt(SYNC.code),$('syMsg'),'Kopiert.');});
 $('syncBox').addEventListener('keydown',e=>{if(e.target.id==='syIn'&&e.key==='Enter')syncJoin();});
 renderSync();syncPull();

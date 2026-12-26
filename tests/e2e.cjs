@@ -54,6 +54,7 @@ async function mockFirebase(ctx){
   await ctx.route(/identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com/,r=>{fbUid++;r.fulfill({contentType:'application/json',body:JSON.stringify({localId:'u'+fbUid,user_id:'u'+fbUid,idToken:'tok'+fbUid,id_token:'tok'+fbUid,refreshToken:'r',refresh_token:'r',expiresIn:'3600',expires_in:'3600'})});});
   await ctx.route(/firebasedatabase\.app/,r=>{const u=new URL(r.request().url()),k=u.pathname.replace(/\.json$/,''),m=r.request().method();
     if(m==='GET')return r.fulfill({contentType:'application/json',body:JSON.stringify(k.split('/').filter(Boolean).reduce((o,x)=>o&&o[x],FBDB)??null)});
+    if(m==='DELETE'){const segs=k.split('/').filter(Boolean),l=segs.pop(),o=segs.reduce((o,x)=>o&&o[x],FBDB);if(o)delete o[l];return r.fulfill({contentType:'application/json',body:'null'});}
     if(m==='PUT'){const segs=k.split('/').filter(Boolean);let o=FBDB;for(const x of segs.slice(0,-1))o=o[x]=o[x]||{};o[segs[segs.length-1]]=JSON.parse(r.request().postData());return r.fulfill({contentType:'application/json',body:r.request().postData()});}
     r.fulfill({contentType:'application/json',body:'null'});});}
 // Gruppen-Ranglisten: eigener Test mit echten Datenbank-Regeln, siehe tests/gruppen.cjs
@@ -76,6 +77,12 @@ async function syncTest(browser){
   const as=await A.p.evaluate(()=>[JSON.parse(localStorage.getItem('sk-ch')||'{}'),JSON.parse(localStorage.getItem('sk-prog')||'{}')]);
   ok('sync: Gerät A bekommt Challenge-Stand von B',as[0][1]&&as[0][1].pts===90,JSON.stringify(as[0]));
   ok('sync: laufendes Spiel auf A bleibt erhalten',as[1][2]&&as[1][2].cur,JSON.stringify(as[1]).slice(0,100));
+  // Löschen: zwei Tipps, danach legt auch das andere Gerät den Stand nicht wieder an
+  await A.p.click('#syDel');ok('sync: Löschen fragt nach',/Wirklich/.test(await A.p.textContent('#syDel'))&&Object.keys(FBDB.sync||{}).length===1);
+  await A.p.click('#syDel');await A.p.waitForSelector('#syNew');ok('sync: Stand online gelöscht',Object.keys(FBDB.sync||{}).length===0,JSON.stringify(FBDB.sync));
+  await B.p.reload();await B.p.waitForSelector('#syNew',{timeout:5000}).catch(()=>{});await B.p.waitForTimeout(500);
+  ok('sync: Gerät B legt ihn nicht wieder an',Object.keys(FBDB.sync||{}).length===0&&!!(await B.p.$('#syNew')),JSON.stringify(FBDB.sync));
+  ok('sync: Stand auf B bleibt',await B.p.evaluate(()=>!!JSON.parse(localStorage.getItem('sk-ch')||'{}')[1]));
   await A.ctx.close();await B.ctx.close();}
 
 async function pwaTest(browser){const tag='App';
