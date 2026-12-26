@@ -630,3 +630,5 @@ a.mbtn{text-decoration:none}a.mbtn.on{background:var(--gold);border-color:var(--
 
 .namebar .liverow{flex-basis:100%;padding:0}.liverow small{font-weight:400}.liveMsg:empty{display:none}.liveMsg{flex-basis:100%;margin:0 0 10px}
 .dsfoot{text-align:center;margin:16px 0 0}.dsfoot a{display:inline-block;padding:12px 16px;color:#f6e3b0}
+/* Ranglisten: Einladung in eine Gruppe */
+#grpInv{border:2px solid var(--gold);margin-bottom:16px}#grpInv h3{font-size:24px;margin-top:0;overflow-wrap:anywhere}#grpInv p{margin:0 0 12px}.grpme{flex:1 1 180px}#rtNote:empty{display:none}.grpsel .chip{max-width:100%;overflow-wrap:anywhere}

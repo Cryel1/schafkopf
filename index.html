@@ -13,9 +13,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="fonts/vollkorn-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=202612261100">
-<link rel="stylesheet" href="css/buch.css?v=202612261100">
-<link rel="stylesheet" href="css/schule.css?v=202612261100">
+<link rel="stylesheet" href="css/style.css?v=202612261200">
+<link rel="stylesheet" href="css/buch.css?v=202612261200">
+<link rel="stylesheet" href="css/schule.css?v=202612261200">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
@@ -45,7 +45,7 @@
   </div>
   <div class="tag" id="tagBox" hidden></div>
   <nav class="mrow" aria-label="Weitere Seiten"><a href="#rangliste">🏆 Rangliste</a><a href="#statistik">📊 Statistik</a><a href="#punkte">✎ Punkteschreiber</a><a href="#regeln">📋 Regeln</a><a href="#buch">📖 Schafkopf-Buch</a><a href="#schueler">🎒 Für Schüler</a></nav>
-  <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut nminfo" role="status">Ein Spitzname reicht.</span><label class="setrow liverow"><input type="checkbox" class="liveOpt"><span><b>In der Live-Rangliste mitmachen</b><small>Dann sehen alle Besucher deinen Namen und deine Ergebnisse. Ausschalten löscht deinen Eintrag.</small></span></label><div class="msg mut liveMsg" role="status"></div><a class="setlink" href="#einstellungen">⚙ Einstellungen: Spielhilfe, Sprüche, Wissen, Zusatz-Spiele</a></div>
+  <div class="panel namebar" style="margin-top:18px"><label for="nm">Dein Name</label><input id="nm" maxlength="24" placeholder="für Rangliste und Online-Tisch" autocomplete="nickname"><span class="mut nminfo" role="status">Ein Spitzname reicht.</span><label class="setrow liverow"><input type="checkbox" class="liveOpt"><span><b>Der allgemeinen Rangliste beitreten</b><small>Dann sehen alle Besucher deinen Namen und deine Ergebnisse. Ausschalten löscht deinen Eintrag. Gruppen gehen auch ohne. Unter 16? Frag erst deine Eltern.</small></span></label><div class="msg mut liveMsg" role="status"></div><a class="setlink" href="#einstellungen">⚙ Einstellungen: Spielhilfe, Sprüche, Wissen, Zusatz-Spiele</a></div>
   <div class="panel" style="margin-top:18px"><h2 style="margin-top:0">Auf anderem Gerät weiterspielen</h2><div id="syncBox"></div></div>
   <p class="dsfoot"><a href="#datenschutz">Datenschutz</a></p>
   <div class="panel gal" style="margin-top:18px"><h2>Kartenblatt</h2><div class="row" role="group" aria-label="Kartenblatt wählen" id="deckSel" style="margin:6px 0 10px"></div><p class="mut" style="margin:0" id="deckInfo"></p><div class="galg" id="gal"></div><div id="deckEdit" hidden></div><input type="file" id="cuFile" accept="image/*" hidden><input type="file" id="cuMulti" accept="image/*" multiple hidden><input type="file" id="cuLoad" accept=".json,application/json" hidden></div>
@@ -129,26 +129,27 @@
 </div></section>
 
 <section class="view" id="v-rangliste"><div class="wrap">
-  <div class="ptitle"><h2>Eure Rangliste</h2><p>Alle, die mitmachen – live</p></div>
+  <div class="ptitle"><h2>Ranglisten</h2><p>Allgemein oder nur mit deinen Leuten</p></div>
+  <div class="panel" id="grpInv" hidden></div>
   <div class="rk2">
     <div class="panel">
-      <p class="k" id="liveStat" style="margin:0 0 10px"></p>
-      <label class="setrow liverow"><input type="checkbox" class="liveOpt"><span><b>In der Live-Rangliste mitmachen</b><small>Dann sehen alle Besucher deinen Namen und deine Ergebnisse. Ausschalten löscht deinen Eintrag.</small></span></label><div class="msg mut liveMsg" role="status"></div>
       <div class="row grpsel" id="grpSel" role="group" aria-label="Wer wird angezeigt"></div>
+      <p class="k" id="liveStat" style="margin:0 0 10px"></p>
+      <div id="liveRow"><label class="setrow liverow"><input type="checkbox" class="liveOpt"><span><b>Der allgemeinen Rangliste beitreten</b><small>Dann sehen alle Besucher deinen Namen und deine Ergebnisse. Ausschalten löscht deinen Eintrag. Gruppen gehen auch ohne. Unter 16? Frag erst deine Eltern.</small></span></label><div class="msg mut liveMsg" role="status"></div></div>
       <div class="tabs" id="rankTabs" role="tablist"><button class="on" data-tab="c" role="tab">Challenge lang</button><button data-tab="k" role="tab">Challenge kurz</button><button data-tab="a" role="tab">Advent 2026</button></div>
-      <table class="rt"><thead><tr><th>Platz</th><th>Name</th><th class="hide">Verlauf</th><th style="text-align:right">Sterne</th><th style="text-align:right">Punkte</th></tr></thead><tbody id="rtb"></tbody></table>
+      <table class="rt"><thead><tr><th>Platz</th><th>Name</th><th class="hide">Verlauf</th><th style="text-align:right">Sterne</th><th style="text-align:right">Punkte</th></tr></thead><tbody id="rtb"></tbody></table><p class="mut" id="rtNote"></p>
       <div class="row" style="margin-top:16px"><button class="btn pri" id="bWa">Stand für WhatsApp kopieren</button></div>
       <div class="msg mut" id="mWa"></div>
     </div>
     <div>
-      <div class="panel" style="margin-bottom:16px" id="grpPanel"><h3 style="font-size:22px">Eure Gruppe</h3><div id="grpBox"></div><p class="k" style="margin:12px 0 0"><b>Für Klasse oder Schule:</b> Gründet einfach eine Gruppe, zum Beispiel „12a“ oder „Schulmeisterschaft“. Nehmt Spitznamen, denn die Liste „Alle“ kann jeder sehen.</p></div>
+      <div class="panel" style="margin-bottom:16px" id="grpPanel"><h3 style="font-size:22px">Deine Gruppen</h3><div id="grpBox"></div><p class="k" style="margin:12px 0 0"><b>Für Klasse oder Schule:</b> Gründet eine Gruppe, zum Beispiel „12a“ oder „Schulmeisterschaft“. Spitznamen reichen.</p></div>
       <div class="panel" style="margin-bottom:16px"><h3 style="font-size:22px">Notlösung: Dein Code</h3>
         <p class="mut" style="margin-top:0">Normalerweise läuft alles automatisch über die Live-Rangliste. Nur falls die mal nicht erreichbar ist: Code in die Gruppe schicken.</p>
         <div class="code" id="myCode"></div>
-        <div class="row" style="margin-top:10px"><button class="btn pri" id="bCopy">Meinen Stand teilen</button><button class="btn" id="bAll">Gruppen-Code kopieren</button></div>
+        <div class="row" style="margin-top:10px"><button class="btn pri" id="bCopy">Meinen Stand teilen</button><button class="btn" id="bAll">Sammel-Code kopieren</button></div>
         <div class="msg mut" id="mCopy"></div></div>
       <div class="panel"><h3 style="font-size:22px">Code eines Freundes</h3>
-        <p class="mut" style="margin-top:0">Einzeln oder als Gruppen-Code mit allen. Ein neuerer Code ersetzt den alten.</p>
+        <p class="mut" style="margin-top:0">Einzeln oder als Sammel-Code mit allen. Ein neuerer Code ersetzt den alten.</p>
         <input id="inCode" placeholder="SK2.…" autocomplete="off">
         <div class="row" style="margin-top:10px"><button class="btn pri" id="bAdd">Hinzufügen</button></div>
         <div class="msg" id="mAdd"></div><ul class="fr" id="frl"></ul></div>
@@ -193,7 +194,7 @@
     <div class="panel"><h3>Kurz gesagt</h3><ul><li>Kein Konto, keine E-Mail-Adresse, keine Werbung, keine Auswertung deines Verhaltens.</li><li>Alles bleibt auf deinem Gerät, bis du selbst die Rangliste, den Spielercode oder den Online-Tisch benutzt.</li><li>Ein Spitzname reicht überall.</li></ul></div>
     <div class="panel"><h3>Eigene Bilder</h3><p>Bilder für dein eigenes Blatt werden nicht hochgeladen. Sie liegen nur im Browser auf diesem Gerät. Auch am Online-Tisch sehen die anderen sie nicht.</p><p>Nur wenn du „Als Datei speichern“ benutzt, stecken die Bilder in der Datei. Wer sie bekommt, hat auch die Bilder.</p><p>Nimm nur Fotos von Leuten, die einverstanden sind. Bei Kindern entscheiden die Eltern mit.</p></div>
     <div class="panel"><h3>Auf deinem Gerät</h3><p>Name, Spielstände, Statistik, Einstellungen, eigene Bilder und die Namen im Punkteschreiber speichert dein Browser. Löschen kannst du alles, indem du in den Browser-Einstellungen die Daten dieser Seite entfernst.</p></div>
-    <div class="panel"><h3>Live-Rangliste</h3><p>Nur wenn du sie einschaltest: Dein Name, deine Punkte und Sterne und deine Gruppen werden gespeichert und sind für alle sichtbar.</p><p>Schaltest du sie aus, wird der Eintrag gelöscht. Das geht auf dem Gerät, auf dem du sie eingeschaltet hast.</p><label class="setrow liverow"><input type="checkbox" class="liveOpt"><span><b>In der Live-Rangliste mitmachen</b><small>Dann sehen alle Besucher deinen Namen und deine Ergebnisse. Ausschalten löscht deinen Eintrag.</small></span></label><div class="msg mut liveMsg" role="status"></div></div>
+    <div class="panel"><h3>Live-Rangliste</h3><p>Nur wenn du sie einschaltest: Dein Name, deine Punkte und Sterne und deine Gruppen werden gespeichert und sind für alle sichtbar.</p><p>Schaltest du sie aus, wird der Eintrag gelöscht. Das geht auf dem Gerät, auf dem du sie eingeschaltet hast.</p><label class="setrow liverow"><input type="checkbox" class="liveOpt"><span><b>Der allgemeinen Rangliste beitreten</b><small>Dann sehen alle Besucher deinen Namen und deine Ergebnisse. Ausschalten löscht deinen Eintrag. Gruppen gehen auch ohne. Unter 16? Frag erst deine Eltern.</small></span></label><div class="msg mut liveMsg" role="status"></div></div>
     <div class="panel"><h3>Spielercode</h3><p>Mit einem Spielercode liegen dein Name, dein Spielstand und deine Gruppen in der Datenbank, damit du woanders weiterspielen kannst. Wer den Code kennt, kann den Stand abrufen. Der Stand bleibt gespeichert, auch wenn du ein Gerät abmeldest. Zum Löschen melde dich bei der Adresse unten.</p></div>
     <div class="panel"><h3>Online-Tisch und Links</h3><p>Am Online-Tisch werden dein Name und die Spielzüge übertragen. Schließt der Gastgeber den Tisch, werden sie gelöscht.</p><p>Verschickst du ein Blatt als Link, stehen dein Name, die Karten und das Ergebnis darin.</p></div>
     <div class="panel"><h3>Technik dahinter</h3><p>Die Seite liegt bei GitHub Pages. Rangliste, Spielercode und Online-Tisch laufen über Google Firebase: die Datenbank steht in Belgien, die anonyme Anmeldung (eine zufällige Kennung ohne Namen) läuft über Server in den USA. GitHub verarbeitet beim Öffnen der Seite technische Daten wie deine IP-Adresse, Google erst, wenn du eine dieser drei Funktionen oder die Rangliste-Seite öffnest.</p><p>Mehr dazu: <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub</a> · <a href="https://firebase.google.com/support/privacy?hl=de" target="_blank" rel="noopener">Firebase</a></p></div>
@@ -222,20 +223,20 @@
   </div>
 </div></section>
 
-<script src="js/engine.js?v=202612261100"></script>
-<script src="js/cards-comic.js?v=202612261100"></script>
-<script src="js/cards-classic.js?v=202612261100"></script>
-<script src="js/cards-bayern.js?v=202612261100"></script>
-<script src="js/lernpfad.js?v=202612261100"></script>
-<script src="js/knowledge.js?v=202612261100"></script>
-<script src="js/sprueche.js?v=202612261100"></script>
-<script src="js/spruchtag.js?v=202612261100"></script>
-<script src="js/deck-custom.js?v=202612261100"></script>
-<script src="js/punkte.js?v=202612261100"></script>
-<script src="js/ueben.js?v=202612261100"></script>
-<script src="js/schule-mathe.js?v=202612261100"></script>
-<script src="js/schule.js?v=202612261100"></script>
-<script src="js/app.js?v=202612261100"></script>
-<script src="js/buch.js?v=202612261100"></script>
+<script src="js/engine.js?v=202612261200"></script>
+<script src="js/cards-comic.js?v=202612261200"></script>
+<script src="js/cards-classic.js?v=202612261200"></script>
+<script src="js/cards-bayern.js?v=202612261200"></script>
+<script src="js/lernpfad.js?v=202612261200"></script>
+<script src="js/knowledge.js?v=202612261200"></script>
+<script src="js/sprueche.js?v=202612261200"></script>
+<script src="js/spruchtag.js?v=202612261200"></script>
+<script src="js/deck-custom.js?v=202612261200"></script>
+<script src="js/punkte.js?v=202612261200"></script>
+<script src="js/ueben.js?v=202612261200"></script>
+<script src="js/schule-mathe.js?v=202612261200"></script>
+<script src="js/schule.js?v=202612261200"></script>
+<script src="js/app.js?v=202612261200"></script>
+<script src="js/buch.js?v=202612261200"></script>
 </body>
 </html>

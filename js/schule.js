@@ -106,8 +106,8 @@ function printDeck(f){const cs=[...Array(32).keys()];let h='';for(let i=0;i<32;i
 
 /* ---------- Klassen-Rangliste: erklärt nur, die Gruppen selbst liegen auf der Ranglisten-Seite ---------- */
 function ligaHTML(){return head('Rangliste für Klasse oder Schule')+`<p>Mit einer Gruppe habt ihr eure eigene Liste. Darin stehen nur die Leute, die ihr einladet.</p>
-  <ol class="scst"><li><b>Spitznamen eintragen und mitmachen</b><span>Auf der Startseite den Namen eintippen und „In der Live-Rangliste mitmachen“ einschalten. Sonst sehen euch die anderen nicht. Nehmt keinen vollen Namen: Eure Ergebnisse stehen auch in der allgemeinen Rangliste, und die können alle sehen.</span></li>
-  <li><b>Gruppe gründen</b><span>Einer gründet die Gruppe, zum Beispiel „12a“ oder „Schulmeisterschaft“, und verschickt den Einladungslink. Die anderen öffnen ihn und sind dabei.</span></li>
+  <ol class="scst"><li><b>Gruppe gründen</b><span>Einer gründet die Gruppe und gibt ihr einen Namen, zum Beispiel „12a“ oder „Schulmeisterschaft“.</span></li>
+  <li><b>Einladen</b><span>Einladungslink an die anderen schicken. Sie öffnen ihn, tragen einen Spitznamen ein und tippen auf „Beitreten“. In der allgemeinen Rangliste steht dadurch niemand.</span></li>
   <li><b>Challenge spielen</b><span>Es zählen Punkte und Sterne aus den 50 Leveln. Alle bekommen dieselben Karten und nur der erste Versuch zählt, das ist fair für alle.</span></li></ol>
   <p class="k">Du kannst in mehreren Gruppen sein, also zum Beispiel in einer für die Klasse und einer für die ganze Schule.</p>
   <div class="row"><button class="btn pri" data-sc="grp">Gruppe gründen oder beitreten</button><a class="btn" href="#challenge">Zur Challenge</a></div>`;}
