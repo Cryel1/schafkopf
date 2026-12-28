@@ -152,15 +152,15 @@ function lpMapHTML(){const next=lpNext();let h='';const STEP=150,FOOT=200,HEAD=6
     h+=`<div class="lpsign"><i></i><i></i><div class="bd"><div class="k">Station ${ci+1}</div><h3>${esc(c.ort)}</h3><p>${esc(c.t)} – ${esc(c.d)}</p></div></div></section>`;}
   return `<div class="lpgoal"><b>Ziel: Stammtischreif!</b><span>Nach Level ${LP_FINAL} bist du spielfähig, die Taktik ist die Kür.</span></div>`+h;}
 function lpXHTML(){return `<div class="lpxhead"><h3>Zusatz-Spiele</h3><p>Weitere Spiele und Regeln zum Lernen – frei wählbar, in jeder Reihenfolge. Dein Lernweg bleibt, wie er ist. Im Training und am Online-Tisch sind die Zusatz-Spiele nur an, wenn du sie einschaltest.</p></div><div class="lpxgrid">${LPX.map(L=>{const p=LERN[L.id];return `<button class="lpxt ${p&&p.done?'done':''}" data-lpx="${L.id}"><span class="ic" aria-hidden="true">${L.ic}</span><b>${esc(L.t)}</b><span class="d">${esc(L.d)}</span><span class="st">${p&&p.done?starsTxt(p.stars):'<i>neu</i>'}</span></button>`;}).join('')}</div>`;}
-function renderLern(){const T=lpTotals();$('lpStars').textContent=T.s;$('lpLv').textContent=`${T.d}/${LP.length}`;$('lpMax').textContent=`von ${LP.length*3} Sternen`;$('lpKnow').innerHTML=knowOptsHTML();
+function renderLern(stay){const T=lpTotals();$('lpStars').textContent=T.s;$('lpLv').textContent=`${T.d}/${LP.length}`;$('lpMax').textContent=`von ${LP.length*3} Sternen`;$('lpKnow').innerHTML=knowOptsHTML();
   $('lpPanel').classList.toggle('quiz',!!LQ);const XT=lpTab==='x';$('lpTabs').hidden=!!LQ;$('lpMap').hidden=!!LQ||lpTab!=='weg';$('lpX').hidden=!!LQ||!XT;const UT=lpTab==='u';$('lpU').hidden=!!LQ||!UT;$('lpQuiz').hidden=!LQ;$('lpUrk').hidden=!!LQ||lpTab!=='weg';$('lpErr').hidden=!!LQ||lpTab!=='weg';for(const e of ['.advhead','.lpknow'])$('lpPanel').querySelector(e).hidden=lpTab!=='weg';
-  {const X=lpXTotals();$('lpTabs').innerHTML=`<button class="btn ${lpTab==='weg'?'pri':''}" data-tab="weg" aria-pressed="${lpTab==='weg'}">Lernweg</button><button class="btn ${XT?'pri':''}" data-tab="x" aria-pressed="${XT}">Zusatz-Spiele${X.d?` · ${X.d}/${LPX.length}`:''}</button><button class="btn ${lpTab==='u'?'pri':''}" data-tab="u" aria-pressed="${lpTab==='u'}">Übungen</button><span class="lpdeck" role="group" aria-label="Blatt"><span class="mut">Blatt:</span><button class="btn ${LP_SHORT?'':'pri'}" data-deck="l" aria-pressed="${!LP_SHORT}">Langes Blatt</button><button class="btn ${LP_SHORT?'pri':''}" data-deck="k" aria-pressed="${LP_SHORT}">Kurzes Blatt</button></span>`;}
+  {const X=lpXTotals();$('lpTabs').innerHTML=`<button class="btn ${lpTab==='weg'?'pri':''}" data-tab="weg" aria-pressed="${lpTab==='weg'}">Lernweg</button><button class="btn ${XT?'pri':''}" data-tab="x" aria-pressed="${XT}">Zusatz-Spiele${X.d?` · ${X.d}/${LPX.length}`:''}</button><button class="btn ${lpTab==='u'?'pri':''}" data-tab="u" aria-pressed="${lpTab==='u'}">Übungen</button>`;$('lpDeck').hidden=!!LQ;$('lpDeck').innerHTML=`<span class="mut">Blatt:</span><button class="btn ${LP_SHORT?'':'pri'}" data-deck="l" aria-pressed="${!LP_SHORT}">Langes Blatt</button><button class="btn ${LP_SHORT?'pri':''}" data-deck="k" aria-pressed="${LP_SHORT}">Kurzes Blatt</button>`;}
   if(LQ){renderQuiz();return;}
   $('lpUrk').innerHTML=lpDone(LP_FINAL)?`<div class="urk"><div class="k">Urkunde</div><h3>${lpDone(LP.length)?'Stammtischreif!':'Spielfähig!'}</h3><div class="nm">${esc(myName||'Du')}</div><p>${lpDone(LP.length)?`hat den ganzen Schafkopf-Lernpfad mit allen ${LP.length} Leveln geschafft, auch die Taktik – ${T.s} von ${LP.length*3} Sternen.<br>Am Stammtisch ist ein Platz frei!`:`hat die ersten ${LP_FINAL} Level geschafft und kann Schafkopf spielen.<br>Oben wartet noch die Taktik-Station auf der Alm.`}</p><p class="mut">${new Date(LERN[lpDone(LP.length)?LP.length:LP_FINAL].ts).toLocaleDateString('de-DE')}</p><button class="btn" id="lpPrint">Urkunde drucken</button></div>`:'';
   if(XT){$('lpX').innerHTML=lpXHTML();return;}if(lpTab==='u'){UB.render($('lpU'),LP_SHORT);return;}
   {const n=lpErrs().length;$('lpErr').innerHTML=n?`<button class="btn lperr" id="lpErrB"><b>Fehler wiederholen</b><span>${n===1?'Eine Frage hattest':n+' Fragen hattest'} du falsch. Nochmal probieren?</span></button>`:'';}
   $('lpMap').innerHTML=lpMapHTML();
-  const nb=$('lpMap').querySelector('.lpn.next')||$('lpMap').querySelector('.lpn');if(nb&&location.hash==='#lernen')setTimeout(()=>nb.scrollIntoView({block:'center'}),40);}
+  const nb=$('lpMap').querySelector('.lpn.next')||$('lpMap').querySelector('.lpn');if(nb&&!stay&&location.hash==='#lernen')setTimeout(()=>nb.scrollIntoView({block:'center'}),40);}
 function lpStart(n){if(!lpOpen(n))return;clearTimeout(timer);const L=lpLv(n);
   LQ={n,les:L.les&&L.les.length?0:-1,qs:L.game?null:lpQuestions(n,SALT+':'+(LERN[n]?Date.now():0)),i:0,wrong:0,ans:null,end:false};
   if(LQ.les<0&&L.game){LQ=null;lpStartGame(n);return;}
@@ -196,7 +196,8 @@ function renderQuiz(){const Q=LQ,L=Q.n==='err'?LP_ERRL:lpLv(Q.n),XL=typeof Q.n==
   h+=`<div class="row lpexit"><button class="btn" id="lpMapB">${XL&&Q.n!=='err'?'Zur Übersicht':'Zur Karte'}</button></div>`;
   $('lpQuiz').innerHTML=h+'</div>';
   if(Q.ans!==null){const g=$('lpGo');if(g)g.focus({preventScroll:true});}}
-$('lpTabs').addEventListener('click',e=>{const d=e.target.closest('[data-deck]');if(d){LP_SHORT=d.dataset.deck==='k';LS.set('sk-lp-short',LP_SHORT);renderLern();return;}const b=e.target.closest('[data-tab]');if(!b)return;lpTab=b.dataset.tab;renderLern();});
+$('lpDeck').addEventListener('click',e=>{const d=e.target.closest('[data-deck]');if(!d)return;LP_SHORT=d.dataset.deck==='k';LS.set('sk-lp-short',LP_SHORT);renderLern(true);const f=$('lpDeck').querySelector('.pri');if(f)f.focus({preventScroll:true});});
+$('lpTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;lpTab=b.dataset.tab;renderLern();});
 LP_SHORT=!!LS.get('sk-lp-short',false);
 $('lpX').addEventListener('click',e=>{const b=e.target.closest('[data-lpx]');if(b)lpStart(b.dataset.lpx);});
 $('lpErr').addEventListener('click',e=>{if(e.target.closest('#lpErrB'))lpErrStart();});
@@ -315,8 +316,8 @@ function saveCur(){if(G&&G.mode==='tag'&&!G.ended){const c=Object.assign({},G);d
 let dealer=0;
 function newTraining(){clearTimeout(timer);dealer=(dealer+1)%4;const seed=(Date.now()^Math.floor(Math.random()*1e9))>>>0;
   G={mode:'training',seed,hands:deal(mulberry32(seed),LS.get('sk-short',false)),leader:(dealer+1)%4,st:null,dec:[],fb:null,bidding:true,ended:false};G.x=xOn(XTRA)?Object.assign({},XTRA):null;G.au=auNew(G.leader,[0]);if(G.x){G.au.x=G.x;G.au.maxRank=G.x.tout?2.5:2;}toutSel=false;auBotsTraining();}
-let XTRA=Object.assign({bettel:false,fwenz:false,fgeier:false,tout:false,hochzeit:false,lauf:false},LS.get('sk-extra',{})),toutSel=false;
-function xtraHTML(id,X){const on=Object.keys(X_NAMES).filter(k=>X[k]).length;return `<details class="xtra"${on?' open':''}><summary>Zusatz-Spiele (${on?on+' an':'aus'})</summary><div class="xgrid" id="${id}">${Object.keys(X_NAMES).map(k=>`<label class="kopt"><input type="checkbox" data-x="${k}" ${X[k]?'checked':''}> ${X_NAMES[k]}</label>`).join('')}</div><div class="k xmsg" role="status">Häkchen setzen, dann stehen die Spiele bei der Ansage mit zur Auswahl. Erklärt sind sie im Lernpfad unter „Zusatz-Spiele“.</div></details>`;}
+let XTRA=Object.assign({bettel:false,fwenz:false,fgeier:false,tout:false,hochzeit:false,lauf:false},LS.get('sk-extra',{})),toutSel=false,xtraOpen=null;// xtraOpen: von Hand auf- oder zugeklappt, sonst offen, sobald ein Spiel an ist
+function xtraHTML(id,X){const on=Object.keys(X_NAMES).filter(k=>X[k]).length;return `<details class="xtra"${(xtraOpen===null?on:xtraOpen)?' open':''}><summary>Zusatz-Spiele (${on?on+' an':'aus'})</summary><div class="xgrid" id="${id}">${Object.keys(X_NAMES).map(k=>`<label class="kopt"><input type="checkbox" data-x="${k}" ${X[k]?'checked':''}> ${X_NAMES[k]}</label>`).join('')}</div><div class="k xmsg" role="status">Häkchen setzen, dann stehen die Spiele bei der Ansage mit zur Auswahl. Erklärt sind sie im Lernpfad unter „Zusatz-Spiele“.</div></details>`;}
 // Blatt aus dem Ansage-Trainer spielen: die übrigen Karten werden zufällig verteilt. Ohne Spiel g geht es mit der Ansage los.
 window.SK_PLAY=(h,g)=>{newTraining();clearTimeout(timer);const n=h.length,r=shuffle([...Array(32).keys()].filter(c=>!h.includes(c)&&(n>6||(c&7)<6)),mulberry32(G.seed));G.hands=[h.slice(),r.slice(0,n),r.slice(n,2*n),r.slice(2*n,3*n)];
   if(g){G.st=newState(G.hands,Object.assign({},g),G.leader);G.bidding=false;G.kontra={k:0,by:[]};G.knowUsed=[];G.fb=`Dein Blatt aus dem Ansage-Trainer: Du spielst ${gameName(g)}. Viel Erfolg!`;G.fbc='info';}
@@ -646,7 +647,7 @@ function dragEnd(e){if(DR.c===null||e.pointerId!==DR.id)return;const c=DR.c,on=D
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.game .hand .card');if(!c)return;if(e.isTrusted&&performance.now()<DR.until){e.stopPropagation();e.preventDefault();return;}FX.from={c:c.dataset.c,p:midOf(c)};},true);
 $('g-hand').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||!G)return;if(G.hz&&!G.st&&G.hz.partner===0&&G.hz.give==null){const c=+b.dataset.c;if(c===G.hz.t)return;G.hz.give=c;hzStep();return;}if(G.st)userPlay(+b.dataset.c);});
-$('g-side').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('gone'))goneOpen=e.target.open;},true);
+$('g-side').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('gone'))goneOpen=e.target.open;if(e.target.classList&&e.target.classList.contains('xtra'))xtraOpen=e.target.open;},true);
 // Zusatz-Spiele gelten sofort, solange noch keiner sein Spiel genannt hat: gleiche Karten, die Ansage beginnt von vorn
 function xtraNow(){if(!G||G.mode!=='training'||!G.bidding||G.hz||!G.au||G.au.ph!=='ann')return false;clearTimeout(timer);G.x=xOn(XTRA)?Object.assign({},XTRA):null;G.au=auNew(G.leader,[0]);if(G.x){G.au.x=G.x;G.au.maxRank=G.x.tout?2.5:2;}toutSel=false;bidSel='';auBotsTraining();return true;}
 $('g-side').addEventListener('change',e=>{const k=e.target.dataset.x;if(!k)return;XTRA[k]=e.target.checked;LS.set('sk-extra',XTRA);const on=e.target.checked,now=xtraNow();render();xtraMsg(now,k,on);});
@@ -1158,21 +1159,28 @@ function leaveTable(){clearTimeout(ON.timer);try{ON.peer&&ON.peer.destroy();}cat
 function cfgText(c){const xs=c.x?Object.keys(X_NAMES).filter(k=>c.x[k]).map(k=>X_NAMES[k]):[];return `${xs.length?'Mit '+xs.join(', ')+' · ':''}${c.short?'Kurzes':'Langes'} Blatt · ${c.ramsch?'mit':'ohne'} Ramsch · Sauspiel ${c.t.sau}, Solo/Wenz/Geier ${c.t.solo}, Schneider/Schwarz +${c.t.sch}${c.ramsch?', Ramsch '+c.t.ram:''}${c.bot&&c.bot!=='mittel'?' · Bots '+BOT_LEVELS[c.bot].toLowerCase():''}`;}
 function cfgHTML(v){const c=v.cfg;if(!v.isHost)return `<div class="note" style="margin:8px 0"><b>Gespielt wird:</b> ${esc(cfgText(c))}</div>`;
   const num=(id,val,lab)=>`<label class="cf"><span>${lab}</span><input type="number" id="${id}" min="0" max="10000" step="5" value="${val}" inputmode="numeric"></label>`;
-  return `<div class="k" style="margin:10px 0 6px"><b>Gespielt wird:</b> ${esc(cfgText(c))}</div><details class="cfgbox"><summary>Tisch-Einstellungen ändern</summary>
+  return `<div class="k" style="margin:10px 0 6px"><b>Gespielt wird:</b> <span class="cfgnow">${esc(cfgText(c))}</span></div><details class="cfgbox"><summary>Tisch-Einstellungen ändern</summary>
    <div class="cfgg"><label class="cf"><span>Blatt</span><select id="cfShort"><option value="0" ${c.short?'':'selected'}>Lang (32 Karten, je 8)</option><option value="1" ${c.short?'selected':''}>Kurz (24 Karten, je 6)</option></select></label>
    <label class="cf"><span>Ramsch</span><select id="cfRamsch"><option value="1" ${c.ramsch?'selected':''}>Ja – wenn alle weiter sagen</option><option value="0" ${c.ramsch?'':'selected'}>Nein – dann neu geben</option></select></label>
    <label class="cf"><span>Stärke der Bots</span><select id="cfBot">${Object.keys(BOT_LEVELS).map(k=>`<option value="${k}" ${(c.bot||'mittel')===k?'selected':''}>${BOT_LEVELS[k]}</option>`).join('')}</select></label>
    ${num('cfSau',c.t.sau,'Sauspiel')}${num('cfSolo',c.t.solo,'Solo, Wenz, Geier')}${num('cfSch',c.t.sch,'Zuschlag Schneider / Schwarz')}${num('cfRam',c.t.ram,'Ramsch (Verlierer zahlt jedem)')}</div>
    <div class="k" style="margin-top:8px;font-weight:700">Zusatz-Spiele (Standard: aus)</div><div class="xgrid">${Object.keys(X_NAMES).map(k=>`<label class="kopt"><input type="checkbox" data-cfx="${k}" ${c.x&&c.x[k]?'checked':''}> ${X_NAMES[k]}</label>`).join('')}</div>
    <p class="k" style="margin:6px 0 0">Beträge zum Beispiel in Cent. Änderungen gelten ab dem nächsten Spiel.</p></details>`;}
+// Beim Ändern der Einstellungen wird der Tisch nicht neu gezeichnet: Das Fach bleibt offen, und das nächste Feld lässt sich sofort antippen.
+function cfgSync(v){const c=v.cfg,set=(id,x)=>{const e=$(id);if(e&&e.value!==String(x))e.value=x;};document.querySelectorAll('#o-room .cfgnow').forEach(e=>e.textContent=cfgText(c));
+  set('cfSau',c.t.sau);set('cfSolo',c.t.solo);set('cfSch',c.t.sch);set('cfRam',c.t.ram);}
+// Kommt währenddessen etwas anderes dazwischen (z. B. setzt sich jemand dazu), wandert das offene Fach samt Eingaben in die neue Ansicht.
+function cfgKeep(room){const old=room.querySelector('.cfgbox');if(!old||!old.open)return()=>{};const f=old.contains(document.activeElement)?document.activeElement:null;
+  return()=>{const n=room.querySelector('.cfgbox');if(!n)return;n.replaceWith(old);if(f)f.focus({preventScroll:true});};}
 function sendCfg(){const g=id=>$(id)&&$(id).value,x={};document.querySelectorAll('[data-cfx]').forEach(e=>x[e.dataset.cfx]=e.checked);act({t:'cfg',cfg:{x,bot:g('cfBot'),short:g('cfShort')==='1',ramsch:g('cfRamsch')!=='0',t:{sau:g('cfSau'),solo:g('cfSolo'),sch:g('cfSch'),ram:g('cfRam')}}});}
 function renderOnline(){const v=ON.v,room=$('o-room');if(!v||v.phase!=='end')ON.spr=null;if(v&&v.spruch&&v.spruch.id!==ON.lastSpruch){ON.lastSpruch=v.spruch.id;showSpruch(v.spruch.k||('f'+v.spruch.s),v.spruch.name);}$('o-lobby').hidden=!!v;room.hidden=!v;if(!v)return;
+  if(ON.cfgEd&&room.querySelector('.cfgbox')){cfgSync(v);return;}const keep=cfgKeep(room);
   if(v.phase==='lobby'){room.innerHTML=`<div class="olob"><div class="panel"><h3 style="font-size:24px">Euer Tisch</h3><p class="mut" style="margin-top:0">Schick den Einladungslink in eure Gruppe – wer ihn antippt, sitzt gleich am Tisch. Oder gebt den Code von Hand ein:</p><div class="bigcode">${esc(v.code)}</div>
       <div class="row" style="margin-top:10px"><button class="btn pri" id="oLink">Einladungslink teilen</button><button class="btn" id="oCopy">Code kopieren</button></div><div class="msg mut" id="oCm"></div></div>
       <div class="panel"><h3 style="font-size:24px">Am Tisch</h3><ul class="seatl">${v.seatList.map(s=>`<li><span><b>${esc(s.name)}</b>${s.me?' (du)':''}</span><span class="mut">${s.kind==='bot'?'Bot':s.kind==='host'?'Gastgeber':'dabei'}</span></li>`).join('')}</ul>
       ${v.isHost?'<button class="btn pri" id="oStart">Spiel starten</button><p class="k">Freie Plätze spielen Bots. Wer später dazukommt, übernimmt einen Bot-Platz.</p>':'<p class="k">Warte, bis der Gastgeber das Spiel startet …</p>'}${cfgHTML(v)}
-      <div class="row" style="margin-top:8px"><button class="btn" id="oLeave">Tisch verlassen</button></div></div></div>`;return;}
-  statOnline(v);const cfgO=!!(room.querySelector('.cfgbox')||{}).open;
+      <div class="row" style="margin-top:8px"><button class="btn" id="oLeave">Tisch verlassen</button></div></div></div>`;keep();return;}
+  statOnline(v);
   const g=v.game||{type:'sau',trump:2};
   const bidding=v.phase==='bid'||v.phase==='redeal'||v.phase==='hz',vr=v.roles||['','','',''];
   const d={names:v.names,roles:bidding?['','','','']:vr,say:bidding?vr:kSay(v.kontra,!v.last),play:v.phase==='play',dealer:v.dealer,show:v.show,tricks:v.tricks||[0,0,0,0],turn:v.phase==='bid'?v.bidTurn:v.phase==='hz'?(v.hz&&v.hz.wait>=0?v.hz.wait:-1):v.turn,trick:v.trick||[],win:v.win===undefined?-1:v.win,
@@ -1194,12 +1202,12 @@ function renderOnline(){const v=ON.v,room=$('o-room');if(!v||v.phase!=='end')ON.
   if(v.phase==='end'&&v.isHost)side+=cfgHTML(v);else side+=`<div class="k">${esc(cfgText(v.cfg))}</div>`;
   side+=`<div><div class="k" style="margin-bottom:4px">Stand</div><table class="sb">${v.score.map(s=>`<tr><td>${esc(s.name)}</td><td><b>${s.v>0?'+':''}${s.v}</b></td></tr>`).join('')}</table></div>
     ${v.log.length?`<div class="k">${v.log.slice(0,4).map(esc).join('<br>')}</div>`:''}<div class="row"><button class="btn" id="oLeave">Tisch verlassen</button></div>`;
-  d.re=reTake(v);d.react=true;room.innerHTML=`<div class="game"><div><div class="tbl">${tableHTML(d)}${ON.reOpen?`<div class="rebox" role="group" aria-label="Reaktion schicken">${Object.keys(REAKT).map(k=>`<button class="btn" data-re="${k}">${REAKT[k]}</button>`).join('')}</div>`:''}</div><div class="hand" id="o-hand">${v.hand?handHTML(v.hand,g,v.legal,-1):''}</div></div><aside class="side" aria-live="polite">${side}</aside></div>`;if(cfgO){const c=room.querySelector('.cfgbox');if(c)c.open=true;}bidbarFit();tblFx(room.querySelector('.tbl'),d);}
+  d.re=reTake(v);d.react=true;room.innerHTML=`<div class="game"><div><div class="tbl">${tableHTML(d)}${ON.reOpen?`<div class="rebox" role="group" aria-label="Reaktion schicken">${Object.keys(REAKT).map(k=>`<button class="btn" data-re="${k}">${REAKT[k]}</button>`).join('')}</div>`:''}</div><div class="hand" id="o-hand">${v.hand?handHTML(v.hand,g,v.legal,-1):''}</div></div><aside class="side" aria-live="polite">${side}</aside></div>`;keep();bidbarFit();tblFx(room.querySelector('.tbl'),d);}
 {const q=new URLSearchParams(location.search),t=(q.get('tisch')||'').toUpperCase();if(/^[A-Z]+-\d{4}$/.test(t)){q.delete('tisch');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+'#online');}catch(e){}
   $('oCode').value=t;if(location.hash!=='#online')location.hash='#online';if(myName)setTimeout(joinTable,0);else oMsg('Du bist zum Tisch <b>'+esc(t)+'</b> eingeladen. Trag oben deinen Namen ein und tipp auf „Beitreten“.');}}
 $('oHost').addEventListener('click',hostCreate);$('oJoin').addEventListener('click',joinTable);
 $('oCode').addEventListener('keydown',e=>{if(e.key==='Enter')joinTable();});
-$('o-room').addEventListener('change',e=>{if(e.target.closest('.cfgbox'))sendCfg();});
+$('o-room').addEventListener('change',e=>{if(e.target.closest('.cfgbox')){ON.cfgEd=true;try{sendCfg();}finally{ON.cfgEd=false;}}});
 $('o-room').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.c!==undefined&&b.classList.contains('card')&&ON.v&&ON.v.hz&&ON.v.hz.give){const c=+b.dataset.c;if(c!==ON.v.hzT)act({t:'hzgive',c});return;}
   if(b.dataset.ohz!==undefined){act({t:'hz',yes:b.dataset.ohz==='1'});return;}

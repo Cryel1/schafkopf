@@ -390,7 +390,7 @@ let BASE;
   { // Lernpfad mit kurzem Blatt: Schalter, Texte ohne Achter/Siebener, Spiel mit 6 Karten
     for(const mobile of [false,true]){const tag=(mobile?'mobil':'desktop')+' Lernpfad kurz';
     const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
-    await page.goto(BASE+'#lernen');await sleep(200);await page.click('#lpTabs [data-deck="k"]');await sleep(80);
+    await page.goto(BASE+'#lernen');await sleep(200);await page.click('#lpDeck [data-deck="k"]');await sleep(80);
     ok(`${tag}: Schalter gespeichert`,await page.evaluate(()=>localStorage.getItem('sk-lp-short')==='true'));
     await page.click('.lpn[data-lp="1"]');await sleep(120);
     ok(`${tag}: Folie 1 nennt 24 Karten`,/24 Karten/.test(await page.evaluate(()=>document.getElementById('lpQuiz').textContent)));

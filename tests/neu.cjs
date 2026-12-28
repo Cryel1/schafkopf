@@ -132,5 +132,35 @@ const ev=(p,f,a)=>p.evaluate(x=>window.__ev(x),'('+f+')('+JSON.stringify(a===und
     ok('Online: Reaktion geschickt und Spiel beendet',said&&end,[said,end]);await sleep(4300);ok('Online: Blase verschwindet',await h.evaluate(()=>!document.querySelector('.say.re')));
     for(const p of [h,g])ok('Online: Statistik einmal',await p.evaluate(()=>{const s=JSON.parse(localStorage.getItem('sk-stats'));return Object.values(s.n).reduce((a,x)=>a+x[0],0)>=1;}));await c.close();});
   if(process.argv[3]==='extra')jobs.pop();
+  // Einstellungen am Tisch bleiben beim Ändern offen, Blattwahl im Lernpfad steht unten im Bild
+  if(process.argv[3]!=='alt')for(const [vn,vp] of [['PC',{width:1280,height:800}],['hoch',{width:390,height:844}],['klein',{width:360,height:640}],['quer',{width:844,height:390}]].filter(x=>!process.argv[4]||x[0]===process.argv[4]))jobs.push(async()=>{const T=vn+' Einstellungen',c=await ctxOf(vp,{'sk-name':'Jason','sk-hl':true}),h=await pageOf(c,T),g=await pageOf(c,T+' Gast'),tap=(p,s)=>vp.width<900?p.tap(s):p.click(s);
+    await h.goto(U+'?nettest#online');await tap(h,'#oHost');await h.waitForSelector('#oStart');
+    const open=()=>h.evaluate(()=>!!document.querySelector('.cfgbox')&&document.querySelector('.cfgbox').open),now=()=>h.innerText('.cfgnow'),foc=()=>h.evaluate(()=>document.activeElement.id);
+    const round=async W=>{await tap(h,'.cfgbox summary');for(const [id,v] of [['#cfShort','1'],['#cfRamsch','0'],['#cfBot','stark']]){await h.selectOption(id,v);ok(`${T} ${W}: offen nach ${id}`,await open());}
+      await tap(h,'[data-cfx="bettel"]');await tap(h,'[data-cfx="tout"]');ok(`${T} ${W}: zwei Zusatz-Spiele nacheinander`,await open()&&/Bettel.*Tout/.test(await now()),await now());
+      await tap(h,'#cfSau');await h.fill('#cfSau','25');await tap(h,'#cfSolo');ok(`${T} ${W}: nächstes Feld gleich angetippt`,await open()&&await foc()==='cfSolo',await foc());await h.fill('#cfSolo','77');await h.evaluate(()=>document.activeElement.blur());
+      ok(`${T} ${W}: alles übernommen`,/Kurzes Blatt · ohne Ramsch · Sauspiel 25, Solo\/Wenz\/Geier 77.*Bots stark/.test(await now()),await now());
+      await h.fill('#cfSch','-5');await h.evaluate(()=>document.activeElement.blur());ok(`${T} ${W}: ungültiger Betrag wird zurückgesetzt`,await h.inputValue('#cfSch')==='10');};
+    await round('Vorraum');
+    // Jemand setzt sich dazu, während der Gastgeber tippt
+    await tap(h,'#cfRam');await h.fill('#cfRam','33');const code=(await h.innerText('#o-room')).match(/[A-Z]+-\d{4}/)[0];await g.goto(U+'?nettest#online');await g.fill('#oCode',code);await tap(g,'#oJoin');await g.waitForSelector('#o-room .seatl');await sleep(100);
+    ok(`${T}: Gast kommt dazu, Eingabe bleibt`,await open()&&await foc()==='cfRam'&&await h.inputValue('#cfRam')==='33'&&/dabei/.test(await h.innerText('.seatl')));ok(`${T}: Gast sieht die Einstellungen`,/Sauspiel 25/.test(await g.innerText('#o-room')));
+    if(process.env.SHOTS)await h.screenshot({path:process.env.SHOTS+'/tisch-'+vn+'.png'});
+    // nach dem Spiel
+    await ev(h,()=>{ON.H.cfg.short=false;ON.H.cfg.ramsch=true;ON.H.cfg.bot='mittel';ON.H.cfg.x={};ON.H.cfg.t.sau=10;});await h.evaluate(()=>document.querySelector('#oStart').click());
+    let end=false;for(const t0=Date.now();Date.now()-t0<25000&&!end;){for(const p of [h,g])if(await p.evaluate(()=>{const r=document.getElementById('o-room'),q=s=>r.querySelector(s),e=q('[data-ann=pass]')||q('[data-bid=pass]')||q('#o-hand .card.ok');if(e)e.click();return!!q('.endbar');}))end=true;await sleep(25);}
+    ok(`${T}: Spiel zu Ende`,end);await h.waitForSelector('.cfgbox',{state:'attached'});await sleep(200);
+    if(await h.evaluate(()=>!document.querySelector('.cfgbox').getClientRects().length))ok(`${T}: Fach nach dem Spiel erreichbar`,false);else await round('Spielende');
+    // Training: Zusatz-Spiele bleiben offen, auch wenn keins mehr an ist, und zu, wenn man sie zuklappt
+    await h.goto(U+'#training');await h.waitForSelector('#g-side .xtra',{state:'attached'});const xo=()=>h.evaluate(()=>document.querySelector('#g-side .xtra').open);
+    await h.evaluate(()=>document.querySelector('#g-side .xtra summary').click());await sleep(40);await h.evaluate(()=>document.querySelector('[data-x="bettel"]').click());ok(`${T}: Training offen nach An`,await xo());await h.evaluate(()=>document.querySelector('[data-x="bettel"]').click());ok(`${T}: Training offen nach Aus`,await xo());
+    await h.evaluate(()=>document.querySelector('#g-side .xtra summary').click());await sleep(40);await ev(h,()=>render());ok(`${T}: Training bleibt zu`,!await xo());
+    // Lernpfad
+    await h.goto(U+'#lernen');await sleep(200);const vis=()=>h.evaluate(()=>{const d=document.getElementById('lpDeck').getBoundingClientRect(),b=[...document.querySelectorAll('#lpDeck .btn')].map(x=>x.getBoundingClientRect());return d.bottom<=innerHeight+1&&d.top>innerHeight/2&&b.length===2&&b.every(x=>x.height>=44&&x.left>=0&&x.right<=innerWidth)&&document.documentElement.scrollWidth<=innerWidth;});
+    ok(`${T}: Blattwahl unten im Bild`,await vis());if(process.env.SHOTS)await h.screenshot({path:process.env.SHOTS+'/lern-'+vn+'.png'});
+    const y=await h.evaluate(()=>scrollY);await tap(h,'#lpDeck [data-deck="k"]');await sleep(100);ok(`${T}: Kurz gewählt, Karte bleibt stehen`,await ev(h,()=>LP_SHORT&&document.querySelector('#lpDeck [data-deck="k"]').getAttribute('aria-pressed')==='true')&&await h.evaluate(()=>scrollY)===y);
+    await h.evaluate(()=>scrollTo(0,1500));await sleep(60);ok(`${T}: auch mitten auf der Karte`,await vis());
+    for(const t of ['x','u']){await h.evaluate(t=>document.querySelector(`#lpTabs [data-tab="${t}"]`).click(),t);ok(`${T}: Blattwahl bei ${t}`,await h.isVisible('#lpDeck'));if(process.env.SHOTS)await h.screenshot({path:`${process.env.SHOTS}/lern-${t}-${vn}.png`});}
+    await ev(h,()=>{lpTab='weg';lpStart(1);});ok(`${T}: im Level ausgeblendet`,await h.isHidden('#lpDeck'));await c.close();});
   const q=jobs.slice();await Promise.all(Array.from({length:3},async()=>{while(q.length){const j=q.shift();try{await j();}catch(e){ok('Ablauf: '+e.message.slice(0,400),false);}}}));
   await b.close();srv.close();console.log(`${n-bad} von ${n} ok`);process.exit(bad?1:0);})();
