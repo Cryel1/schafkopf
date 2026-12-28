@@ -918,9 +918,9 @@ async function syncPut(code){const r=await fetch(`${FB.db}/sync/${code}.json?aut
 function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);chk=syncMergeStore(chk,d.k);chMigrate(chp);chMigrate(chk);saveStore('advent');saveStore('challenge');saveStore('chk');
   if(Array.isArray(d.g)){for(const c0 of d.g){const c=grpClean(c0);if(c.length===6&&!GRP.includes(c)&&GRP.length<GRP_MAX)GRP.push(c);}LS.set('sk-grp',GRP);}
   if(d.gn&&typeof d.gn==='object'){for(const c in d.gn){const nm=grpNameClean(d.gn[c]);if(GRP.includes(c)&&nm&&!GRPN[c])GRPN[c]=nm;}LS.set('sk-grpn',GRPN);}
-  for(const k in d.l2||{}){const i=+k;if(d.l2[k]&&d.l2[k].skip&&i>=1&&i<LP.length&&Number.isInteger(i)&&!LERN[i])LERN[i]={skip:1};}
   for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
   for(const k in d.d||{}){const n=+k,v=+d.d[k];if(!Number.isInteger(n)||!v)continue;const l=DAILY[n]||{},s=Math.min(3,Math.abs(v));DAILY[n]=Object.assign({},l,{s:Math.max(l.s||0,s)});if(v>0)delete DAILY[n].l;else if(!l.s)DAILY[n].l=1;}LS.set('sk-daily',DAILY);
+  for(const k in d.l2||{}){const i=+k;if(d.l2[k]&&d.l2[k].skip&&i>=1&&i<LP.length&&Number.isInteger(i)&&!LERN[i])LERN[i]={skip:1};}LS.set('sk-lern2',LERN);
   if(!myName&&d.n){myName=String(d.n).slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;}}
 async function syncPull(){if(!SYNC.code)return;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);if(d)syncApply(d);await syncPut(SYNC.code);SYNC.status='ok';}catch(e){SYNC.status='err';}
   renderSync();if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}

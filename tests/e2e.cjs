@@ -143,7 +143,7 @@ async function xLernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' 
 async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Lernpfad';
   const {ctx,page}=await newPage(browser,mobile,{'sk-name':'Tester'});
   await page.goto(BASE+'?lptest#lernen');await sleep(250);
-  ok(`${tag}: Level-Karte, nur Level 1 offen`,await page.evaluate(()=>{const b=[...document.querySelectorAll('[data-lp]')];const one=b.find(x=>x.dataset.lp==='1');return b.length===32&&!one.disabled&&b.filter(x=>!x.disabled).length===1&&one.classList.contains('next');}));
+  ok(`${tag}: Level-Karte, nur Level 1 offen`,await page.evaluate(()=>{const b=[...document.querySelectorAll('[data-lp]')];const one=b.find(x=>x.dataset.lp==='1');return b.length===32&&!one.matches('.zu')&&b.filter(x=>!x.matches('.zu')).length===1&&one.classList.contains('next');}));
   await noOverflow(page,tag,'Karte');
   await page.evaluate(()=>document.querySelectorAll('#lpKnow [data-know]').forEach(x=>x.click()));
   const upto=mobile?3:32,snacks=[];let lost=0;
@@ -181,7 +181,7 @@ async function lernTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' L
   await page.evaluate(()=>{location.hash='#lernen';});await sleep(200);
   if(!mobile){ok(`${tag}: Urkunde`,await page.evaluate(()=>/Stammtischreif/.test(document.getElementById('lpUrk').innerText)));
     await page.screenshot({path:`/tmp/shot-d-lernmap.png`,fullPage:true});}
-  else ok(`${tag}: Level 4 offen`,await page.evaluate(()=>!document.querySelector('[data-lp="4"]').disabled));
+  else ok(`${tag}: Level 4 offen`,await page.evaluate(()=>!document.querySelector('[data-lp="4"]').matches('.zu')));
   await noOverflow(page,tag,'Karte Ende');
   await ctx.close();}
 async function knowTest(browser,mobile){const tag=(mobile?'mobil':'desktop')+' Wissen';
