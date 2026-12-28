@@ -161,6 +161,22 @@ const ev=(p,f,a)=>p.evaluate(x=>window.__ev(x),'('+f+')('+JSON.stringify(a===und
     const y=await h.evaluate(()=>scrollY);await tap(h,'#lpDeck [data-deck="k"]');await sleep(100);ok(`${T}: Kurz gewählt, Karte bleibt stehen`,await ev(h,()=>LP_SHORT&&document.querySelector('#lpDeck [data-deck="k"]').getAttribute('aria-pressed')==='true')&&await h.evaluate(()=>scrollY)===y);
     await h.evaluate(()=>scrollTo(0,1500));await sleep(60);ok(`${T}: auch mitten auf der Karte`,await vis());
     for(const t of ['x','u']){await h.evaluate(t=>document.querySelector(`#lpTabs [data-tab="${t}"]`).click(),t);ok(`${T}: Blattwahl bei ${t}`,await h.isVisible('#lpDeck'));if(process.env.SHOTS)await h.screenshot({path:`${process.env.SHOTS}/lern-${t}-${vn}.png`});}
-    await ev(h,()=>{lpTab='weg';lpStart(1);});ok(`${T}: im Level ausgeblendet`,await h.isHidden('#lpDeck'));await c.close();});
+    await ev(h,()=>{lpTab='weg';lpStart(1);});ok(`${T}: im Level ausgeblendet`,await h.isHidden('#lpDeck'));
+    // Level überspringen: aus dem Level, von der Karte, nach verlorenem Spiel; ohne Sterne, ohne Urkunde
+    const S=()=>ev(h,()=>({d:lpTotals().d,sk:Object.keys(LERN).filter(k=>lpSkipped(+k)).map(Number),n:LQ&&LQ.n,next:lpNext()})),shot=n=>process.env.SHOTS&&h.screenshot({path:`${process.env.SHOTS}/${n}-${vn}.png`});
+    await shot('level');await tap(h,'#lpSkip');let z=await S();ok(`${T}: Level 1 übersprungen, Level 2 offen`,z.d===0&&String(z.sk)==='1'&&z.n===2,z);
+    await tap(h,'#lpMapB');await sleep(80);ok(`${T}: Karte nennt übersprungen`,/übersprungen/.test(await h.innerText('[data-lp="1"]')));
+    await h.click('[data-lp="6"]');ok(`${T}: Nachfrage passt ins Bild`,await h.evaluate(()=>{const b=document.querySelector('#lpJump .sw-box').getBoundingClientRect();return b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth&&/Du überspringst 4 Level/.test(document.querySelector('#lpJump').innerText);}));await shot('sprung');
+    await tap(h,'#lpJump [data-j="0"]');z=await S();ok(`${T}: Abbrechen ändert nichts`,await h.isHidden('#lpJump')&&String(z.sk)==='1'&&!z.n,z);
+    await h.click('[data-lp="6"]');await tap(h,'#lpJump [data-j="1"]');z=await S();ok(`${T}: zu Level 6 gesprungen`,z.n===6&&String(z.sk)==='1,2,3,4,5'&&z.next===6&&z.d===0,z);
+    await ev(h,()=>{LQ=null;renderLern();});await sleep(80);await shot('karte');
+    await ev(h,()=>lpSave(2,3));z=await S();ok(`${T}: nachgeholtes Level zählt`,z.d===1&&!z.sk.includes(2)&&z.next===6,z);
+    ok(`${T}: Abgleich nimmt Übersprungenes mit, überschreibt nichts`,await ev(h,()=>{const p=JSON.parse(syncPayload().p),o=LERN;LERN={3:{done:true,stars:2,ts:1}};syncApply(p);const r=lpSkipped(1)&&LERN[3].done&&LERN[2].done&&lpOpen(6);LERN=o;return r;}));
+    const gl=await ev(h,()=>{const n=LP.findIndex(L=>L.game)+1;lpSkipTo(n);lpStartGame(n);clearTimeout(timer);G.show=null;while(G.st.tricks.length<G.st.nt)play(G.st,botPlay(G.st));finish();G.score={stars:0,win:false};delete LERN[n];render();return n;});await sleep(80);await shot('verloren');
+    ok(`${T}: Überspringen nach verlorenem Level sichtbar`,await h.isVisible('#bSkip'));ok(`${T}: Knöpfe nach verlorenem Level passen`,await h.evaluate(()=>[...document.querySelectorAll('#g-side .endbar .btn')].filter(x=>x.getClientRects().length).every(x=>{const q=x.getBoundingClientRect();return q.left>=0&&q.right<=innerWidth&&x.scrollWidth<=x.clientWidth+1;})));
+    await h.evaluate(()=>document.querySelector('#bSkip').click());await sleep(120);ok(`${T}: verlorenes Spiel-Level übersprungen`,await ev(h,n=>lpSkipped(n)&&(LQ?LQ.n===n+1:G.key===n+1),gl));
+    ok(`${T}: keine Urkunde mit Lücken, mit allen schon`,await ev(h,()=>{location.hash='#lernen';LQ=null;for(let n=1;n<=LP.length;n++)LERN[n]=n===4?{skip:1}:{done:true,stars:1,ts:1};renderLern();const a=!$('lpUrk').innerHTML&&lpNext()===4;LERN[4]={done:true,stars:1,ts:1};renderLern();return a&&/Stammtischreif/.test($('lpUrk').innerHTML);}));
+    // Trumpfzahl: im Training mit Schalter, am Online-Tisch nie
+    ok(`${T}: online keine Trumpfzahl`,await ev(h,()=>{const o=TRN,H=[0,1,2,3,9,10,17,25],n=on=>[{ph:'ann'},{ph:'decl',best:null}].map(A=>{bidSel='';let x=auButtonsHTML(Object.assign({x:{fwenz:true,fgeier:true},on},A),H,BOTN);if(A.ph==='decl'){bidSel='solo';x+=auButtonsHTML(Object.assign({x:{},on},A),H,BOTN);bidSel='';}return (x.match(/\d Tr(umpf|ümpfe)|Deine Trümpfe/g)||[]).length;});TRN=true;const a=n(true),b=n(false);TRN=o;return a[0]===0&&a[1]===0&&b[0]>0&&b[1]>4;}));await c.close();});
   const q=jobs.slice();await Promise.all(Array.from({length:3},async()=>{while(q.length){const j=q.shift();try{await j();}catch(e){ok('Ablauf: '+e.message.slice(0,400),false);}}}));
   await b.close();srv.close();console.log(`${n-bad} von ${n} ok`);process.exit(bad?1:0);})();
