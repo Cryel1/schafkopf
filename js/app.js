@@ -146,7 +146,7 @@ const lpCanSkip=n=>typeof n==='number'&&lpFree(n)&&!lpDone(n);
 function lpTotals(){let s=0,d=0;for(const k in LERN)if(+k>0&&LERN[k].done){d++;s+=LERN[k].stars||0;}return{s,d};}
 function lpXTotals(){let s=0,d=0;for(const x of LPX){const r=LERN[x.id];if(r&&r.done){d++;s+=r.stars||0;}}return{s,d};}
 let lpTab='weg';
-function lpSave(n,stars){const o=LERN[n];if(stars>0&&(!o||!o.done||stars>(o.stars||0)))LERN[n]={done:true,stars,ts:o&&o.done?o.ts:Date.now()};
+function lpSave(n,stars){const o=LERN[n];if(stars>0&&(!o||!o.done||stars>(o.stars||0)))LERN[n]={done:true,stars,ts:o&&o.done&&o.stars?o.ts:Date.now()};
   // Boss geschafft: die übersprungenen Level davor gelten als bestanden, Sterne gibt es nur fürs Selberspielen
   if(stars>0&&typeof n==='number'&&LP[n-1].k==='boss')for(let i=1;i<n;i++)if(lpSkipped(i))LERN[i]={done:true,stars:0,ts:Date.now()};
   LS.set('sk-lern2',LERN);syncPush();}
@@ -672,7 +672,9 @@ function dragEnd(e){if(DR.c===null||e.pointerId!==DR.id)return;const c=DR.c,on=D
 document.addEventListener('pointerup',dragEnd);document.addEventListener('pointercancel',dragEnd);
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.game .hand .card');if(!c)return;if(e.isTrusted&&performance.now()<DR.until){e.stopPropagation();e.preventDefault();return;}FX.from={c:c.dataset.c,p:midOf(c)};},true);
 $('g-hand').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b||!G)return;if(G.hz&&!G.st&&G.hz.partner===0&&G.hz.give==null){const c=+b.dataset.c;if(c===G.hz.t)return;G.hz.give=c;hzStep();return;}if(G.st)userPlay(+b.dataset.c);});
-$('g-side').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('gone'))goneOpen=e.target.open;if(e.target.classList&&e.target.classList.contains('xtra'))xtraOpen=e.target.open;},true);
+// Sofort beim Tippen merken: Das toggle-Ereignis kommt später und geht verloren, wenn gerade ein Bot ansagt
+$('g-side').addEventListener('click',e=>{const q=e.target.closest('.xtra>summary');if(q)xtraOpen=!q.parentElement.open;});
+$('g-side').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('gone'))goneOpen=e.target.open;},true);
 // Zusatz-Spiele gelten sofort, solange noch keiner sein Spiel genannt hat: gleiche Karten, die Ansage beginnt von vorn
 function xtraNow(){if(!G||G.mode!=='training'||!G.bidding||G.hz||!G.au||G.au.ph!=='ann')return false;clearTimeout(timer);G.x=xOn(XTRA)?Object.assign({},XTRA):null;G.au=auNew(G.leader,[0]);if(G.x){G.au.x=G.x;G.au.maxRank=G.x.tout?2.5:2;}toutSel=false;bidSel='';auBotsTraining();return true;}
 $('g-side').addEventListener('change',e=>{const k=e.target.dataset.x;if(!k)return;XTRA[k]=e.target.checked;LS.set('sk-extra',XTRA);const on=e.target.checked,now=xtraNow();render();xtraMsg(now,k,on);});
@@ -928,9 +930,11 @@ async function syncPut(code){const r=await fetch(`${FB.db}/sync/${code}.json?aut
 function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);chk=syncMergeStore(chk,d.k);chMigrate(chp);chMigrate(chk);saveStore('advent');saveStore('challenge');saveStore('chk');
   if(Array.isArray(d.g)){for(const c0 of d.g){const c=grpClean(c0);if(c.length===6&&!GRP.includes(c)&&GRP.length<GRP_MAX)GRP.push(c);}LS.set('sk-grp',GRP);}
   if(d.gn&&typeof d.gn==='object'){for(const c in d.gn){const nm=grpNameClean(d.gn[c]);if(GRP.includes(c)&&nm&&!GRPN[c])GRPN[c]=nm;}LS.set('sk-grpn',GRPN);}
-  for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=r.stars===0?0:Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
+  for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
   for(const k in d.d||{}){const n=+k,v=+d.d[k];if(!Number.isInteger(n)||!v)continue;const l=DAILY[n]||{},s=Math.min(3,Math.abs(v));DAILY[n]=Object.assign({},l,{s:Math.max(l.s||0,s)});if(v>0)delete DAILY[n].l;else if(!l.s)DAILY[n].l=1;}LS.set('sk-daily',DAILY);
-  for(const k in d.l2||{}){const i=+k;if(d.l2[k]&&d.l2[k].skip&&Number.isInteger(i)&&lpFree(i)&&!LERN[i])LERN[i]={skip:1};}LS.set('sk-lern2',LERN);
+  for(const k in d.l2||{}){const i=+k;if(d.l2[k]&&d.l2[k].skip&&Number.isInteger(i)&&lpFree(i)&&!LERN[i])LERN[i]={skip:1};
+    // Über den Boss bestanden: 0 Sterne. Die Zeile oben macht daraus einen Stern, gleiche Zeit = gerade von dort übernommen
+    const z=d.l2[k];if(z&&z.done&&z.stars===0&&lpFree(i)&&LERN[i].stars===1&&LERN[i].ts===(+z.ts||0))LERN[i].stars=0;}LS.set('sk-lern2',LERN);
   if(!myName&&d.n){myName=String(d.n).slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;}}
 async function syncPull(){if(!SYNC.code)return;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);if(d)syncApply(d);await syncPut(SYNC.code);SYNC.status='ok';}catch(e){SYNC.status='err';}
   renderSync();if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
