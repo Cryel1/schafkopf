@@ -129,17 +129,27 @@ const lpPast=n=>!!(LERN[n]&&(LERN[n].done||LERN[n].skip)),lpSkipped=n=>!!(LERN[n
 const lpOpen=n=>typeof n==='string'||n===1||lpPast(n)||lpPast(n-1);
 const lpAll=m=>{for(let n=1;n<=m;n++)if(!lpDone(n))return false;return true;};
 function lpSkipTo(n){for(let i=1;i<n;i++)if(!lpPast(i))LERN[i]={skip:1};LS.set('sk-lern2',LERN);syncPush();}
-function lpJumpAsk(n){const L=LP[n-1],k=[...Array(n-1).keys()].filter(i=>!lpPast(i+1)).length,B=$('lpJump');B.dataset.n=n;
-  B.innerHTML=`<div class="sw-box" role="dialog" aria-modal="true" aria-labelledby="lpJT"><h3 id="lpJT">Zu Level ${n} springen?</h3><p><b>${esc(L.t)}</b><br>Du überspringst ${k===1?'ein Level':k+' Level'}. Dafür gibt es keine Sterne, aber du kannst ${k===1?'es':'sie'} jederzeit nachholen.</p><div class="row"><button class="btn pri" data-j="1">Überspringen</button><button class="btn" data-j="0">Abbrechen</button></div></div>`;
+// Bis Station 4 darf man Level überspringen und direkt zum Boss, den Boss selbst muss man schaffen. Ab Station 5 wird gespielt.
+const LP_FREE=3,lpBoss=n=>LP[n-1].k==='boss',lpFree=n=>n>=1&&n<=LP.length&&LP[n-1].c<=LP_FREE&&!lpBoss(n);
+const lpReach=n=>{for(let i=1;i<n;i++)if(!lpPast(i)&&!lpFree(i))return false;return true;};
+// Nächster Boss, zu dem man von hier aus springen kann (0: keiner)
+function lpBossJump(){for(let n=lpNext();n<=LP.length&&LP[n-1].c<=LP_FREE;n++)if(lpBoss(n))return lpOpen(n)?0:n;return 0;}
+function lpJumpAsk(n){const L=LP[n-1],k=[...Array(n-1).keys()].filter(i=>!lpPast(i+1)).length,B=$('lpJump'),ok=lpReach(n),bo=lpBoss(n),nx=lpNext(),bj=lpBossJump(),to=ok?n:bj||nx,x=k===1?'ein Level':k+' Level';B.dataset.n=n;B.dataset.to=to;
+  const t=ok?`Du überspringst ${x}. ${bo?`Schaffst du den Boss, ${k===1?'gilt es':'gelten sie'} als bestanden.`:'Sterne gibt es dafür nicht.'} Nachholen kannst du ${k===1?'es':'sie'} jederzeit.`
+    :LP[nx-1].c<=LP_FREE?`Davor kommt noch „${esc(LP[(bj||nx)-1].t)}“. An einem Boss kommst du nur vorbei, wenn du ihn schaffst.`:`Ab Station ${LP_FREE+2} wird gespielt: Hier geht ein Level nach dem anderen auf. Als Nächstes ist Level ${nx} dran.`;
+  B.innerHTML=`<div class="sw-box" role="dialog" aria-modal="true" aria-labelledby="lpJT"><h3 id="lpJT">${ok?bo?'Direkt zum Boss?':`Zu Level ${n} springen?`:`Level ${n} ist noch zu`}</h3><p><b>${esc(L.t)}</b><br>${t}</p><div class="row"><button class="btn pri" data-j="1">${ok?bo?'Zum Boss':'Überspringen':bj?'Zum Boss':'Zu Level '+to}</button><button class="btn" data-j="0">Abbrechen</button></div></div>`;
   B.hidden=false;B.querySelector('[data-j="1"]').focus({preventScroll:true});}
-function lpJumpEnd(go){const B=$('lpJump'),n=+B.dataset.n;if(B.hidden)return;B.hidden=true;if(go){lpSkipTo(n);lpStart(n);}const f=$('lpMap').querySelector(`[data-lp="${n}"]`);if(!go&&f)f.focus({preventScroll:true});}
+function lpJumpEnd(go){const B=$('lpJump'),n=+B.dataset.n;if(B.hidden)return;B.hidden=true;if(go){const t=+B.dataset.to;lpSkipTo(t);lpStart(t);}const f=$('lpMap').querySelector(`[data-lp="${n}"]`);if(!go&&f)f.focus({preventScroll:true});}
 // Nur dieses eine Level überspringen und gleich ins nächste
 function lpSkip(n){lpSkipTo(n+1);LQ=null;lpStart(n+1);if(!LQ&&location.hash==='#lernen')renderLern();}
-const lpCanSkip=n=>typeof n==='number'&&n>0&&n<LP.length&&!lpDone(n);
+const lpCanSkip=n=>typeof n==='number'&&lpFree(n)&&!lpDone(n);
 function lpTotals(){let s=0,d=0;for(const k in LERN)if(+k>0&&LERN[k].done){d++;s+=LERN[k].stars||0;}return{s,d};}
 function lpXTotals(){let s=0,d=0;for(const x of LPX){const r=LERN[x.id];if(r&&r.done){d++;s+=r.stars||0;}}return{s,d};}
 let lpTab='weg';
-function lpSave(n,stars){const o=LERN[n];if(stars>0&&(!o||!o.done||stars>(o.stars||0)))LERN[n]={done:true,stars,ts:o&&o.done?o.ts:Date.now()};LS.set('sk-lern2',LERN);syncPush();}
+function lpSave(n,stars){const o=LERN[n];if(stars>0&&(!o||!o.done||stars>(o.stars||0)))LERN[n]={done:true,stars,ts:o&&o.done?o.ts:Date.now()};
+  // Boss geschafft: die übersprungenen Level davor gelten als bestanden, Sterne gibt es nur fürs Selberspielen
+  if(stars>0&&typeof n==='number'&&LP[n-1].k==='boss')for(let i=1;i<n;i++)if(lpSkipped(i))LERN[i]={done:true,stars:0,ts:Date.now()};
+  LS.set('sk-lern2',LERN);syncPush();}
 const lpDone=n=>!!(LERN[n]&&LERN[n].done);
 function lpNext(){let n=1;while(n<=LP.length&&lpPast(n))n++;if(n>LP.length){n=1;while(n<=LP.length&&lpDone(n))n++;}return n;}
 function knowOptsHTML(){return Object.keys(KNOW_TOPICS).map(t=>`<label class="kopt"><input type="checkbox" data-know="${t}" ${KNOWP[t]?'checked':''}> ${KNOW_TOPICS[t]}</label>`).join('');}
@@ -149,7 +159,7 @@ const lpSeen=new Set(LS.get('sk-know-seen-lp',[]));// eigener Speicher: Training
 function lpSnack(ch){if(!(KNOWP.g||KNOWP.s||KNOWP.m))return null;const ok=k=>KNOWP[k.t]&&!lpSeen.has(k.id)&&k.id!=='m6';
   const pref=KNOW.filter(k=>LP_CH[ch]&&LP_CH[ch].snack.includes(k.id)&&ok(k)),pool=pref.length?pref:KNOW.filter(ok);if(!pool.length)return null;
   const k=pool[0];lpSeen.add(k.id);LS.set('sk-know-seen-lp',[...lpSeen]);return{id:k.id,t:k.t,h:k.h,x:k.x,q:k.q};}
-function lpMapHTML(){const next=lpNext();let h='';const STEP=150,FOOT=200,HEAD=60;
+function lpMapHTML(){const next=lpNext(),bj=lpBossJump();let h='';const STEP=150,FOOT=200,HEAD=60;
   // Von unten nach oben: Station 1 ganz unten, das Festzelt oben. Der Weg läuft unten in der Mitte rein und oben in der Mitte raus.
   for(let ci=LP_CH.length-1;ci>=0;ci--){const c=LP_CH[ci],ns=LP.map((L,i)=>i+1).filter(n=>LP[n-1].c===ci),reached=lpOpen(ns[0]),H=HEAD+FOOT+ns.length*STEP,D=LP_DECO[c.sc];
     const pts=ns.map((n,i)=>({n,x:50+Math.round(Math.sin(n*1.15)*26),y:H-FOOT-i*STEP-STEP/2}));
@@ -159,9 +169,9 @@ function lpMapHTML(){const next=lpNext();let h='';const STEP=150,FOOT=200,HEAD=6
     h+=D.deco.map(e=>`<div class="lpdeco ${e[1]>50?'rt':''}" style="${e[1]>50?'right:'+(100-e[1]-8)+'%':'left:'+e[1]+'%'};top:${Math.round(e[2]*(H-FOOT))}px">${lpArt(e[0],e[3])}</div>`).join('');
     h+=`<svg class="lproad" viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" class="r1"/><path d="${d}" class="r2"/><path d="${d}" class="r3"/></svg>`;
     pts.forEach(({n,x,y})=>{const L=LP[n-1],p=LERN[n],open=lpOpen(n),boss=L.k==='boss';
-      h+=`<button class="lpn ${boss?'boss':''} ${L.game?'spiel':''} ${p&&p.done?'done':''} ${open?'':'zu'} ${n===next?'next':''}" style="left:${x}%;top:${y}px" data-lp="${n}" aria-label="Level ${n}: ${esc(L.t)}${n===next?' – du bist hier':open?lpSkipped(n)?' – übersprungen':'':' – noch zu, antippen zum Hinspringen'}">${n===next?'<span class="here">Du bist hier</span>':''}<span class="dot"><span>${open?(boss?'★':n):'🔒'}</span></span><span class="st">${p&&p.done?starsTxt(p.stars):lpSkipped(n)?'<i>übersprungen</i>':''}</span><span class="tt">${boss?'':n+' · '}${esc(L.t)}${L.game?'&nbsp;🂡':''}</span></button>`;});
-    h+=`<div class="lpsign"><i></i><i></i><div class="bd"><div class="k">Station ${ci+1}</div><h3>${esc(c.ort)}</h3><p>${esc(c.t)} – ${esc(c.d)}</p></div></div></section>`;}
-  return `<div class="lpgoal"><b>Ziel: Stammtischreif!</b><span>Nach Level ${LP_FINAL} bist du spielfähig, die Taktik ist die Kür. Kannst du schon was? Tipp auf ein Level mit Schloss und spring hin.</span></div>`+h;}
+      h+=`<button class="lpn ${boss?'boss':''} ${L.game?'spiel':''} ${p&&p.done?'done':''} ${open?'':'zu'} ${n===next?'next':''}" style="left:${x}%;top:${y}px" data-lp="${n}" aria-label="Level ${n}: ${esc(L.t)}${n===next?' – du bist hier':open?lpSkipped(n)?' – übersprungen':'':' – noch zu'}">${n===next?'<span class="here">Du bist hier</span>':''}<span class="dot"><span>${open?(boss?'★':n):'🔒'}</span></span><span class="st">${p&&p.done&&!p.stars?'<i>bestanden</i>':p&&p.done?starsTxt(p.stars):lpSkipped(n)?'<i>übersprungen</i>':''}</span><span class="tt">${boss?'':n+' · '}${esc(L.t)}${L.game?'&nbsp;🂡':''}</span></button>`;});
+    h+=`<div class="lpsign"><i></i><i></i><div class="bd"><div class="k">Station ${ci+1}</div><h3>${esc(c.ort)}</h3><p>${esc(c.t)} – ${esc(c.d)}</p>${bj&&LP[next-1].c===ci?`<button class="btn" data-boss="${bj}">Direkt zum Boss</button>`:''}</div></div></section>`;}
+  return `<div class="lpgoal"><b>Ziel: Stammtischreif!</b><span>Nach Level ${LP_FINAL} bist du spielfähig, die Taktik ist die Kür.</span></div>`+h;}
 function lpXHTML(){return `<div class="lpxhead"><h3>Zusatz-Spiele</h3><p>Weitere Spiele und Regeln zum Lernen – frei wählbar, in jeder Reihenfolge. Dein Lernweg bleibt, wie er ist. Im Training und am Online-Tisch sind die Zusatz-Spiele nur an, wenn du sie einschaltest.</p></div><div class="lpxgrid">${LPX.map(L=>{const p=LERN[L.id];return `<button class="lpxt ${p&&p.done?'done':''}" data-lpx="${L.id}"><span class="ic" aria-hidden="true">${L.ic}</span><b>${esc(L.t)}</b><span class="d">${esc(L.d)}</span><span class="st">${p&&p.done?starsTxt(p.stars):'<i>neu</i>'}</span></button>`;}).join('')}</div>`;}
 function renderLern(stay){const T=lpTotals();$('lpStars').textContent=T.s;$('lpLv').textContent=`${T.d}/${LP.length}`;$('lpMax').textContent=`von ${LP.length*3} Sternen`;$('lpKnow').innerHTML=knowOptsHTML();
   $('lpPanel').classList.toggle('quiz',!!LQ);const XT=lpTab==='x';$('lpTabs').hidden=!!LQ;$('lpMap').hidden=!!LQ||lpTab!=='weg';$('lpX').hidden=!!LQ||!XT;const UT=lpTab==='u';$('lpU').hidden=!!LQ||!UT;$('lpQuiz').hidden=!LQ;$('lpUrk').hidden=!!LQ||lpTab!=='weg';$('lpErr').hidden=!!LQ||lpTab!=='weg';for(const e of ['.advhead','.lpknow'])$('lpPanel').querySelector(e).hidden=lpTab!=='weg';
@@ -212,7 +222,7 @@ $('lpTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');
 LP_SHORT=!!LS.get('sk-lp-short',false);
 $('lpX').addEventListener('click',e=>{const b=e.target.closest('[data-lpx]');if(b)lpStart(b.dataset.lpx);});
 $('lpErr').addEventListener('click',e=>{if(e.target.closest('#lpErrB'))lpErrStart();});
-$('lpMap').addEventListener('click',e=>{const b=e.target.closest('[data-lp]');if(!b)return;const n=+b.dataset.lp;if(lpOpen(n))lpStart(n);else lpJumpAsk(n);});
+$('lpMap').addEventListener('click',e=>{const z=e.target.closest('[data-boss]');if(z){lpJumpAsk(+z.dataset.boss);return;}const b=e.target.closest('[data-lp]');if(!b)return;const n=+b.dataset.lp;if(lpOpen(n))lpStart(n);else lpJumpAsk(n);});
 $('lpJump').addEventListener('click',e=>{const b=e.target.closest('[data-j]');if(b)lpJumpEnd(b.dataset.j==='1');else if(e.target.id==='lpJump')lpJumpEnd(false);});
 addEventListener('keydown',e=>{if(e.key==='Escape')lpJumpEnd(false);});addEventListener('hashchange',()=>{$('lpJump').hidden=true;});
 $('lpUrk').addEventListener('click',e=>{if(e.target.id==='lpPrint'){document.body.classList.add('print-urk');window.print();setTimeout(()=>document.body.classList.remove('print-urk'),500);}});
@@ -642,7 +652,7 @@ function endHTML(){const st=G.st,r=result(st);let h;
   if(G.from){const B=G.from,tp=st.game.type==='ramsch'?st.pts[0]:teamPts(st,0);h=h.replace('</h3>',`</h3><div class="coach info"><b>${esc(B.nm||'Dein Freund')}:</b> ${B.tp} Augen, ${B.win?'gewonnen':'verloren'}. <b>Du:</b> ${tp} Augen, ${isWin(st,0)?'gewonnen':'verloren'}.</div>`);}
   if(G.first){const t0=G.first,tp=st.game.type==='ramsch'?st.pts[0]:teamPts(st,0);h=h.replace('</h3>',`</h3><div class="coach info recmp"><b>Wiederholung.</b> Beim ersten Mal: ${esc(t0.g)}, ${t0.tp} Augen, ${t0.win?'gewonnen':'verloren'}. Jetzt: ${esc(gameName(st.game))}, ${tp} Augen, ${isWin(st,0)?'gewonnen':'verloren'}.</div>`);}
   if(G.mode==='tag')h=h.replace('</h3>','</h3>'+dailyEndHTML());
-  if(G.mode==='lern')h+=`<div class="stars" aria-label="${G.score.stars} von 3 Sternen">${starsTxt(G.score.stars)}</div><div class="k">${G.score.stars?'Level geschafft!':'Um das Level zu schaffen, musst du gewinnen. Probier’s nochmal – nimm ruhig Tipps.'}</div>${!G.score.stars&&lpCanSkip(G.key)?'<button class="btn" id="bSkip">Level überspringen</button>':''}`;
+  if(G.mode==='lern')h+=`<div class="stars" aria-label="${G.score.stars} von 3 Sternen">${starsTxt(G.score.stars)}</div><div class="k">${G.score.stars?'Level geschafft!':'Um das Level zu schaffen, musst du gewinnen. Probier’s nochmal – nimm ruhig Tipps.'}</div>`;
   if(G.mode==='lern')eb+=`<div class="row">${G.score.stars&&G.key<LP.length?'<button class="btn pri" id="bNext">Nächstes Level</button>':''}<button class="btn ${G.score.stars?'':'pri'}" id="bRetry">Nochmal</button><button class="btn" id="bBack">Zur Karte</button></div>`;
   else if(G.mode==='training')eb+=`<div class="row"><button class="btn pri" id="bNew">Nächstes Spiel</button><button class="btn" data-re="0" title="Gleiche Karten, gleiches Spiel">↺ Nochmal</button><button class="btn" data-re="ann" title="Gleiche Karten, neue Ansage">↺ Neu ansagen</button></div>`;
   else if(G.mode==='tag')eb+=`<div class="row"><button class="btn ${G.goalOK?'':'pri'}" id="bRetry">Nochmal</button><button class="btn ${G.goalOK?'pri':''}" id="bBack">Zur Aufgabe</button></div>`;
@@ -681,7 +691,7 @@ $('g-side').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.dataset.deck!==undefined){LS.set('sk-short',b.dataset.deck==='1');const fb=G.fb;newTraining();G.fb=fb;render();return;}if(b.id==='bSpruch'){trainSpruch();return;}if(b.id==='bBidTip'){G.bidTip=true;render();}if(b.id==='bTip')showTip();if(b.id==='bLast')showLast();if(b.id==='bNew'){newTraining();render();}
   if(b.id==='bBack'){clearTimeout(timer);location.hash='#'+(G.kind==='chk'?'challenge':G.kind);}if(b.id==='bRank')location.hash='#rangliste';
   if(G.mode==='tag'){if(b.id==='bRetry')startDaily(G.key);return;}
-  if(G.mode==='lern'){if(b.id==='bSkip'){lpSkip(G.key);return;}if(b.id==='bNext')lpStart(G.key+1);if(b.id==='bRetry')lpStartGame(G.key);return;}
+  if(G.mode==='lern'){if(b.id==='bNext')lpStart(G.key+1);if(b.id==='bRetry')lpStartGame(G.key);return;}
   if(b.id==='bNext')startFixed(G.kind,G.key+1);
   if(b.id==='bRetry'){clearTimeout(timer);const a=fixedGame(G.kind,G.key);
     G={mode:'fixed',kind:G.kind,key:G.key,title:G.title,scored:false,st:newState(a.hands,a.game,a.leader),dec:[],fb:'Übungsrunde: Hier bekommst du nach jedem Zug Feedback.',fbc:'info',ended:false};render();step();}});
@@ -918,9 +928,9 @@ async function syncPut(code){const r=await fetch(`${FB.db}/sync/${code}.json?aut
 function syncApply(d){prog=syncMergeStore(prog,d.a);chp=syncMergeStore(chp,d.c);chk=syncMergeStore(chk,d.k);chMigrate(chp);chMigrate(chk);saveStore('advent');saveStore('challenge');saveStore('chk');
   if(Array.isArray(d.g)){for(const c0 of d.g){const c=grpClean(c0);if(c.length===6&&!GRP.includes(c)&&GRP.length<GRP_MAX)GRP.push(c);}LS.set('sk-grp',GRP);}
   if(d.gn&&typeof d.gn==='object'){for(const c in d.gn){const nm=grpNameClean(d.gn[c]);if(GRP.includes(c)&&nm&&!GRPN[c])GRPN[c]=nm;}LS.set('sk-grpn',GRPN);}
-  for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
+  for(const k in d.l2||{}){const r=d.l2[k],n=/^x\d$/.test(k)&&lpX(k)?k:+k;if(!r||!r.done||!(typeof n==='string'||(n>=1&&n<=LP.length)))continue;const l=LERN[n],st=r.stars===0?0:Math.max(1,Math.min(3,+r.stars||1));if(!l||!l.done||st>(l.stars||0))LERN[n]={done:true,stars:st,ts:l&&l.done?l.ts:(+r.ts||0)};}LS.set('sk-lern2',LERN);
   for(const k in d.d||{}){const n=+k,v=+d.d[k];if(!Number.isInteger(n)||!v)continue;const l=DAILY[n]||{},s=Math.min(3,Math.abs(v));DAILY[n]=Object.assign({},l,{s:Math.max(l.s||0,s)});if(v>0)delete DAILY[n].l;else if(!l.s)DAILY[n].l=1;}LS.set('sk-daily',DAILY);
-  for(const k in d.l2||{}){const i=+k;if(d.l2[k]&&d.l2[k].skip&&i>=1&&i<LP.length&&Number.isInteger(i)&&!LERN[i])LERN[i]={skip:1};}LS.set('sk-lern2',LERN);
+  for(const k in d.l2||{}){const i=+k;if(d.l2[k]&&d.l2[k].skip&&Number.isInteger(i)&&lpFree(i)&&!LERN[i])LERN[i]={skip:1};}LS.set('sk-lern2',LERN);
   if(!myName&&d.n){myName=String(d.n).slice(0,24);LS.set('sk-name',myName);$('nm').value=myName;}}
 async function syncPull(){if(!SYNC.code)return;try{if(!await fbAuth())throw 0;const d=await syncGet(SYNC.code);if(d)syncApply(d);await syncPut(SYNC.code);SYNC.status='ok';}catch(e){SYNC.status='err';}
   renderSync();if(typeof renderStart==='function')renderStart();if(typeof livePush==='function')livePush();}
