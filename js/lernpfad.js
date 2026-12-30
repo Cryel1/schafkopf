@@ -50,7 +50,7 @@ const LP=[
   {c:1,k:'q',t:'Die Herz-Trümpfe',qs:['higher','highest'],n:6,les:[
     {h:'Zum Schluss: Herz',x:'Nach den Untern kommen die übrigen Herz-Karten: <b>Herz-Sau, Herz-Zehner, Herz-König, Herz-Neuner, Herz-Achter, Herz-Siebener</b>. Das ist die ganze Trumpf-Reihe, von hoch nach niedrig:',cards:LP_TRUMPS},
   ]},
-  {c:1,k:'boss',t:'Boss: Trumpf-Profi',qs:['trumpf','higher','highest'],n:8},
+  {c:1,k:'boss',t:'Boss: Trumpf-Profi',qs:['trumpf','higher','highest','augenStich'],n:8},
   // ---------- Kapitel 3: Stechen ----------
   {c:2,k:'q',t:'Wer sticht bei Farbe?',qs:['stichFarbe'],n:5,les:[
     {h:'Die ausgespielte Farbe zählt',x:'Wird eine Farbe ausgespielt und keiner gibt Trumpf, gewinnt die <b>höchste Karte dieser Farbe</b>: Sau, Zehner, König, Neuner, Achter, Siebener. Eine Karte einer anderen Farbe kann nie stechen – auch keine Sau.',cards:[8,9,10,13,14,15]},

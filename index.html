@@ -51,6 +51,7 @@
 </div></section>
 <div class="zoom" id="zoom"></div>
 <div id="spruch" aria-live="polite"></div>
+<div id="lpJump" hidden></div>
 <div id="sprWahl" hidden></div>
 
 <section class="view" id="v-lernen"><div class="wrap">
@@ -66,6 +67,7 @@
     <div id="lpX" hidden></div>
     <div id="lpMap"></div>
     <div id="lpQuiz" hidden></div>
+    <div class="lpdeck" id="lpDeck" role="group" aria-label="Blatt im Lernpfad"></div>
   </div>
 </div></section>
 
@@ -173,7 +175,7 @@
     <div class="panel"><h3>Stärke der Bots</h3><p class="mut" style="margin:0 0 8px">Gilt fürs Training. Am Online-Tisch stellt sie der Gastgeber ein. Challenge, Tagesaufgabe und Lernpfad bleiben für alle gleich.</p><div id="btOpts" class="csopts sp3" role="group" aria-label="Stärke der Bots"></div><p class="k" id="btInfo" style="margin:8px 0 0"></p></div>
     <div class="panel"><h3>Spielhilfe</h3>
       <label class="setrow"><input type="checkbox" id="hlOpt"><span><b>Erlaubte Karten hervorheben</b><small>Karten, die du nicht spielen darfst, werden ausgegraut.</small></span></label>
-      <label class="setrow"><input type="checkbox" id="trnOpt"><span><b>Trumpfzahl bei der Ansage</b><small>Zeigt, wie viele Trümpfe du bei jedem Spiel hättest.</small></span></label></div>
+      <label class="setrow"><input type="checkbox" id="trnOpt"><span><b>Trumpfzahl bei der Ansage</b><small>Zeigt im Training, wie viele Trümpfe du bei jedem Spiel hättest. Am Online-Tisch bleibt das aus.</small></span></label></div>
     <div class="panel"><h3>Sprüche</h3>
       <label class="setrow"><input type="checkbox" id="sprOpt"><span><b>Spruch am Spielende</b><small>Nach dem letzten Stich einen von drei Wirtshaus-Sprüchen raushauen. Aus: kein Spruch-Knopf.</small></span></label>
       <label class="setrow sub"><input type="checkbox" id="voiceOpt"><span><b>Sprüche vorlesen</b><small>Bairische Stimme „Rudolf“ (KI, ElevenLabs).</small></span></label>
